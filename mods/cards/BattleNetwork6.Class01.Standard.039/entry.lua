@@ -51,7 +51,7 @@ local function spawn_bees(user, props)
   -- "Each swarm hits for a maximum of 5 times"
   local remaining_hits = 5
 
-  bees.on_attack_func = function(_, entity)
+  bees.on_collision_func = function(_, entity)
     -- spawn hit artifact
     local artifact = Artifact.new()
     artifact:set_texture(HIT_EFFECT_TEXTURE)
@@ -89,10 +89,11 @@ local function spawn_bees(user, props)
 
     if remaining_hits < 5 then
       -- hit something, try to attach to a character
+      local team = bees:team()
       local update_func
 
       bees:current_tile():find_characters(function(character)
-        if update_func and not character:hittable() then
+        if update_func or not character:hittable() or character:is_team(team) then
           return false
         end
 
