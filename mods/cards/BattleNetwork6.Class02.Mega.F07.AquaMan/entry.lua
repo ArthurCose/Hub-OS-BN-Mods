@@ -201,7 +201,7 @@ local function add_stream_steps(navi, action, hit_props)
     start_step.on_update_func = nil
 
     -- create hose
-    hose = Spell.new()
+    hose = Spell.new(navi:team())
     hose:set_hit_props(hit_props)
     hose:set_facing(navi:facing())
     hose:set_texture(HOSE_TEXTURE)
@@ -261,9 +261,10 @@ local function add_stream_steps(navi, action, hit_props)
       end
 
       local target_dist = math.abs(target_x - navi_x)
+      local team = navi:team()
 
       Field.find_characters(function(entity)
-        if not entity:hittable() then
+        if not entity:hittable() or entity:is_team(team) then
           return false
         end
 
