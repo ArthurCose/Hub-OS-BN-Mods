@@ -18,8 +18,6 @@ local flash_audio = bn_assets.load_audio("flashbomb.ogg")
 local explosion_texture = bn_assets.load_texture("flashlight.png")
 local explosion_anim_path = bn_assets.fetch_animation_path("flashlight.animation")
 
-local palette;
-
 local bomb = BombLib.new_bomb()
 bomb:set_bomb_texture(bomb_texture)
 bomb:set_bomb_animation_path(bomb_anim_path)
@@ -30,11 +28,11 @@ bomb:set_air_duration(50)
 bomb:set_bomb_animation_state("FLASH")
 bomb:set_bomb_held_animation_state("AIR")
 
-local create_flash_attack = function(user, props)
-	if user:deleted() or user:will_erase_eof() then return end
-
-	local spell = Spell.new(user:team())
-	spell:set_hit_props(HitProps.from_card(props), user:context())
+---@param team Team
+---@param hit_props HitProps
+local create_flash_attack = function(team, hit_props)
+	local spell = Spell.new(team)
+	spell:set_hit_props(hit_props)
 
 	spell.on_update_func = function(self)
 		self:attack_tile()
@@ -42,18 +40,16 @@ local create_flash_attack = function(user, props)
 	end
 
 	spell.on_attack_func = function(self, other)
-		if other:deleted() or other:will_erase_eof() then return end
-
 		local hit_fx = bn_assets.HitParticle.new("ELEC", math.random(-1, 1), math.random(-0.5, 0.5))
-
 		Field.spawn(hit_fx, other:current_tile())
 	end
 
 	return spell
 end
 
-local function create_explosion(user, props)
-	local team = user:team()
+---@param team Team
+---@param hit_props HitProps
+local function create_explosion(team, hit_props)
 	local explosion = Artifact.new()
 	explosion:set_texture(explosion_texture)
 	explosion:set_layer(-1)
@@ -66,17 +62,17 @@ local function create_explosion(user, props)
 		explosion:delete()
 	end)
 
+	local color = Resources.white_flash_color()
+	explosion.on_update_func = function()
+		explosion:sprite():set_color_mode(ColorMode.Multiply)
+		explosion:set_color(color)
+	end
+
 	explosion.on_spawn_func = function()
-		Field.find_entities(function(entity)
-			if entity:team() == team then
-				if team ~= Team.Other then return end
-			end
-
-			local attack = create_flash_attack(user, props)
-
-			if attack == nil then return false end
-
-			Field.spawn(attack, entity:current_tile())
+		Field.find_tiles(function(tile)
+			local attack = create_flash_attack(team, hit_props)
+			Field.spawn(attack, tile)
+			return false
 		end)
 		Resources.play_audio(flash_audio)
 	end
@@ -87,6 +83,7 @@ end
 bomb.swap_bomb_func = function(action)
 	local user = action:owner()
 	local props = action:copy_card_properties()
+	local hit_props = HitProps.from_card(props, user:context())
 
 	local field_bomb = Obstacle.new(Team.Other)
 
@@ -96,12 +93,19 @@ bomb.swap_bomb_func = function(action)
 
 	field_bomb:set_owner(user)
 
-	field_bomb:enable_hitbox(true)
+	field_bomb:enable_hitbox(false)
 
 	field_bomb:add_aux_prop(AuxProp.new():declare_immunity(~Hit.None))
 
 	field_bomb:set_texture(bomb_texture)
-	field_bomb:set_palette(palette)
+
+	if props.short_name == "FlshBom2" then
+		field_bomb:set_palette(palette_2)
+	elseif props.short_name == "FlshBom3" then
+		field_bomb:set_palette(palette_3)
+	else
+		field_bomb:set_palette(palette_1)
+	end
 
 	local bomb_anim = field_bomb:animation()
 	bomb_anim:load(bomb_anim_path)
@@ -132,13 +136,10 @@ bomb.swap_bomb_func = function(action)
 		-- Don't count down if already set to erase
 		if self:will_erase_eof() then return end
 
-		-- Don't count down during time freeze
-		if TurnGauge.frozen() then return end
-
 		if timer == 0 then
-			local explosion = create_explosion(user, props)
+			local explosion = create_explosion(user:team(), hit_props)
 			explosion:sprite():set_scale(20, 20)
-			Field.spawn(explosion, Field.tile_at(0, 0))
+			Field.spawn(explosion, 0, 0)
 			self:delete()
 			return
 		end
@@ -150,12 +151,6 @@ bomb.swap_bomb_func = function(action)
 		field_bomb:delete()
 	end
 
-	field_bomb.on_delete_func = function()
-		field_bomb:erase()
-	end
-
-	field_bomb:enable_hitbox(false)
-
 	return field_bomb
 end
 
@@ -163,17 +158,13 @@ end
 function card_init(user, props)
 	if props.short_name == "FlshBom2" then
 		bomb:set_bomb_palette(palette_2)
-		palette = palette_2
 		flashbomb_hp = 15
 	elseif props.short_name == "FlshBom3" then
 		bomb:set_bomb_palette(palette_3)
-		palette = palette_3
 		flashbomb_hp = 20
 	else
 		bomb:set_bomb_palette(palette_1)
-		palette = palette_1
 	end
-
 
 	return bomb:create_action(user, function(main_tile, field_bomb)
 		if not main_tile or not main_tile:is_walkable() then return end

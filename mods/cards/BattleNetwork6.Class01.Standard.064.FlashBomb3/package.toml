@@ -2,6 +2,7 @@
 category = "card"
 id = "BattleNetwork6.Class01.Standard.064.FlashBomb3"
 name = "FlshBom3"
+long_name = "FlashBomb3"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["H", "P", "S"]
