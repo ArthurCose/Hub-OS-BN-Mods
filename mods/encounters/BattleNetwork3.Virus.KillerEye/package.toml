@@ -18,6 +18,4 @@ id = "BattleNetwork3.enemy.JokerEye"
 path = "JokerEye"
 
 [dependencies]
-characters = [ ]
-libraries = [ ]
-cards = [ ]
+libraries = ["BattleNetwork.Assets"]
