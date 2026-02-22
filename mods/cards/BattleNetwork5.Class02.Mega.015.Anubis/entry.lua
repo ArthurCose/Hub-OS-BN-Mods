@@ -102,7 +102,10 @@ function card_init(actor, props)
 				anubis:delete()
 				return
 			end
-
+			if current_tile:state() == TileState.Broken then
+				anubis:delete()
+				return
+			end
 			current_tile:attack_entities(anubis)
 
 			local poisoned_tiles = {}

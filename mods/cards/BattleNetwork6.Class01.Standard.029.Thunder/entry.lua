@@ -65,7 +65,7 @@ local function get_chase_direction(entity)
 		if not character then return false end
 		if character:deleted() or character:will_erase_eof() then return false end
 		if not character:spawned() then return false end
-		return character:team() ~= entity:team()
+		return character:team() ~= entity:team() and character:hittable()
 	end)
 
 	local own_tile = entity:current_tile()

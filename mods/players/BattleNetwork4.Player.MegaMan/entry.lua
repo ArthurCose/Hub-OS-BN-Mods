@@ -504,14 +504,16 @@ function player_init(player)
 
     -- Red Sun soul abilities
     local self_heal = AuxProp.new()
-        :require_action(ActionType.Card)
+        :require_card_time_freeze(false)
         :intercept_action(function(action)
-            player:set_health(player:health() + math.floor(player:max_health() * 0.1))
-            return action
-        end)
-        :with_callback(function()
-            local recov = bn_assets.Recovery.new(player)
+            local recov = bn_assets.Recovery.new(
+                player,
+                math.max(50, player:health() + math.floor(player:max_health() * 0.1))
+            )
+
             Field.spawn(recov, player:current_tile())
+
+            return action
         end)
 
     local damage_plus_thirty = create_form_prop(Element.None, true, 1, 30, nil, nil, nil)

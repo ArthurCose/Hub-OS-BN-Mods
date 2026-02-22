@@ -248,6 +248,7 @@ function card_init(user, props)
 
 			local spell = Spell.new(user:team())
 			spell:set_facing(user:facing())
+			props.hit_flags = props.hit_flags & ~Hit.Flash
 			spell:set_hit_props(
 				HitProps.new(
 					props.damage,
