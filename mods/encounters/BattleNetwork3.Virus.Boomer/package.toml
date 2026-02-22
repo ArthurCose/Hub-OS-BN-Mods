@@ -11,3 +11,6 @@ characters = [
   { id = "BattleNetwork3.enemy.Gloomer", path = "Gloomer" },
   { id = "BattleNetwork3.enemy.Doomer", path = "Doomer" },
 ]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]

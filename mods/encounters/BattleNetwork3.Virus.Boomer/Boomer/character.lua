@@ -1,14 +1,16 @@
--- Imports
--- BattleHelper
-local battle_helpers = require("battle_helpers.lua")
+---@type BattleNetwork.Assets
+local bn_assets = require("BattleNetwork.Assets")
+
 -- Animations, Textures and Sounds
 local CHARACTER_ANIMATION = "battle.animation"
 local CHARACTER_TEXTURE = Resources.load_texture("battle.greyscaled.png")
 local BOOMERANG_SOUND = Resources.load_audio("boomer.ogg")
 local BOOMERANG_SPRITE = Resources.load_texture("boomer.png")
 local BOOMERANG_ANIM = "boomer.animation"
-local effects_texture = Resources.load_texture("effect.png")
-local effects_anim = "effect.animation"
+
+local SHIELD_IMPACT_TEXTURE = bn_assets.load_texture("shield_impact.png")
+local SHIELD_IMPACT_ANIM = bn_assets.fetch_animation_path("shield_impact.animation")
+local SHIELD_IMPACT_SFX = bn_assets.load_audio("guard.ogg")
 
 ---Checks if the tile in 2 given directions is free and returns that direction
 local function get_free_direction(tile, direction1, direction2)
@@ -89,12 +91,11 @@ local function boomerang(user, character_info, callback)
 
         spell:slide(next_tile, character_info.boomer_speed)
     end
-    spell.on_attack_func = function()
-        battle_helpers.spawn_visual_artifact(spell:get_tile(), effects_texture, effects_anim, "WOOD"
-        , 0, 0)
-    end
-    spell.on_delete_func = function()
-        spell:erase()
+
+    spell.on_attack_func = function(_, other)
+        local particle = bn_assets.HitParticle.new("WOOD")
+        particle:set_offset(0, -other:height() // 2)
+        Field.spawn(particle, spell:current_tile())
     end
 
     Field.spawn(spell, start_tile)
@@ -131,9 +132,6 @@ local function shared_character_init(self, character_info)
     self:ignore_negative_tile_effects(true)
 
     local defense_rule = DefenseRule.new(DefensePriority.Last, DefenseOrder.Always)
-    local defense_texture = Resources.load_texture("guard_hit.png")
-    local defense_animation = "guard_hit.animation"
-    local defense_audio = Resources.load_audio("tink.ogg")
     defense_rule.defense_func = function(defense, attacker, defender)
         local attacker_hit_props = attacker:copy_hit_props()
 
@@ -150,10 +148,10 @@ local function shared_character_init(self, character_info)
             defense:block_damage()
 
             local artifact = Spell.new(self:team())
-            artifact:set_texture(defense_texture)
+            artifact:set_texture(SHIELD_IMPACT_TEXTURE)
 
             local anim = artifact:animation()
-            anim:load(defense_animation)
+            anim:load(SHIELD_IMPACT_ANIM)
             anim:set_state("DEFAULT")
             anim:apply(artifact:sprite())
             anim:on_complete(function()
@@ -162,7 +160,7 @@ local function shared_character_init(self, character_info)
 
             Field.spawn(artifact, self:current_tile())
 
-            Resources.play_audio(defense_audio, AudioBehavior.Default)
+            Resources.play_audio(SHIELD_IMPACT_SFX)
         end
     end
 
