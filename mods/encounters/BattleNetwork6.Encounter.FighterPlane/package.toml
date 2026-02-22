@@ -11,6 +11,4 @@ id = "BattleNetwork6.Enemy.FighterPlane"
 path = "virus"
 
 [dependencies]
-characters = [ ]
-libraries = [ ]
-cards = [ ]
+libraries = ["BattleNetwork.Assets"]

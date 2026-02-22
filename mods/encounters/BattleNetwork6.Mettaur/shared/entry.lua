@@ -7,11 +7,8 @@ local battle_helpers = require("battle_helpers.lua")
 
 local wave_texture = Resources.load_texture("shockwave.png")
 local wave_sfx = bn_assets.load_audio("shockwave.ogg")
-local teleport_animation_path = "teleport.animation"
-local teleport_texture_path = "teleport.png"
-local teleport_texture = Resources.load_texture(teleport_texture_path)
-local guard_hit_effect_texture = Resources.load_texture("guard_hit.png")
-local guard_hit_effect_animation_path = "guard_hit.animation"
+local guard_hit_effect_texture = bn_assets.load_texture("shield_impact.png")
+local guard_hit_effect_animation_path = bn_assets.fetch_animation_path("shield_impact.animation")
 local tink_sfx = bn_assets.load_audio("guard.ogg")
 
 local function debug_print(text)
@@ -207,12 +204,13 @@ function move_towards_character(self)
         return false
     end
 
-    local artifact = battle_helpers.spawn_visual_artifact(self, tile, teleport_texture, teleport_animation_path,
-        "MEDIUM_TELEPORT_FROM", 0, -self:height())
-    artifact:sprite():set_layer(-1)
-    artifact:animation():on_frame(2, function()
+    local move_artifact = bn_assets.MobMove.new("MEDIUM_START")
+    move_artifact:set_offset(0, -self:height() // 2)
+    move_artifact:sprite():set_layer(-1)
+    move_artifact:animation():on_frame(2, function()
         self:teleport(target_movement_tile)
     end)
+    Field.spawn(move_artifact, tile)
 
     return true
 end

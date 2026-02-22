@@ -1,27 +1,14 @@
-local package_id = "Dawn.Viruses.FighterPlane"
-local character_id = "Dawn.Viruses.Enemy.FighterPlane"
+local character_id = "BattleNetwork6.Enemy.FighterPlane"
 
-
-
-
-
-function encounter_init(mob)
-  local field = mob:field()
-
-  local tile = field:tile_at(4, 2)
-
-  if not tile:is_walkable() then
-    tile:set_state(TileState.Normal)
-  end
-
-  mob
-    :create_spawner(character_id, Rank.V1)
-    :spawn_at(5, 2)
-  mob
-    :create_spawner(character_id, Rank.V2)
-    :spawn_at(4, 1)
-  mob
-    :create_spawner(character_id, Rank.V3)
-    :spawn_at(6, 3)
-  
+---@param encounter Encounter
+function encounter_init(encounter)
+  encounter
+      :create_spawner(character_id, Rank.V1)
+      :spawn_at(5, 2)
+  encounter
+      :create_spawner(character_id, Rank.V2)
+      :spawn_at(4, 1)
+  encounter
+      :create_spawner(character_id, Rank.V3)
+      :spawn_at(6, 3)
 end

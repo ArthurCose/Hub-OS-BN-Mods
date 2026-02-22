@@ -1,29 +1,45 @@
-local noop = function() end
-local texture = nil
-local shot_texture = nil
-local shot_animation = nil
-local animation_path = nil
-local pew = nil
+local bn_assets = require("BattleNetwork.Assets")
 
-local boom_sound = Resources.load_audio("boom.ogg")
-local boom_texture = Resources.load_texture("spell_explosion.png")
-local boom_anim = "spell_explosion.animation"
+local TEXTURE = Resources.load_texture("fighter_plane.greyscaled.png")
+local ANIM_PATH = "fighter_plane.animation"
+local SHADOW_TEXTURE = Resources.load_texture("shadow.png")
 
-function get_endloop_tile(plane)
-    local y = plane:current_tile():y()
-    if plane:rank() ~= Rank.V1 then
-        local target = find_best_target(plane)
-        if target and not target:deleted() then y = target:current_tile():y() end
-    end
-    local dest = Field.tile_at(7, tonumber(y))
-    if plane:facing() == Direction.Right then
-        dest = Field.tile_at(0, tonumber(y))
-    end
-    plane._is_looping = true
-    return dest
-end
+local EXPLOSION_SFX = Resources.load_audio("boom.ogg")
+local EXPLOSION_TEXTURE = bn_assets.load_texture("spell_explosion.png")
+local EXPLOSION_ANIM_PATH = bn_assets.fetch_animation_path("spell_explosion.animation")
 
-function find_best_target(plane)
+local SHOT_TEXTURE = bn_assets.load_texture("gunner_shot_burst.png")
+local SHOT_ANIMATION = bn_assets.fetch_animation_path("gunner_shot_burst.animation")
+local SHOT_SFX = bn_assets.load_audio("gunner_shot.ogg")
+
+---@class _BattleNetwork6.FighterPlane: Entity
+---@field _is_looping boolean
+---@field _should_shoot boolean
+---@field _should_move boolean
+---@field _has_risen boolean
+---@field _is_attacking boolean
+---@field _delay_before_move number
+---@field _target_height number
+---@field _current_move_delay number
+---@field _tile_slide_speed number
+---@field _count_between_attack_sends number
+---@field _attack number
+---@field _movement_loops number
+---@field _current_attack_delay number
+---@field _hover_before_lowering number
+---@field _obstacle_slide_goal_x number
+---@field _obstacle_slide_movement_x number
+---@field _attack_range Tile[]
+---@field _original_tile? Tile
+---@field _toggle_hitbox boolean?
+---@field _stop_shooting_once boolean?
+---@field _spawned_hitbox boolean?
+---@field _do_once boolean?
+---@field _nm_track_once boolean?
+---@field _nm_divebomb_tile? Tile
+
+---@param plane _BattleNetwork6.FighterPlane
+local function find_best_target(plane)
     local target = nil
 
     local query = function(c)
@@ -33,21 +49,39 @@ function find_best_target(plane)
         end
         return false
     end
+
     local potential_threats = Field.find_characters(query)
     local goal_hp = 100
-    if #potential_threats > 0 then
-        for i = 1, #potential_threats, 1 do
-            local possible_target = potential_threats[i]
-            if possible_target:health() <= goal_hp then
-                target = possible_target
-            end
+
+    for i = 1, #potential_threats, 1 do
+        local possible_target = potential_threats[i]
+
+        if possible_target:health() <= goal_hp then
+            target = possible_target
         end
     end
+
     return target
 end
 
-function create_attack(plane)
+local function get_endloop_tile(plane)
+    local y = plane:current_tile():y()
+    if plane:rank() ~= Rank.V1 then
+        local target = find_best_target(plane)
+        if target and not target:deleted() then y = target:current_tile():y() end
+    end
+    local dest = Field.tile_at(7, y)
+    if plane:facing() == Direction.Right then
+        dest = Field.tile_at(0, y)
+    end
+    plane._is_looping = true
+    return dest
+end
+
+---@param plane _BattleNetwork6.FighterPlane
+local function create_attack(plane)
     local spell = Spell.new(plane:team())
+    spell:set_facing(plane:facing())
     spell:set_tile_highlight(Highlight.Flash)
     spell:set_hit_props(
         HitProps.new(
@@ -58,42 +92,40 @@ function create_attack(plane)
             Drag.None
         )
     )
-    local do_once = true
+
     local flash_before_strike = math.min(10, math.floor(plane._count_between_attack_sends / 2))
     spell.on_update_func = function(self)
-        if flash_before_strike <= 0 then
-            self:current_tile():attack_entities(self)
-            if do_once then
-                do_once = false
-                local blast_fx = Artifact.new()
-                blast_fx:set_texture(shot_texture)
-                local blast_anim = blast_fx:animation()
-                blast_anim:load(shot_animation)
-                blast_anim:set_state("DEFAULT")
-                blast_fx:sprite():set_layer(-2)
-                blast_anim:on_complete(function()
-                    blast_fx:erase()
-                    self:erase()
-                end)
-                Field.spawn(blast_fx, self:current_tile())
-            end
-        else
+        if flash_before_strike > 0 then
             flash_before_strike = flash_before_strike - 1
+            return
         end
+
+        self:attack_tile()
+
+        spell.on_update_func = nil
+
+        local blast_fx = Artifact.new()
+        blast_fx:set_texture(SHOT_TEXTURE)
+        blast_fx:set_facing(spell:facing())
+
+        local blast_anim = blast_fx:animation()
+        blast_anim:load(SHOT_ANIMATION)
+        blast_anim:set_state("DEFAULT")
+        blast_fx:sprite():set_layer(-2)
+        blast_anim:on_complete(function()
+            blast_fx:erase()
+            self:erase()
+        end)
+        Field.spawn(blast_fx, self:current_tile())
     end
-    Resources.play_audio(pew)
+
+    Resources.play_audio(SHOT_SFX)
+
     return spell
 end
 
+---@param plane _BattleNetwork6.FighterPlane
 function character_init(plane)
-    if not texture then
-        texture = Resources.load_texture("FighterPlane.greyscaled.png")
-        shot_texture = Resources.load_texture("burst.png")
-        shot_animation = "explosion.animation"
-        animation_path = "FighterPlane.animation"
-        pew = Resources.load_audio("gun.ogg")
-    end
-
     -- private variables
     plane._is_looping = false
     plane._should_shoot = false
@@ -104,7 +136,6 @@ function character_init(plane)
     plane._target_height = -80
     plane._current_move_delay = 0
     plane._tile_slide_speed = 0
-    plane._count_between_attack_sends = 0
     plane._attack = 0
     plane._movement_loops = 2
     plane._count_between_attack_sends = 0
@@ -124,7 +155,7 @@ function character_init(plane)
     -- meta
     plane:set_name("FgtrPlne")
     plane:set_height(45)
-    plane:set_texture(texture, true)
+    plane:set_texture(TEXTURE)
     local rank = plane:rank()
     if rank == Rank.V1 then
         plane:set_health(140)
@@ -132,55 +163,58 @@ function character_init(plane)
         plane._delay_before_move = 90
         plane._tile_slide_speed = 30
         plane._count_between_attack_sends = 20
-        plane:set_palette(Resources.load_texture("plane_v1.pallet.png"))
+        plane:set_palette(Resources.load_texture("plane_v1.palette.png"))
     elseif rank == Rank.V2 then
         plane:set_health(180)
         plane._attack = 40
         plane._delay_before_move = 75
         plane._tile_slide_speed = 25
         plane._count_between_attack_sends = 15
-        plane:set_palette(Resources.load_texture("plane_v2.pallet.png"))
+        plane:set_palette(Resources.load_texture("plane_v2.palette.png"))
     elseif rank == Rank.V3 then
         plane:set_health(250)
         plane._attack = 60
         plane._delay_before_move = 60
         plane._tile_slide_speed = 20
         plane._count_between_attack_sends = 10
-        plane:set_palette(Resources.load_texture("plane_v3.pallet.png"))
+        plane:set_palette(Resources.load_texture("plane_v3.palette.png"))
     elseif rank == Rank.SP then
         plane:set_health(310)
         plane._attack = 100
         plane._delay_before_move = 45
         plane._tile_slide_speed = 15
         plane._count_between_attack_sends = 5
-        plane:set_palette(Resources.load_texture("plane_sp.pallet.png"))
+        plane:set_palette(Resources.load_texture("plane_sp.palette.png"))
     elseif rank == Rank.NM then
         plane:set_health(310)
         plane._attack = 100
         plane._delay_before_move = 45
         plane._tile_slide_speed = 15
         plane._count_between_attack_sends = 5
-        plane:set_palette(Resources.load_texture("plane_commando.pallet.png"))
+        plane:set_palette(Resources.load_texture("plane_commando.palette.png"))
     end
 
     local anim = plane:animation()
-    anim:load(animation_path)
+    anim:load(ANIM_PATH)
     anim:set_state("IDLE")
     plane:add_aux_prop(StandardEnemyAux.new())
 
     plane:ignore_negative_tile_effects(true)
     plane:ignore_hole_tiles(true)
 
+    plane:add_aux_prop(AuxProp.new():declare_immunity(Hit.Drag))
+
     -- setup event handlers
-    local can_decrease_attack_count_loop = true
     local j = 1
 
     local propellor = plane:create_node()
     propellor:set_layer(-1)
-    propellor:set_texture(texture)
+    propellor:set_texture(TEXTURE)
     propellor:use_root_shader(true)
+    propellor:set_palette(plane:palette())
+    propellor:set_offset(18, -22)
 
-    local propellor_animation = Animation.new(animation_path)
+    local propellor_animation = Animation.new(ANIM_PATH)
     propellor_animation:set_state("PROPELLOR")
     propellor_animation:apply(propellor)
     propellor_animation:set_playback(Playback.Loop)
@@ -194,8 +228,7 @@ function character_init(plane)
 
     plane.on_spawn_func = function(self)
         --shadow
-        plane:set_shadow(Resources.load_texture("Plane Shadow.png"))
-        plane:show_shadow();
+        plane:set_shadow(SHADOW_TEXTURE)
         self._original_tile = self:current_tile()
         if self:facing() == Direction.Right then
             self._obstacle_slide_goal_x = 40
@@ -206,28 +239,6 @@ function character_init(plane)
     plane.can_move_to_func = function(tile)
         return true
     end
-
-    local on_collision_func = function(self, other)
-        if Obstacle.from(other) ~= nil then
-            if not self:is_sliding() and self:current_tile():is_edge() and not self:is_teleporting() and not self._is_looping then
-                local y = self._original_tile:y()
-                local dest = Field.tile_at(7, tonumber(y))
-                if self:facing() == Direction.Right then
-                    dest = Field.tile_at(0, tonumber(y))
-                end
-                self:teleport(dest, noop)
-            end
-        end
-    end
-
-    local plane_defense_rule = DefenseRule.new(DefensePriority.Last, DefenseOrder.CollisionOnly)
-    plane_defense_rule.filter_statuses_func = function(statuses)
-        statuses.flags = statuses.flags & ~Hit.Drag
-        return statuses
-    end
-
-    plane:add_defense_rule(plane_defense_rule)
-
 
     plane.on_update_func = function(self)
         if self:deleted() then return end
@@ -285,21 +296,25 @@ function character_init(plane)
                     if self._do_once then
                         local plane_blast = create_attack(self)
                         local fx = Artifact.new()
-                        fx:set_texture(boom_texture, true)
+
+                        fx:set_texture(EXPLOSION_TEXTURE)
+
                         local animation = fx:animation()
-                        animation:load(boom_anim)
+                        animation:load(EXPLOSION_ANIM_PATH)
                         animation:set_state("Default")
                         animation:apply(fx:sprite())
                         animation:on_complete(function()
                             fx:erase()
                         end)
+
                         Field.spawn(fx, target_tile)
                         Field.spawn(plane_blast, target_tile)
                         self:delete()
-                        Resources.play_audio(boom_sound)
+
+                        Resources.play_audio(EXPLOSION_SFX)
                     end
                 else
-                    self:slide(self._nm_divebomb_tile, (plane._tile_slide_speed), function() self._is_looping = false end)
+                    self:slide(self._nm_divebomb_tile, plane._tile_slide_speed, function() self._is_looping = false end)
                 end
             end
         else
@@ -413,7 +428,7 @@ function character_init(plane)
                                 Drag.None
                             )
                         )
-                        self:field():spawn(hitbox, self:current_tile())
+                        Field.spawn(hitbox, self:current_tile())
                         self._spawned_hitbox = true
                     end
                     if self._movement_loops > 0 then
@@ -466,10 +481,5 @@ function character_init(plane)
                 self._current_move_delay = self._current_move_delay - 1
             end
         end
-    end
-    plane.on_battle_start_func = noop
-    plane.on_battle_end_func = noop
-    plane.on_delete_func = function(self)
-        self:default_character_delete()
     end
 end
