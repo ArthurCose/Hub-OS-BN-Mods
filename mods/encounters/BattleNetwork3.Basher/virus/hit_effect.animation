@@ -1,5 +1,3 @@
-imagePath="C:/Users/seven/Desktop/ONB/resources/mods/enemies/Basher/virus/Hit Effect.png"
-
 animation state="DEFAULT"
 frame duration="0.017" x="64" y="63" w="18" h="10" originx="9" originy="7" flipx="0" flipy="0"
 frame duration="0.017" x="60" y="91" w="26" h="17" originx="13" originy="11" flipx="0" flipy="0"

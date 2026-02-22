@@ -4,9 +4,12 @@ local bn_assets = require("BattleNetwork.Assets")
 local spawn_sound = bn_assets.load_audio("magnum_cursor.ogg")
 local lock_sound = bn_assets.load_audio("cursor_lockon.ogg")
 
-local cursor_texture = Resources.load_texture("Cursor.png")
-local hit_texture = Resources.load_texture("Hit Effect.png")
-local main_texture = Resources.load_texture("Basher.png")
+local CURSOR_TEXTURE = Resources.load_texture("cursor.png")
+local CURSOR_ANIM_PATH = "cursor.animation"
+local HIT_TEXTURE = Resources.load_texture("hit_effect.png")
+local HIT_ANIM_PATH = "hit_effect.animation"
+local TEXTURE = Resources.load_texture("battle.png")
+local ANIM_PATH = "battle.animation"
 
 local function find_best_target(self)
     local target = nil
@@ -28,10 +31,10 @@ end
 
 local function spawn_hit_effect(tile)
     local effect = Spell.new(Team.Other)
-    effect:set_texture(hit_texture)
+    effect:set_texture(HIT_TEXTURE)
 
     local anim = effect:animation()
-    anim:load("Hit Effect.animation")
+    anim:load(HIT_ANIM_PATH)
     anim:set_state("DEFAULT")
     anim:apply(effect:sprite())
     anim:on_complete(function()
@@ -91,9 +94,9 @@ local function spawn_cursors(self)
         spell.can_move_to_func = function(tile) return true end
         spell:set_facing(self:facing())
         spell:sprite():set_layer(-2)
-        spell:set_texture(cursor_texture)
+        spell:set_texture(CURSOR_TEXTURE)
         local anim = spell:animation()
-        anim:load("Cursor.animation")
+        anim:load(CURSOR_ANIM_PATH)
         anim:apply(spell:sprite())
         anim:set_state("SPAWN")
         Resources.play_audio(spawn_sound, AudioBehavior.NoOverlap)
@@ -186,10 +189,10 @@ local function spawn_cursors(self)
 end
 
 function character_init(basher)
-    basher:set_texture(main_texture)
+    basher:set_texture(TEXTURE)
     local rank = basher:rank()
     local anim = basher:animation()
-    anim:load("Basher.animation")
+    anim:load(ANIM_PATH)
     anim:set_state("SPAWN")
     anim:apply(basher:sprite())
     if rank == Rank.V1 then

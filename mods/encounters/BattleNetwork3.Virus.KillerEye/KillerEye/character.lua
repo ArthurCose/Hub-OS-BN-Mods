@@ -5,7 +5,7 @@ local scan_sfx = Resources.load_audio("scan.ogg")
 local shock_sfx = Resources.load_audio("shock.ogg")
 local laser_texture = Resources.load_texture("laser.png")
 local scan_texture = Resources.load_texture("dot.png")
-local CHARACTER_TEXTURE = Resources.load_texture("battle.greyscaled.png")
+local CHARACTER_TEXTURE = Resources.load_texture("battle.grayscale.png")
 
 function character_init(self, character_info)
     -- Required function, main package information
