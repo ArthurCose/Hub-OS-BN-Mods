@@ -1,5 +1,5 @@
 local shared_character_init = require("../KillerEye/character.lua")
-local character_id = "louise_enemy_"
+
 function character_init(character)
     local character_info = {
         name = "JokerEye",
