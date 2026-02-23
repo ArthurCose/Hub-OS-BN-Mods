@@ -67,19 +67,25 @@ function character_init(self, character_info)
 
     self.on_battle_start_func = function(self)
         debug_print("battle_start_func called")
+
+        local field_height = Field.height()
+
         ---@param a Entity
         ---@param b Entity
         local mob_sort_func = function(a, b)
             local met_a_tile = a:current_tile()
             local met_b_tile = b:current_tile()
-            local var_a = (met_a_tile:x() * 3) + met_a_tile:y()
-            local var_b = (met_b_tile:x() * 3) + met_b_tile:y()
+            local var_a = (met_a_tile:x() * field_height) + met_a_tile:y()
+            local var_b = (met_b_tile:x() * field_height) + met_b_tile:y()
             return var_a < var_b
         end
-        turn_tracker:sort_turn_order(mob_sort_func)
         turn_tracker:sort_turn_order(function(a, b)
-            -- reversed sort direction
-            return mob_sort_func(b, a)
+            if a:facing() == Direction.Left then
+                return mob_sort_func(a, b)
+            else
+                -- reversed sort direction
+                return mob_sort_func(b, a)
+            end
         end)
     end
     self.on_spawn_func = function(self)
