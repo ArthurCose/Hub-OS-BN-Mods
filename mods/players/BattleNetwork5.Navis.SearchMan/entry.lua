@@ -16,6 +16,10 @@ function player_init(player)
         return Buster.new(player, false, player:attack_level())
     end
 
+    player.calculate_charge_time_func = function(self)
+        return player:calculate_default_charge_time() + 30
+    end
+
     player.charged_attack_func = function()
         local enemy_filter = function(character)
             return character:team() ~= player:team() and character:hittable()
@@ -30,23 +34,35 @@ function player_init(player)
         local action = Action.new(player, "RIFLE FIRE")
 
         action.on_execute_func = function(self, user)
-            --Assign the cursor to the player for later erasure
+            -- Assign the cursor to the player for later erasure
             cursor = create_cursor(player)
-            --Play the sound.
+
+            -- Play the sound.
             Resources.play_audio(Resources.load_audio("BN5_Lockon.ogg"))
+
             local target = enemy_list[1]
             local tile = target:current_tile()
-            --Spawn the cursor.
+
+            -- Spawn the cursor.
             Field.spawn(cursor, target:current_tile())
-            --Hit Props are necessary to deal damage.
+
+            -- Hit Props are necessary to deal damage.
+            -- In order - the damage dealt, the hit flags to use, the element, a player context to determine who used the attack, and what kind of drag to inflict.
+            -- This attack deals a base of 10 damage per hit, and then adds 2 per player Buster Level.
+            -- It flinches enemies, which is disabled by Super Armor if they have it.
+            -- It also pierces Invisible, such as the flashing status from being hit by some attacks, or using the Invisible chip.
+            -- But it has Retain Intangible, so that it won't remove Flashing or Invisible on hit.
+            -- It also doesn't inflict any Drag - a type of forced movement.
             local damage_props = HitProps.new(
-                10 + (player:attack_level() * 2),         --This is the actual damage amount.
-                Hit.Flinch | Hit.Flash | Hit.PierceInvis, --The flags used. Flinch makes them reel back, Flash makes them mercy invulnerable, and Pierce ignores mercy invuln.
-                Element.None,                             --The element.
-                player:context(),                         --Used for stuff like knowing who fired the attack.
-                Drag.None                                 --Does it move you when it hits? In this case, no.
+                10 + (player:attack_level() * 2),
+                Hit.Flinch | Hit.PierceInvis | Hit.RetainIntangible,
+                Element.None,
+                player:context(),
+                Drag.None
             )
+
             local gun = Resources.load_audio("gun.ogg")
+
             --This feels silly, but it works, so what's really silly here?
             --In the Searchman animation file I cloned the firing frames.
             --So from frames 2 to 10 there's just him shooting.

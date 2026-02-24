@@ -9,7 +9,7 @@ local function create_spell(user, props)
 	local direction = user:facing()
 
 	local spell = Spell.new(team)
-	spell:set_facing(direction)
+	spell:set_facing(user:facing_away())
 	spell:set_texture(TEXTURE)
 	spell:set_hit_props(
 		HitProps.from_card(
@@ -27,9 +27,10 @@ local function create_spell(user, props)
 	animation:set_state("landing")
 
 	spell.on_spawn_func = function()
-		Resources.play_audio(START_SFX, AudioBehavior.NoOverlap)
+		Resources.play_audio(START_SFX)
 	end
-	animation:set_state("staying")
+	-- fusing landing, staying and leaving because these animation never plays
+	--animation:set_state("staying")
 
 	spell.on_update_func = function()
 		y = y + SPEED
@@ -46,11 +47,15 @@ local function create_spell(user, props)
 			spell:delete()
 		end)
 
-		spell:current_tile():set_team(team, direction)
-
 		spell:attack_tile()
 
-		Resources.play_audio(END_SFX, AudioBehavior.NoOverlap)
+		if spell:current_tile():is_walkable() then
+			spell:current_tile():set_team(team, direction)
+		else
+			spell:delete()
+		end
+
+		Resources.play_audio(END_SFX)
 	end
 
 	return spell
@@ -97,8 +102,9 @@ function card_init(user, props)
 				next_spawn = next_spawn - 1
 				return
 			end
-
-			next_spawn = 30
+			
+			--Sped up to 15 frames this played very slowly before
+			next_spawn = 15
 
 			-- pop the last tile
 			local tile = table.remove(tiles, #tiles)
@@ -113,13 +119,13 @@ function card_init(user, props)
 			Field.spawn(spell, tile)
 		end
 
-		-- wait an extra 10 frames to allow animations to play
+		-- wait an extra 60 frames to allow animations to play
 		local wait_step = action:create_step()
 		local wait_time = 0
 		wait_step.on_update_func = function()
 			wait_time = wait_time + 1
 
-			if wait_time > 10 then
+			if wait_time > 60 then
 				wait_step:complete_step()
 			end
 		end

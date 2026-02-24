@@ -1716,6 +1716,8 @@ function player_init(player)
     end
 
     soul_search.charged_attack_func = function()
+        local cursor;
+
         local enemy_filter = function(character)
             return character:team() ~= player:team()
         end
@@ -1746,24 +1748,24 @@ function player_init(player)
             action:set_lockout(ActionLockout.new_animation())
 
             action.on_action_end_func = function(self)
-                player._cursor:erase() -- Erase the cursor if interrupted or action finishes
+                cursor:erase() -- Erase the cursor if interrupted or action finishes
             end
 
             action.on_execute_func = function(self, user)
                 -- Assign the cursor to the player for later erasure
-                player._cursor = create_cursor()
+                cursor = create_cursor()
 
                 local target = enemy_list[1]
                 local tile = target:current_tile()
 
                 -- Spawn the cursor.
-                Field.spawn(player._cursor, target:current_tile())
+                Field.spawn(cursor, target:current_tile())
 
                 -- Hit Props are necessary to deal damage.
                 local damage_props = HitProps.new(
                     10,
                     Hit.Flinch | Hit.PierceInvis | Hit.RetainIntangible,
-                    Element.Cursor,
+                    Element.None,
                     player:context(),
                     Drag.None
                 )
@@ -1778,11 +1780,6 @@ function player_init(player)
                         if not target:deleted() and not target:will_erase_eof() then
                             -- Make it our team.
                             local hitbox = Hitbox.new(user:team())
-
-                            -- Update the props for the final hit.
-                            if i == 10 then
-                                damage_props.flags = damage_props.flags & ~Hit.RetainIntangible | Hit.Flash
-                            end
 
                             -- Use the props for damage.
                             hitbox:set_hit_props(damage_props)
@@ -1851,10 +1848,12 @@ function player_init(player)
         return 120
     end
 
-    -- Update Functions
-    soul_aqua.on_update_func = function(self)
-
+    soul_search.calculate_charge_time_func = function(self)
+        return player:calculate_default_charge_time() + 30
     end
+
+    -- Update Functions
+    soul_aqua.on_update_func = function(self) end
 
     soul_number.on_update_func = function(self)
         if player:animation():state() ~= "CHARACTER_IDLE" then
