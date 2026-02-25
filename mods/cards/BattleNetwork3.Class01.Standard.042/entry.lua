@@ -23,19 +23,18 @@ panel_step:set_return_frame(26)
 function card_init(user, props)
 	return panel_step:create_action(user, function(action)
 		sword:create_action_step(action, function()
-			local spells = {}
-			spawn_artifact(spells, user, "CROSS")
+			spawn_artifact(user, "CROSS")
 			-- Attack the centre tile twice
-			create_spell(spells, user, props, 1, 0)
-			create_spell(spells, user, props, 1, 0)
+			create_spell(user, props, 1, 0)
+			create_spell(user, props, 1, 0)
 			-- Attack two tiles forward, one tile up
-			create_spell(spells, user, props, 2, -1)
+			create_spell(user, props, 2, -1)
 			-- Attack two tiles forward, one tile down
-			create_spell(spells, user, props, 2, 1)
+			create_spell(user, props, 2, 1)
 			-- Attack the tile above you
-			create_spell(spells, user, props, 0, -1)
+			create_spell(user, props, 0, -1)
 			-- Attack the tile below you
-			create_spell(spells, user, props, 0, 1)
+			create_spell(user, props, 0, 1)
 
 			Resources.play_audio(AUDIO)
 		end)
@@ -43,7 +42,7 @@ function card_init(user, props)
 end
 
 ---@param user Entity
-function create_spell(spells, user, props, x_offset, y_offset)
+function create_spell(user, props, x_offset, y_offset)
 	local h_tile = user:get_tile(user:facing(), x_offset)
 	if not h_tile then return end
 	local tile = h_tile:get_tile(Direction.Down, y_offset)
@@ -62,17 +61,16 @@ function create_spell(spells, user, props, x_offset, y_offset)
 		)
 	)
 
-	spell.on_update_func = function(self)
-		self:current_tile():attack_entities(self)
+	spell.on_update_func = function()
+		spell:attack_tile()
+		spell:delete()
 	end
 
 	Field.spawn(spell, tile)
-
-	spells[#spells + 1] = spell
 end
 
 ---@param user Entity
-function spawn_artifact(spells, user, state)
+function spawn_artifact(user, state)
 	local tile = user:get_tile(user:facing(), 1)
 	if not tile then return end
 
@@ -85,10 +83,6 @@ function spawn_artifact(spells, user, state)
 	anim:set_state(state)
 	anim:on_complete(function()
 		fx:erase()
-
-		for _, spell in ipairs(spells) do
-			spell:delete()
-		end
 	end)
 
 	Field.spawn(fx, tile)

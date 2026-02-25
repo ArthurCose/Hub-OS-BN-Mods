@@ -6,8 +6,6 @@ description = "Every chip in the BattleNetwork3 namespace"
 
 [dependencies]
 cards = [
-  "BattleNetwork3.Class01.Mega.010",
-  "BattleNetwork3.Class01.Mega.011",
   "BattleNetwork3.Class01.Standard.011.Shotgun",
   "BattleNetwork3.Class01.Standard.012.V-Gun",
   "BattleNetwork3.Class01.Standard.013.SideGun",
@@ -37,6 +35,8 @@ cards = [
   "BattleNetwork3.Class02.Mega.002",
   "BattleNetwork3.Class02.Mega.008",
   "BattleNetwork3.Class02.Mega.009",
+  "BattleNetwork3.Class02.Mega.010",
+  "BattleNetwork3.Class02.Mega.011",
   "BattleNetwork3.Class02.Mega.034.FlashMan",
   "BattleNetwork3.Class02.Mega.035.FlashManEX",
   "BattleNetwork3.Class02.Mega.036.FlashManSP",

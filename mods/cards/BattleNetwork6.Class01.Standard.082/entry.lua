@@ -79,6 +79,120 @@ local function get_first_completed_recipe(matching)
 	return nil
 end
 
+---@param user Entity
+---@param props CardProperties
+---@param state string
+---@param offset_list {x: number, y: number}[]
+---@param slides? boolean
+---@param pierces? boolean
+local function spawn_attack(user, props, state, offset_list, slides, pierces)
+	local spawn_tile = user:get_tile(user:facing(), 1)
+
+	if not spawn_tile then return end
+
+	local slash = Spell.new(user:team())
+	slash:set_facing(user:facing())
+	slash:set_texture(SLASH_TEXTURE)
+
+	if state == "SONIC_FIRE" then props.secondary_element = Element.Fire end
+	if state == "SONIC_AQUA" then props.secondary_element = Element.Aqua end
+	if state == "SONIC_ELEC" then props.secondary_element = Element.Elec end
+	if state == "SONIC_WOOD" then props.secondary_element = Element.Wood end
+
+	local anim = slash:animation()
+
+	anim:load(SLASH_ANIM_PATH)
+	anim:set_state(state)
+
+	if slides then
+		anim:set_playback(Playback.Loop)
+	else
+		anim:on_complete(function()
+			slash:delete()
+		end)
+	end
+
+	slash.can_move_to_func = function()
+		return pierces == true or slides == true
+	end
+
+	local hit_props =
+			HitProps.from_card(
+				props,
+				user:context(),
+				Drag.None
+			)
+
+	local attack_spell = Spell.new(user:team())
+	attack_spell:set_hit_props(hit_props)
+
+	attack_spell.on_collision_func = function(self, other)
+		if not pierces then
+			slides = false
+		end
+		if slides and not pierces then slash:delete() end
+	end
+
+	---@type Entity?
+	local cross_hitbox
+
+	if state == "CROSS" then
+		hit_props.flags = hit_props.flags & ~Hit.Flash
+
+		cross_hitbox = Spell.new()
+		cross_hitbox:set_hit_props(hit_props)
+		Field.spawn(cross_hitbox, spawn_tile)
+	end
+
+	local slid = false
+	slash.on_update_func = function(self)
+		local own_tile = self:current_tile()
+
+		if not attack_spell:deleted() then
+			if cross_hitbox then
+				cross_hitbox:attack_tile(own_tile)
+			end
+
+			attack_spell:attack_tile(own_tile)
+
+			for index, value in ipairs(offset_list) do
+				local attack_tile = own_tile:get_tile(self:facing(), value.x)
+				attack_tile = attack_tile and attack_tile:get_tile(Direction.Down, value.y)
+
+				if attack_tile ~= nil then
+					attack_spell:attack_tile(attack_tile)
+				end
+			end
+
+			if not slides then
+				attack_spell:delete()
+			end
+		end
+
+		if own_tile:is_edge() then return self:delete() end
+
+		if slides and not self:is_moving() then
+			self:slide(own_tile:get_tile(self:facing(), 1), 4, function()
+				slid = true
+			end)
+		elseif not slides and not self:is_moving() and slid then
+			self:delete()
+		end
+	end
+
+	slash.on_delete_func = function(self)
+		self:erase()
+		attack_spell:delete()
+
+		if cross_hitbox then
+			cross_hitbox:delete()
+		end
+	end
+
+	Field.spawn(slash, spawn_tile)
+	Field.spawn(attack_spell, user:current_tile())
+end
+
 function card_init(actor, props)
 	local matching = deep_clone(recipes)
 
@@ -208,7 +322,7 @@ function card_init(actor, props)
 			end))
 		else
 			actor:queue_action(sword:create_action(actor, function()
-				spawn_attack(actor, props, "DEFAULT", { {} })
+				spawn_attack(actor, props, "DEFAULT", {})
 				Resources.play_audio(AUDIO)
 			end))
 		end
@@ -218,98 +332,4 @@ function card_init(actor, props)
 
 
 	return action
-end
-
-function spawn_attack(user, props, state, offset_list, is_slide, is_pierce)
-	if is_slide == nil then is_slide = false end
-	if is_pierce == nil then is_pierce = false end
-
-	local slash = Spell.new(user:team())
-	slash:set_facing(user:facing())
-
-	slash:set_hit_props(
-		HitProps.from_card(
-			props,
-			user:context(),
-			Drag.None
-		)
-	)
-
-	slash:set_texture(SLASH_TEXTURE)
-
-	local anim = slash:animation()
-
-	anim:load(SLASH_ANIM_PATH)
-	anim:set_state(state)
-
-	slash._can_spawn_box = state == "CROSS"
-	slash._offset_list = offset_list
-	slash._is_pierce = is_pierce
-	slash._is_slide = is_slide
-	slash._has_slid = false
-
-	if is_slide == true then
-		anim:set_playback(Playback.Loop)
-	else
-		anim:on_complete(function()
-			slash:delete()
-		end)
-	end
-
-	slash.can_move_to_func = function(tile)
-		if slash._is_pierce == true then return true end
-		return slash._is_slide;
-	end
-
-	slash.on_update_func = function(self)
-		local own_tile = self:current_tile()
-
-		if state == "CROSS" and self._can_spawn_box then
-			local copy_props = self:copy_hit_props()
-			copy_props.flags = copy_props.flags & ~Hit.Flash
-			self:set_hit_props(copy_props)
-			local box = SharedHitbox.new(self, 1)
-			Field.spawn(box, own_tile)
-			-- box:erase()
-			self:set_hit_props(props)
-		end
-		self:attack_tile()
-
-		if #self._offset_list > 1 then
-			for index, value in ipairs(self._offset_list) do
-				-- Set facing.
-				local facing = self:facing()
-
-				local attack_tile = Field.tile_at(own_tile:x() + value.x, own_tile:y() + value.y)
-
-				if attack_tile ~= nil then
-					self:attack_tile(attack_tile)
-				end
-			end
-		end
-
-		if own_tile:is_edge() then return self:delete() end
-
-		if self._is_slide == true and self:is_sliding() == false then
-			self:slide(own_tile:get_tile(self:facing(), 1), 4, function()
-				self._has_slid = true
-			end)
-		elseif self._is_slide == false and not self:is_sliding() and self._has_slid == true then
-			self:delete()
-		end
-	end
-
-	slash.on_collision_func = function(self, other)
-		if self._is_pierce ~= true then
-			self._is_slide = false
-		end
-		if self._can_spawn_box == true then self._can_spawn_box = false end
-		if self._is_slide == true and self._is_pierce == false then self:delete() end
-	end
-
-	slash.on_delete_func = function(self)
-		self:erase()
-	end
-
-	Field.spawn(slash, user:get_tile(user:facing(), 1))
 end

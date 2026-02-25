@@ -14,18 +14,17 @@ local AUDIO = bn_assets.load_audio("sword.ogg")
 ---@param user Entity
 function card_init(user, props)
 	return sword:create_action(user, function()
-		local spells = {}
-		spawn_artifact(spells, user, "WIDE")
-		create_spell(spells, user, props, 1, -1)
-		create_spell(spells, user, props, 1, 0)
-		create_spell(spells, user, props, 1, 1)
+		spawn_artifact(user, "WIDE")
+		create_spell(user, props, 1, -1)
+		create_spell(user, props, 1, 0)
+		create_spell(user, props, 1, 1)
 
 		Resources.play_audio(AUDIO)
 	end)
 end
 
 ---@param user Entity
-function create_spell(spells, user, props, x_offset, y_offset)
+function create_spell(user, props, x_offset, y_offset)
 	local h_tile = user:get_tile(user:facing(), x_offset)
 	if not h_tile then return end
 	local tile = h_tile:get_tile(Direction.Down, y_offset)
@@ -44,17 +43,16 @@ function create_spell(spells, user, props, x_offset, y_offset)
 		)
 	)
 
-	spell.on_update_func = function(self)
-		self:current_tile():attack_entities(self)
+	spell.on_update_func = function()
+		spell:attack_tile()
+		spell:delete()
 	end
 
 	Field.spawn(spell, tile)
-
-	spells[#spells + 1] = spell
 end
 
 ---@param user Entity
-function spawn_artifact(spells, user, state)
+function spawn_artifact(user, state)
 	local tile = user:get_tile(user:facing(), 1)
 	if not tile then return end
 
@@ -67,10 +65,6 @@ function spawn_artifact(spells, user, state)
 	anim:set_state(state)
 	anim:on_complete(function()
 		fx:erase()
-
-		for _, spell in ipairs(spells) do
-			spell:delete()
-		end
 	end)
 
 	Field.spawn(fx, tile)
