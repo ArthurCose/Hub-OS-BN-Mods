@@ -37,7 +37,7 @@ return function(player, form, base_animation_path)
           :update_context(function(context)
             local hit_props =
                 HitProps.new(
-                  20 * player:attack_level() + 30,
+                  20 * math.min(5, player:attack_level()) + 30,
                   Hit.Flinch,
                   Element.Break
                 )

@@ -115,7 +115,7 @@ return function(player, form, base_animation_path)
 
     local spell = Spell.new(player:team())
     spell:set_hit_props(HitProps.new(
-      20 * player:attack_level() + 30,
+      20 * math.min(5, player:attack_level()) + 30,
       Hit.Flinch | Hit.Flash | Hit.PierceGuard,
       Element.Fire,
       player:context()

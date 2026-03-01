@@ -63,7 +63,7 @@ return function(player, form, base_animation_path)
         spell_anim:set_playback(Playback.Once)
 
         spell:set_hit_props(HitProps.new(
-          20 * player:attack_level() + 60,
+          20 * math.min(5, player:attack_level()) + 60,
           Hit.Flinch | Hit.Flash,
           Element.Sword,
           player:context()

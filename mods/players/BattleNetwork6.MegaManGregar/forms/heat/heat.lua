@@ -192,7 +192,7 @@ return function(player, form, base_animation_path)
 
   form.charged_attack_func = function()
     local props = CardProperties.new()
-    props.damage = player:attack_level() * 20 + 30
+    props.damage = math.min(5, player:attack_level()) * 20 + 30
     props.element = Element.Fire
     props.hit_flags = Hit.Flinch | Hit.Flash
     return charged_buster(player, props)

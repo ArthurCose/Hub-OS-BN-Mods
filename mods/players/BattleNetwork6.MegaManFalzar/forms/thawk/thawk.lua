@@ -80,7 +80,7 @@ return function(player, form, base_animation_path)
         end)
 
         spell:set_hit_props(HitProps.new(
-          20 * player:attack_level() + 40,
+          20 * math.min(5, player:attack_level()) + 40,
           Hit.Flinch,
           Element.Wood,
           Element.Sword,

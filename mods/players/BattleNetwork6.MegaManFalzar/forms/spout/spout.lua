@@ -100,7 +100,7 @@ return function(player, form, base_animation_path)
       spell:set_facing(player:facing())
 
       local hit_props = HitProps.new(
-        10 * player:attack_level() + 20,
+        10 * math.min(5, player:attack_level()) + 20,
         Hit.Flinch | Hit.Flash,
         Element.Aqua,
         player:context(),
