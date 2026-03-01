@@ -1,0 +1,7 @@
+[package]
+category = "augment"
+id = "BattleNetwork4.LaserMan.BusterDebuff"
+name = "Laserman Buster Debuff"
+attack_boost = -99
+charge_boost = -99
+rapid_boost = -99

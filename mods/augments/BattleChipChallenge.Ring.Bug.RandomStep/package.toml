@@ -1,6 +1,7 @@
 [package]
 category = "augment"
-id = "BattleChipChallenge.Ring.Bug.RandomStep"
+id = "Purin.Bug.RandomStep"
+past_ids = ["BattleChipChallenge.Ring.Bug.RandomStep"]
 name = "RndmStep"
 description = "May randomly move to a movable tile."
 tags = ["BUG"]

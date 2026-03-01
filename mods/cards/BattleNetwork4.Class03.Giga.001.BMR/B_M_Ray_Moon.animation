@@ -1,0 +1,24 @@
+animation state="MOON_FIRST"
+frame x="14" y="39" w="16" h="16" originx="8" originy="8" duration="0.05"
+frame x="34" y="32" w="31" h="31" originx="15" originy="15" duration="0.05"
+frame x="71" y="27" w="40" h="40" originx="20" originy="20" duration="0.05"
+frame x="120" y="25" w="45" h="45" originx="22" originy="22" duration="0.05"
+frame x="176" y="26" w="43" h="43" originx="21" originy="21" duration="0.05"
+
+animation state="MOON_TRANS"
+frame x="230" y="25" w="40" h="40" originx="20" originy="20" duration="0.05"
+frame x="176" y="26" w="43" h="43" originx="21" originy="21" duration="0.05"
+
+animation state="MOON_IDLE"
+frame x="276" y="25" w="40" h="40" originx="20" originy="20" duration="0.05"
+
+animation state="MOON_BEAM"
+frame x="321" y="20" w="56" h="52" originx="28" originy="26" duration="0.05"
+frame x="381" y="20" w="52" h="52" originx="26" originy="26" duration="0.05"
+frame x="441" y="19" w="54" h="54" originx="27" originy="27" duration="0.05"
+
+animation state="MOON_METER"
+frame x="507" y="15" w="63" h="62" originx="41" originy="39" duration="0.05"
+frame x="577" y="17" w="61" h="58" originx="39" originy="37" duration="0.05"
+frame x="648" y="15" w="62" h="62" originx="40" originy="39" duration="0.05"
+

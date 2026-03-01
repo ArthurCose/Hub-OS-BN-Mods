@@ -1,0 +1,11 @@
+[package]
+id = "LDR100.TileStates.Sol"
+category = "tile_state"
+name = "Sol Tile"
+state_name = "Sol"
+texture_path = "texture.png"
+animation_path = "animation.animation"
+description = "Shoot an extra beam of light when you CS on this panel. Heal when flashing. If you would get hit with a status, cleanse that status and heal 10% missing HP. removes this panel."
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]

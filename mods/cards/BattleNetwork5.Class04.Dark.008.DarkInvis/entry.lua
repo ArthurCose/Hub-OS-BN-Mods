@@ -59,6 +59,9 @@ function card_init(user)
       defense:block_damage()
 
       local target = Field.get_entity(hit_props.context.aggressor)
+
+      if not target then return nil end
+
       target:hit(hit_props)
     end
 

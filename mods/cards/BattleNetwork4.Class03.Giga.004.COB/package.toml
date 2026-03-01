@@ -1,0 +1,44 @@
+[package]
+category = "card"
+id = "BattleNetwork4.Class03.Giga.004.COB"
+past_ids = ["BattleChipChallenge.Ring.Card.025"]
+name = "CursOfBg"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["B", "C", "O"]
+limit = 1
+damage = 10
+card_class = "giga"
+time_freeze = true
+element = "none"
+description = "Make enmy 7 types of buggy"
+long_description = "7 types of bugs are: BusterBug, BattleHPBug, DamageHPBug, CustomHPBug, CustomDamageBug, PanelBug, and EmotionBug."
+
+can_boost = true
+hit_flags = [
+    "PierceGuard",
+    "PierceInvis",
+    "PierceGround",
+    ]
+
+tags = ["Bug","Purin"]
+
+[defines]
+characters = []
+
+[dependencies]
+augments = [
+    "BattleNetwork6.Bugs.BusterBug",
+    "BattleNetwork6.Bugs.BattleHPBug",
+    "BattleNetwork6.Bugs.DamageHPBug",
+    "BattleNetwork6.Bugs.CustomHPBug",
+    "BattleNetwork6.Bugs.EmotionBug",
+    "BattleNetwork4.Bugs.PanelBug",
+    "BattleNetwork.Bugs.EmotionFlicker",
+    "BattleNetwork.Bugs.CustomDamageBug",
+]
+libraries = [
+    "BattleNetwork.Assets",
+    "Purin.Libraries",
+    "BattleNetwork6.Libraries.ChipNavi"
+    ]

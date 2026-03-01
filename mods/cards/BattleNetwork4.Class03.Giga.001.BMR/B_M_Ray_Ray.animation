@@ -1,0 +1,5 @@
+animation state="RAY_BEAM"
+frame x="11" y="9" w="135" h="81" originx="0" originy="4" duration="0.05"
+frame x="236" y="9" w="133" h="79" originx="0" originy="4" duration="0.05"
+frame x="458" y="9" w="135" h="81" originx="0" originy="4" duration="0.05"
+

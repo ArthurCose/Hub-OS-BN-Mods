@@ -1,0 +1,30 @@
+# @frame_rate 60
+
+imagePath="C:\Users\seven\OneDrive\Documents\My Games\Hub OS\mods\tile_states\Sword Trap\blade.png"
+
+animation state="ERUPT"
+frame duration="2f" x="0" y="0" w="18" h="16" originx="9" originy="11" flipx="0" flipy="0"
+frame duration="2f" x="22" y="0" w="18" h="24" originx="9" originy="18" flipx="0" flipy="0"
+frame duration="2f" x="0" y="61" w="18" h="32" originx="9" originy="27" flipx="0" flipy="0"
+frame duration="2f" x="22" y="61" w="18" h="40" originx="9" originy="35" flipx="0" flipy="0"
+frame duration="2f" x="0" y="122" w="18" h="48" originx="9" originy="43" flipx="0" flipy="0"
+frame duration="2f" x="22" y="122" w="18" h="56" originx="9" originy="51" flipx="0" flipy="0"
+
+animation state="HIDE"
+frame duration="3f" x="0" y="0" w="0" h="0" originx="0" originy="0" flipx="0" flipy="0"
+
+animation state="ERUPT_REAR"
+frame duration="2f" x="0" y="0" w="9" h="16" originx="9" originy="11" flipx="0" flipy="0"
+frame duration="2f" x="22" y="0" w="9" h="24" originx="9" originy="18" flipx="0" flipy="0"
+frame duration="2f" x="0" y="61" w="9" h="32" originx="9" originy="27" flipx="0" flipy="0"
+frame duration="2f" x="22" y="61" w="9" h="40" originx="9" originy="35" flipx="0" flipy="0"
+frame duration="2f" x="0" y="122" w="9" h="48" originx="9" originy="43" flipx="0" flipy="0"
+frame duration="2f" x="22" y="122" w="9" h="56" originx="9" originy="51" flipx="0" flipy="0"
+
+animation state="ERUPT_FRONT"
+frame duration="2f" x="9" y="0" w="9" h="16" originx="0" originy="11" flipx="0" flipy="0"
+frame duration="2f" x="31" y="0" w="9" h="24" originx="0" originy="18" flipx="0" flipy="0"
+frame duration="2f" x="9" y="61" w="9" h="32" originx="0" originy="27" flipx="0" flipy="0"
+frame duration="2f" x="31" y="61" w="9" h="40" originx="0" originy="35" flipx="0" flipy="0"
+frame duration="2f" x="9" y="122" w="9" h="48" originx="0" originy="43" flipx="0" flipy="0"
+frame duration="2f" x="31" y="122" w="9" h="56" originx="0" originy="51" flipx="0" flipy="0"

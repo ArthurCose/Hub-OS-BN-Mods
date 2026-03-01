@@ -1,0 +1,31 @@
+[package]
+category = "card"
+id = "BattleNetwork4.Class02.Mega.052.LaserMan"
+past_ids = ["BattleChipChallenge.Ring.Card.012"]
+name = "LaserMan"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["L", "*"]
+time_freeze = true
+element = "none"
+secondary_element = "none"
+limit = 2
+damage = 120
+card_class = "mega"
+can_boost = true
+description = "A laser pierces 1 thru!"
+long_description = "A laser pierces 1 thru!"
+hit_flags = [
+    "PierceInvis",
+    "Flinch",
+    "Flash"
+    ]
+tags = ["NAVI","Purin"]
+regular_allowed = true
+
+[dependencies]
+libraries = [
+    "BattleNetwork.Assets",
+    "BattleNetwork6.Libraries.ChipNavi",
+    "Purin.Libraries",
+    ]

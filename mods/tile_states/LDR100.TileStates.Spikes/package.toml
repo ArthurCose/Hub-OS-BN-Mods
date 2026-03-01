@@ -1,0 +1,12 @@
+[package]
+id = "LDR100.TileStates.Spikes"
+category = "tile_state"
+name = "LDR100 Spikes Tile"
+state_name = "SpikesLDR"
+texture_path = "texture.png"
+animation_path = "animation.animation"
+cleanser_element = "Cursor"
+description = "Deal 5 damage on moving on this tile. If you are currently being dragged take 3% Max HP damage. Break elem Navis are immune to this effect & Cursor attack destroy the panel. Getting hit by Wind attacks spreads kunais in a plus shape that do 2% MaxHP the centre Kunai deals 4%, removes the tile after this effect. Getting hit by a break chip spread the spikes above and below."
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]

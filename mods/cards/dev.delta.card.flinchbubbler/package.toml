@@ -1,0 +1,20 @@
+[package]
+category = "card"
+id = "dev.delta.card.flinchbubbler"
+name = "Flinch Bubbler"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = [ "*" ]
+damage = 60
+time_freeze = false
+element = "aqua"
+description = "Explodes 1 square behind"
+long_description = "Bubbler, but it flinches and flashes. NaviAqua CS"
+hit_flags = [ "Flinch", "Flash" ]
+limit = 5
+hidden = true
+
+[dependencies]
+libraries = [
+    "BattleNetwork.Assets"
+]

@@ -22,5 +22,5 @@ tags = ["BN6", "EXE6", "NAVI"]
 
 [dependencies]
 characters = []
-libraries = ["BattleNetwork.Assets", "BattleChipChallenge.Libraries.Ring", "BattleNetwork6.Libraries.ChipNavi"]
+libraries = ["BattleNetwork.Assets", "BattleNetwork6.Libraries.ChipNavi"]
 cards = ["BattleNetwork6.Class01.Standard.071"]

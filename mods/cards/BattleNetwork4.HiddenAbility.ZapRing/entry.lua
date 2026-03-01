@@ -51,8 +51,6 @@ function card_init(player, props)
 			spell_anim:set_state("DEFAULT")
 			spell_anim:set_playback(Playback.Loop)
 
-			spell._slide_started = false
-
 			local direction = facing
 			spell:set_hit_props(
 				HitProps.from_card(
@@ -71,17 +69,18 @@ function card_init(player, props)
 
 				local tile = self:current_tile()
 
-				if not self:is_sliding() then
-					if tile:is_edge() and self._slide_started then
-						self:erase()
-					end
+				if self:is_moving() then return end
 
-					local dest = self:get_tile(direction, 1)
-					local ref = self
-
-					self:slide(dest, 4, function() ref._slide_started = true end)
+				if tile:is_edge() then
+					self:erase()
+					return
 				end
+
+				local dest = self:get_tile(direction, 1)
+
+				self:slide(dest, 4)
 			end
+
 
 			spell.on_collision_func = function(self, other)
 				self:erase()

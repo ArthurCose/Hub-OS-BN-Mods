@@ -1,0 +1,10 @@
+imagePath="C:/Users/seven/OneDrive/Documents/My Games/Hub OS/mods/tile_states/Sword Trap/texture.png"
+
+animation state="1"
+frame duration="0.005" x="0" y="2" w="40" h="25" originx="0" originy="0" flipx="0" flipy="0"
+
+animation state="2"
+frame duration="0.005" x="0" y="28" w="40" h="25" originx="0" originy="0" flipx="0" flipy="0"
+
+animation state="3"
+frame duration="0.005" x="0" y="59" w="40" h="25" originx="0" originy="0" flipx="0" flipy="0"

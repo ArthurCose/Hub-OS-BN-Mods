@@ -1,6 +1,7 @@
 [package]
 category = "library"
-id = "BattleChipChallenge.Libraries.Ring"
-name = "Ring libraries"
+id = "Purin.Libraries"
+past_ids = ["BattleChipChallenge.Libraries.Ring"]
+name = "Purin libraries"
 preview_texture_path = "preview.png"
-description = "BattleChipChallenge.Libraries.Ring"
+description = "Purin.Libraries"

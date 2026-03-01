@@ -1,6 +1,7 @@
 [package]
 category = "card"
-id = "BattleChipChallenge.Ring.Card.050"
+id = "Purin.Card.Class10.Standard.024"
+past_ids = ["BattleChipChallenge.Ring.Card.050"]
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 name = "PanicSnd"
@@ -15,8 +16,9 @@ limit = 4
 [dependencies]
 libraries = [
     "BattleNetwork.Assets",
-    "BattleChipChallenge.Libraries.Ring",
+    "Purin.Libraries",
     ]
 augments = [
-    "BattleChipChallenge.Ring.Bug.RandomStep",
+    "Purin.Bug.RandomStep",
+    "Purin.Bug.RandomPanel",
 ]

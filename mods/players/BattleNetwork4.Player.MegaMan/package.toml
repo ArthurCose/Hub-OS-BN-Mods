@@ -18,6 +18,7 @@ augments = [
     "dev.GladeWoodsgrove.ModularShuffle"
 ]
 cards = [
+    "dev.delta.card.flinchbubbler",
     "BattleNetwork6.Class01.Standard.004",
     "BattleNetwork4.Class01.Standard.130",
     "BattleNetwork6.Class01.Standard.053",

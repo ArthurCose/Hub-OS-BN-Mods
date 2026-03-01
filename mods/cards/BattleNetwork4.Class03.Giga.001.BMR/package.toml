@@ -1,0 +1,37 @@
+[package]
+category = "card"
+id = "BattleNetwork4.Class03.Giga.001.BMR"
+past_ids = ["BattleChipChallenge.Ring.Card.019"]
+name = "B.M.Ray"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["B", "M", "R"]
+time_freeze = true
+element = "none"
+secondary_element = "none"
+limit = 1
+damage = 600
+card_class = "giga"
+can_boost = false
+description = "Blue moon drains 3 ahead"
+long_description = "This chip cannot be boosted. It rains beams down on the opponent, unleashes an uninstall attack 3 ahead, and causes a 3x3 explosion."
+hit_flags = [
+    "Flinch",
+    "Flash"
+    ]
+tags = ["Purin"]
+
+[dependencies]
+
+cards = [
+    ]
+
+libraries = [
+    "BattleNetwork.Assets",
+    "BattleNetwork6.Libraries.ChipNavi",
+    "Purin.Libraries",
+    ]
+
+statuses = ["BattleNetwork6.Statuses.Uninstall"]
+
+augments = ["BattleNetwork4.LaserMan.BusterDebuff"]

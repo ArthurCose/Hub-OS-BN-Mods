@@ -12,6 +12,9 @@ hit_flags = ["Paralyze"]
 tags = ["EXE4", "BN4"]
 limit = 0
 conceal = true
+status_durations = [
+  { flag_name = "Paralyze", duration = 30 }
+]
 
 [dependencies]
 libraries = ["BattleNetwork.Assets"]

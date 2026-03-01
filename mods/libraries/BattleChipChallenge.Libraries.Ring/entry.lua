@@ -1,4 +1,4 @@
----@class BattleChipChallenge.Libraries.Ring
+---@class Purin.Libraries
 local Lib = {}
 
 local images_animations_folder = _folder_path .. "animation_images/"

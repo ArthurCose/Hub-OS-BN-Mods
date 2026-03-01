@@ -1,0 +1,31 @@
+[package]
+category = "card"
+id = "BattleNetwork4.Class02.Mega.058.VideoMan"
+past_ids = ["BattleChipChallenge.Ring.Card.034"]
+name = "VideoMan"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["V", "*"]
+time_freeze = true
+element = "none"
+secondary_element = "none"
+limit = 1
+damage = 30
+card_class = "mega"
+can_boost = true
+description = "Attack tape slam 2.5 in"
+long_description = "Attack tape slam 2.5 in."
+hit_flags = [
+    "Flinch",
+    "Flash"
+    ]
+tags = ["NAVI","Purin"]
+
+regular_allowed = true
+
+[dependencies]
+libraries = [
+    "BattleNetwork.Assets",
+    "BattleNetwork6.Libraries.ChipNavi",
+    "Purin.Libraries",
+    ]

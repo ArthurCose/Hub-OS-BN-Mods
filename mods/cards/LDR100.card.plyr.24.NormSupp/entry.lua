@@ -35,7 +35,7 @@ function card_init(user, props)
 				obj.skip_time_freeze_intro = true
 				user:queue_action(Action.from_card(user, obj))
 			elseif rng == 6 then
-				local obj = CardProperties.from_package("BattleChipChallenge.Ring.Card.050")
+				local obj = CardProperties.from_package("Purin.Card.Class10.Standard.024")
 				obj.prevent_time_freeze_counter = true
 				obj.skip_time_freeze_intro = true
 				user:queue_action(Action.from_card(user, obj))

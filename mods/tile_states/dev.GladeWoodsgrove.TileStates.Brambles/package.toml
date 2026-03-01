@@ -1,0 +1,8 @@
+[package]
+id = "dev.GladeWoodsgrove.TileStates.Brambles"
+category = "tile_state"
+name = "Custom Bramble Tiles"
+state_name = "Brambles"
+texture_path = "texture.png"
+animation_path = "animation.animation"
+cleanser_element = "Sword"

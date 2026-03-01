@@ -19,4 +19,4 @@ tags = ["LDR"]
 [dependencies]
 cards = ["BattleNetwork6.Class01.Standard.149", "BattleNetwork6.Class01.Standard.150", "BattleNetwork6.Class01.Standard.151", "BattleNetwork6.Class01.Standard.152",
 "BattleNetwork6.Class01.Standard.154.Guardian", "BattleNetwork6.Class01.Standard.134.Wind", "BattleNetwork6.Class01.Standard.135.Fan", "dev.delta.card.xylos",
-"BattleChipChallenge.Ring.Card.050", "MysticalSobble.card.mega.10.Outrage"]
+"Purin.Card.Class10.Standard.024", "MysticalSobble.card.mega.10.Outrage"]

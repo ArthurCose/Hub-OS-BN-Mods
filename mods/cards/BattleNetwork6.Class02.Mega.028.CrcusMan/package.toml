@@ -1,0 +1,32 @@
+[package]
+category = "card"
+id = "BattleNetwork6.Class02.Mega.028.CrcusMan"
+past_ids = ["BattleChipChallenge.Ring.Card.051"]
+name = "CrcusMan"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["C", "*"]
+time_freeze = true
+element = "none"
+secondary_element = "none"
+limit = 2
+damage = 30
+card_class = "mega"
+can_boost = true
+description = "Capture enmy in a ash attck"
+long_description = "Automatically changes attacks based on enemy position. Against enemies 3 squares ahead: 6 hits of Groom Cage with PierceInvis. Against enemies in the same column: Releases 3 Fearing. Against all other enemies: Attacks once with Happy Clap."
+hit_flags = [
+    "Flinch",
+    "Flash",
+    "PierceInvis",
+    ]
+tags = ["NAVI","Purin"]
+
+regular_allowed = true
+
+[dependencies]
+libraries = [
+    "BattleNetwork.Assets",
+    "BattleNetwork6.Libraries.ChipNavi",
+    "Purin.Libraries",
+    ]

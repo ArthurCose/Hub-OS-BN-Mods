@@ -1,0 +1,33 @@
+[package]
+category = "augment"
+id = "Purin.Bug.RandomPanel"
+past_ids = ["BattleChipChallenge.Ring.Bug.RandomPanel"]
+name = "PanelBug"
+description = "Adds a chance of Random the tile under the player."
+tags = ["BUG"]
+
+[dependencies]
+augments = ["BattleNetwork.Bugs.EmotionFlicker"]
+tile_states = [
+    "LDR100.TileStates.TShadow",
+    "LDR100.TileStates.Spikes",
+    "LDR100.TileStates.Salve",
+    "LDR100.TileStates.Sword",
+    "LDR100.TileStates.Shield",
+    "dev.GladeWoodsgrove.TileStates.SwordTrap",
+    "BattleNetwork2.TileStates.Magnet",
+    "BattleNetwork3.TileStates.Sand",
+    "BattleNetwork3.TileStates.Metal",
+    "BattleNetwork6.TileStates.Volcano",
+    "dev.GladeWoodsgrove.TileStates.Brambles",
+    "BattleNetwork5.TileStates.Lava",
+    "BattleNetwork5.TileStates.Sea",
+    "BattleNetwork6.TileStates.Grass",
+    "BattleNetwork6.TileStates.Holy",
+    "BattleNetwork6.TileStates.Ice",
+    "BattleNetwork6.TileStates.Poison",
+    "LDR100.TileStates.Sol",
+    "LDR100.TileStates.Eclipse",
+    "Purin.TileStates.Weak",
+]
+libraries = ["BattleNetwork.Assets"]

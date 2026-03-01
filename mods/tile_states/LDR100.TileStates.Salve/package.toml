@@ -1,0 +1,13 @@
+[package]
+id = "LDR100.TileStates.Salve"
+category = "tile_state"
+name = "LDR100 Salve Tile"
+state_name = "SalveLDR"
+texture_path = "texture.png"
+animation_path = "animation.animation"
+description = "Heal 1HP every 6 frames while on this panel. And heal 33% of the chips damage with chips over 50 damage. On taking over 10 damage take an additional 5% MaxHP of damage, become poisoned (450f) and spawn poison panels in a plus shape."
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]
+tile_states = ["BattleNetwork6.TileStates.Poison"]
+statuses = ["LDR100.Statuses.Poison"]

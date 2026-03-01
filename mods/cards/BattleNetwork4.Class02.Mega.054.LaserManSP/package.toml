@@ -1,0 +1,34 @@
+[package]
+category = "card"
+id = "BattleNetwork4.Class02.Mega.054.LaserManSP"
+past_ids = ["BattleChipChallenge.Ring.Card.014"]
+name = "LaserMn\ue001"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["L"]
+time_freeze = true
+element = "none"
+secondary_element = "none"
+limit = 1
+damage = 220
+card_class = "mega"
+can_boost = true
+description = "A laser pierces 1 thru!"
+long_description = "A laser pierces 1 thru! cmd are up:attack 1, right:chage cs, down:uninstall, left:custom -1, use chip:drain, buster:HPbug."
+hit_flags = [
+    "PierceInvis",
+    "Flinch",
+    "Flash"
+    ]
+tags = ["NAVI","Purin"]
+
+[dependencies]
+libraries = [
+    "BattleNetwork.Assets",
+    "BattleNetwork6.Libraries.ChipNavi",
+    "Purin.Libraries",
+    ]
+
+statuses = ["BattleNetwork6.Statuses.Uninstall"]
+
+augments = ["BattleNetwork4.LaserMan.BusterDebuff"]

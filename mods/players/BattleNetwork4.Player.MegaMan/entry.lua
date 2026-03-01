@@ -56,11 +56,6 @@ local staged_soul_wind = Resources.load_texture("SOUL_ICON_WIND.png")
 local staged_soul_search = Resources.load_texture("SOUL_ICON_SEARCH.png")
 local staged_soul_thunder = Resources.load_texture("SOUL_ICON_THUNDER.png")
 
-local bubble_impact_texture = bn_assets.load_texture("bn4_bubble_impact.png")
-local bubbler_buster_texture = bn_assets.load_texture("bn4_bubbler_buster.png")
-local bubble_impact_animation_path = bn_assets.fetch_animation_path("bn4_bubble_impact.animation")
-local bubbler_buster_animation_path = bn_assets.fetch_animation_path("bn4_bubbler_buster.animation")
-
 local roll_arrow_audio = bn_assets.load_audio("roll_arrow.ogg")
 local roll_arrow_texture = bn_assets.load_texture("roll_arrow.png")
 local roll_arrow_hit_texture = bn_assets.load_texture("roll_arrow_hit.png")
@@ -73,102 +68,107 @@ local cursor_animation_path = bn_assets.fetch_animation_path("search_cursor.anim
 
 local search_rifle_audio = bn_assets.load_audio("gunner_shot.ogg")
 
-local defeated_mob = bn_assets.load_audio("explosion_defeatedmob.ogg")
+local beep = bn_assets.load_audio("magnum_cursor.ogg")
+local gust_audio = bn_assets.load_audio("wind_burst.ogg")
 
 local land_audio = bn_assets.load_audio("physical_object_land.ogg")
+local defeated_mob = bn_assets.load_audio("explosion_defeatedmob.ogg")
 
 local wind_puff_texture = bn_assets.load_texture("wind_puff.png")
 local wind_puff_animation_path = bn_assets.fetch_animation_path("wind_puff.animation")
 
+
 function player_init(player)
-    local update_junk = false
     local junked_chip_list = {}
     local junk_manager_list = {}
-    local wind_components = {}
+    local junk_recycle_buttons = {}
+
+    local update_junk = false
+    local can_update_gaia = false
     local can_use_guts_buster = true
+    local wind_gust_available = true
+    local can_update_junk_managers = false
+
+    local cursor
+    local remaining_geists = 3
+    local search_cursor_timer = 300
+
+    local banned_properties = {}
+    banned_properties[CardClass.Dark] = true
+    banned_properties[CardClass.Giga] = true
 
     local function create_junk_managers(entity)
+        local open_manager = entity:create_component(Lifetime.CardSelectOpen)
         local on_close_manager = entity:create_component(Lifetime.CardSelectClose)
 
-        on_close_manager._player = entity
-        on_close_manager._can_update = false
         on_close_manager.on_update_func = function(self)
-            if not self._can_update then return end
-
-            for i = 1, #self._player:staged_items(), 1 do
-                local item = self._player:staged_item(i)
+            for i = 1, #entity:staged_items(), 1 do
+                local item = entity:staged_item(i)
 
                 if item.category == "icon" then goto continue end
                 if item.category == "form" then goto continue end
                 if item.category == "deck_discard" then goto continue end
 
-                if item.index ~= nil then
-                    local recycled_properties = self._player:deck_card_properties(item.index)
+                if item.index == nil then goto continue end
 
-                    table.insert(junked_chip_list,
-                        {
-                            card_properties = recycled_properties,
-                            used = false
-                        }
-                    )
-                end
+                local recycled_properties = entity:deck_card_properties(item.index)
+
+                if banned_properties[recycled_properties.card_class] == true then goto continue end
+
+                table.insert(junked_chip_list,
+                    {
+                        card_properties = recycled_properties,
+                        used = false
+                    }
+                )
 
                 ::continue::
             end
-
-            self._open_manager._can_update = true
         end
 
-        on_close_manager._open_manager = entity:create_component(Lifetime.CardSelectOpen)
-        on_close_manager._open_manager._junk_recycle_buttons = {}
-        on_close_manager._open_manager._can_update = false;
-        on_close_manager._open_manager._player = entity
+        open_manager.on_update_func = function(self)
+            if not can_update_junk_managers then return end
 
-        on_close_manager._open_manager.on_update_func = function(self)
-            if self._can_update == true then
-                while #self._junk_recycle_buttons > 0 do
-                    local button = table.remove(self._junk_recycle_buttons, #self._junk_recycle_buttons)
-                    if button and button:deleted() == false then button:delete() end
-                end
-
-                local shuffled = {}
-
-                for i = 1, #junked_chip_list, 1 do
-                    local pos = math.random(1, #shuffled + 1)
-                    if junked_chip_list[i].used == false then
-                        table.insert(shuffled, pos, { junked = junked_chip_list[i], list_index = i })
-                    end
-                end
-
-                local recycle_index = 1;
-                local recycle_count = 1;
-
-                while (recycle_index <= #shuffled and recycle_count <= 2) do
-                    local random_chip = shuffled[recycle_index]
-                    local junked = random_chip.junked
-                    local original_index = random_chip.list_index
-
-                    if junked ~= nil and junked.used == false then
-                        local recycle_props = junked.card_properties
-
-                        self._player:set_fixed_card(recycle_props, recycle_count)
-
-                        junked_chip_list[original_index].used = true
-
-                        recycle_count = recycle_count + 1
-                    end
-
-                    recycle_index = recycle_index + 1
-                end
-
-                self._can_update = false
+            while #junk_recycle_buttons > 0 do
+                local button = table.remove(junk_recycle_buttons, #junk_recycle_buttons)
+                if button and button:deleted() == false then button:delete() end
             end
+
+            local shuffled = {}
+
+            for i = 1, #junked_chip_list, 1 do
+                local pos = math.random(1, #shuffled + 1)
+                if junked_chip_list[i].used == false then
+                    table.insert(shuffled, pos, { junked = junked_chip_list[i], list_index = i })
+                end
+            end
+
+            local recycle_index = 1;
+            local recycle_count = 1;
+
+            while (recycle_index <= #shuffled and recycle_count <= 2) do
+                local random_chip = shuffled[recycle_index]
+                local junked = random_chip.junked
+                local original_index = random_chip.list_index
+
+                if junked ~= nil and junked.used == false then
+                    local recycle_props = junked.card_properties
+
+                    entity:set_fixed_card(recycle_props, recycle_count)
+
+                    junked_chip_list[original_index].used = true
+
+                    recycle_count = recycle_count + 1
+                end
+
+                recycle_index = recycle_index + 1
+            end
+
+            can_update_junk_managers = false
         end
 
-        table.insert(junk_manager_list, on_close_manager)
+        junk_manager_list[entity:id()] = { open_manager, on_close_manager }
     end
-
-    local wind_spawned = false;
 
     local function create_wind_gust(tile)
         local gust = Spell.new(player:team())
@@ -176,7 +176,7 @@ function player_init(player)
         local facing = tile:facing()
         local hit_props = HitProps.new(
             0,
-            Hit.None,
+            Hit.Drain,
             Element.None,
             player:context(),
             Drag.new(facing, 1)
@@ -202,7 +202,10 @@ function player_init(player)
 
             self:attack_tile()
 
-            self:slide(self:current_tile():get_tile(self:facing(), 1), 2)
+            if self:is_moving() then return end
+
+            local dest = self:get_tile(self:facing(), 1)
+            self:slide(dest, 2)
         end
 
         gust.on_collision_func = function(self, other)
@@ -219,43 +222,55 @@ function player_init(player)
         end
 
         gust.on_delete_func = function(self)
-            wind_spawned = false;
             self:erase()
         end
-
-        -- gust.on_collision_func = function(self, other)
-        -- if wind_components[other:id()] == true then return end
-
-        -- local slide_component = other:create_component(Lifetime.ActiveBattle)
-
-        -- direction = self:facing()
-        -- id = other:id()
-
-        -- slide_component.on_update_func = function(self)
-        --     local owner = self:owner()
-
-        --     local slide_tile = owner:get_tile(direction, 1)
-
-        --     if not owner:can_move_to(slide_tile) then
-        --         wind_components[other:id()] = false
-        --         self:eject()
-        --         return
-        --     end
-
-        --     if owner:is_moving() then return end
-        --     if owner:is_dragged() then return end
-
-        --     owner:slide(slide_tile, 6)
-        -- end
-
-        -- wind_components[other:id()] = true
-        -- end
 
         Field.spawn(gust, tile)
     end
 
+    local function get_chase_direction(entity)
+        local result = Direction.None
+        local direction_table = { Direction.Up, Direction.Down, Direction.Left, Direction.Right }
+
+        local enemy_list = Field.find_nearest_characters(entity, function(character)
+            if not character then return false end
+            if character:deleted() or character:will_erase_eof() then return false end
+            if not character:spawned() then return false end
+            return character:team() ~= entity:team() and character:hittable()
+        end)
+
+        local own_tile = entity:current_tile()
+
+        if #enemy_list > 0 then
+            local target = enemy_list[1]
+            local target_tile = target:current_tile()
+            local own_coordinates = { x = own_tile:x(), y = own_tile:y() }
+            local target_coordinates = { x = target_tile:x(), y = target_tile:y() }
+
+            if own_coordinates == target_coordinates then
+                result = direction_table[math.random(1, #direction_table)]
+            elseif own_coordinates.x < target_coordinates.x then
+                result = Direction.Right
+            elseif own_coordinates.x > target_coordinates.x then
+                result = Direction.Left
+            elseif own_coordinates.y < target_coordinates.y then
+                result = Direction.Down
+            elseif own_coordinates.y > target_coordinates.y then
+                result = Direction.Up
+            end
+        else
+            result = direction_table[math.random(1, #direction_table)]
+        end
+
+        if own_tile:get_tile(result, 1):is_edge() then
+            result = Direction.reverse(result)
+        end
+
+        return result
+    end
+
     local function create_cursor()
-        local cursor = Spell.new(player:team())
+        cursor = Spell.new(player:team())
 
         cursor:set_texture(cursor_texture)
 
@@ -267,89 +282,15 @@ function player_init(player)
         cursor:set_offset(0, -10)
 
         anim:set_state("SPAWN")
+        anim:set_playback(Playback.Loop)
 
-        anim:apply(cursor:sprite())
-
-        -- Play the sound.
-        Resources.play_audio(cursor_audio)
-
-        anim:on_complete(function()
-            -- Change animation state.
-            cursor:animation():set_state("LOCK")
-        end)
+        cursor.on_delete_func = function()
+            cursor:erase()
+            cursor = nil
+            search_cursor_timer = 300
+        end
 
         return cursor
-    end
-
-    local function create_aqua_soul_charge_shot(user, props)
-        local spell = Spell.new(user:team())
-        local direction = user:facing()
-
-        spell:set_facing(direction)
-
-        spell:set_hit_props(props)
-
-        spell._slide_started = false
-        spell._should_erase = false
-
-        spell.on_update_func = function(self)
-            local tile = spell:current_tile()
-            if self._should_erase == true then
-                local burst_tiles = {
-                    tile,
-                    tile:get_tile(direction, 1),
-                }
-
-                for i = 1, #burst_tiles, 1 do
-                    local fx = Artifact.new()
-                    fx:set_texture(bubble_impact_texture)
-
-                    local fx_anim = fx:animation()
-                    fx_anim:load(bubble_impact_animation_path)
-                    fx_anim:set_state("FAST")
-                    fx_anim:on_complete(function()
-                        fx:erase()
-                    end)
-
-                    local spawn_tile = burst_tiles[i]
-                    if spawn_tile and not spawn_tile:is_edge() then
-                        Field.spawn(fx, spawn_tile)
-                        spawn_tile:attack_entities(self)
-                    end
-                end
-
-                self:delete()
-
-                return
-            end
-
-            tile:attack_entities(self)
-
-            if self:is_sliding() == false then
-                if tile:is_edge() and self._slide_started then
-                    self:delete()
-                end
-
-                local dest = self:get_tile(direction, 1)
-                local ref = self
-                self:slide(dest, 2, function() ref._slide_started = true end)
-            end
-        end
-
-        spell.on_collision_func = function(self, other)
-            self._should_erase = true;
-        end
-
-        spell.on_delete_func = function(self)
-            self:erase()
-        end
-
-        spell.can_move_to_func = function(tile)
-            return true
-        end
-
-        -- Resources.play_audio(AUDIO)
-        return spell
     end
 
     local function match_element(card_properties, elements, is_secondary_allowed)
@@ -362,7 +303,6 @@ function player_init(player)
             if is_secondary_allowed and card_properties.secondary_element == element then result = true end
         end
 
-        -- Doesn't match restrictions.
         return result
     end
 
@@ -428,27 +368,14 @@ function player_init(player)
     local base_texture = Resources.load_texture("battle.png")
     local base_animation_path = "battle.animation"
 
-    local overlay;
-    local add_gaia;
-    local form_path;
-    local junk_paradox;
-    local chosen_souls;
-    local overlay_texture;
-    local form_card_index;
-    local soul_turn_tracker;
-    local overlay_animation;
-    local pre_unison_emotion;
-    local pre_unison_element;
-    local unison_end_component;
+    local overlay, add_gaia, form_path, junk_paradox, chosen_souls,
+    overlay_texture, overlay_animation, form_card_index, soul_turn_tracker,
+    pre_unison_emotion, pre_unison_element, unison_end_component;
 
-    local wind_list = {};
-    local guts_timer = 0;
-    local mash_count = 0;
-    local wind_timer = 0;
-    local soul_turns = 0;
-    local wind_shoes = {};
-    local wind_list_index = 1;
-    local active_aux_props = {}
+
+    local wind_shoes, active_aux_props = {}, {}
+    local soul_turns, guts_timer, mash_count = 0, 0, 0;
+
     local status_guard_list = Hit.Freeze | Hit.Paralyze | Hit.Blind | Hit.Confuse | Hit.Root
 
     -- Blue Moon soul abilities
@@ -456,14 +383,7 @@ function player_init(player)
         :require_charged_card()
         :increase_card_multiplier(1)
 
-    local damage_plus_ten = create_form_prop(Element.None, true, 1, 10)
-
-    local break_buster = AuxProp.new()
-        :require_action(ActionType.Normal)
-        :update_context(function(context)
-            context.flags = context.flags & ~Hit.mutual_exclusions_for(Hit.PierceGuard) | Hit.PierceGuard
-            return context
-        end)
+    local damage_plus_ten = create_form_prop(nil, true, 1, 10)
 
     local charged_cards_pierce_guards = AuxProp.new()
         :require_charged_card()
@@ -478,56 +398,60 @@ function player_init(player)
     local swords_cannot_flash = AuxProp.new()
         :require_card_hit_flags(Hit.Flash)
         :require_card_element(Element.Sword)
+        :require_card_time_freeze(false)
         :update_context(function(context)
             context.flags = context.flags & ~Hit.Flash
             context.status_durations[Hit.Flash] = 0
             return context
         end)
 
-    local on_close_manager = player:create_component(Lifetime.CardSelectClose)
+    local global_close_manager = player:create_component(Lifetime.CardSelectClose)
 
-    on_close_manager.on_update_func = function(self)
+    global_close_manager.on_update_func = function(self)
         if soul_turns > 0 then player:set_emotion("DEFAULT_" .. tostring(soul_turns)) end
 
-        if add_gaia ~= nil then
-            add_gaia._can_update = true
-        end
+        if add_gaia ~= nil then can_update_gaia = true end
 
-        if update_junk == true then
-            update_junk = false
+        wind_gust_available = true
 
-            for _, manager in ipairs(junk_manager_list) do
-                manager._can_update = true
-            end
-        end
+        can_update_junk_managers = update_junk
     end
 
     -- Red Sun soul abilities
     local self_heal = AuxProp.new()
-        :require_card_time_freeze(false)
+        :require_action(ActionType.Card)
         :intercept_action(function(action)
-            local recov = bn_assets.Recovery.new(
-                player,
-                math.max(50, player:health() + math.floor(player:max_health() * 0.1))
-            )
+            local props = action:copy_card_properties()
 
-            Field.spawn(recov, player:current_tile())
+            if props.time_freeze ~= true then
+                local recov = bn_assets.Recovery.new(
+                    player,
+                    math.min(50, player:health() + math.floor(player:max_health() * 0.1))
+                )
+
+                Field.spawn(recov, player:current_tile())
+            end
 
             return action
         end)
 
-    local damage_plus_thirty = create_form_prop(Element.None, true, 1, 30, nil, nil, nil)
+    local damage_plus_thirty = create_form_prop(Element.None, true, 1, 30)
 
     local wind_plus_ten = create_form_prop(Element.Wind, true, 1, 10)
+
+    local stun_context = function(context)
+        context.flags = context.flags & ~Hit.mutual_exclusions_for(Hit.Paralyze) | Hit.Paralyze
+        context.status_durations[Hit.Paralyze] = 40
+
+        return context
+    end
 
     local add_paralysis_null = AuxProp.new()
         :require_card_time_freeze(false)
         :require_card_element(Element.None)
         :require_card_hit_flags_absent(Hit.Paralyze)
         :update_context(function(context)
-            context.flags = context.flags & ~Hit.mutual_exclusions_for(Hit.Paralyze) | Hit.Paralyze
-            context.status_durations[Hit.Paralyze] = 90
-            return context
+            return stun_context(context)
         end)
 
     local add_paralysis_elec = AuxProp.new()
@@ -535,9 +459,7 @@ function player_init(player)
         :require_card_element(Element.Elec)
         :require_card_hit_flags_absent(Hit.Paralyze)
         :update_context(function(context)
-            context.flags = context.flags & ~Hit.mutual_exclusions_for(Hit.Paralyze) | Hit.Paralyze
-            context.status_durations[Hit.Paralyze] = 90
-            return context
+            return stun_context(context)
         end)
 
     player:load_animation(base_animation_path)
@@ -653,8 +575,10 @@ function player_init(player)
     -- shield
     local shield_cooldown = 0
 
+    local evil_emotion_animation_path = "evil.animation"
+    local base_emotion_animation_path = "emotions.animation"
+    local evil_emotion_texture = Resources.load_texture("evil.png")
     local base_emotion_texture = Resources.load_texture("emotions.png");
-    local base_emotion_animation_path = "emotions.animation";
 
     player:set_emotions_texture(base_emotion_texture)
     player:load_emotions_animation(base_emotion_animation_path)
@@ -702,17 +626,28 @@ function player_init(player)
         end
     end
 
-    local function handle_form_deactivation(form, forget_gain, forget_loss, reset_karma)
+    local function handle_form_deactivation(form, forget_gain, forget_loss, reset_karma, is_evil)
         if forget_gain == true then player:forget("PAUSE_KARMA_GAIN") end
         if forget_loss == true then player:forget("PAUSE_KARMA_LOSS") end
         if reset_karma == true then player:remember("KARMA_VALUE", 128) end
 
         change_visuals(base_texture, base_animation_path, true)
+        local texture, anim, state = base_emotion_texture, base_emotion_animation_path, "DEFAULT"
 
-        player:set_emotions_texture(base_emotion_texture)
-        player:load_emotions_animation(base_emotion_animation_path)
         player:set_element(pre_unison_element)
-        player:set_emotion("DEFAULT")
+
+        if is_evil then
+            texture, anim, state = evil_emotion_texture, evil_emotion_animation_path, "EVIL"
+
+            player:remember("KARMA_VALUE", 0)
+            player:remember("PAUSE_KARMA_GAIN", 0)
+            player:remember("PAUSE_KARMA_LOSS", 0)
+            player:remember("DISABLE_DARK_CHIP_SLOTS", 0)
+        end
+
+        player:set_emotions_texture(texture)
+        player:load_emotions_animation(anim)
+        player:set_emotion(state)
 
         handle_aux_prop_removal()
 
@@ -736,6 +671,69 @@ function player_init(player)
         is_soul_staged = false
     end
 
+    local function search_rifle(target)
+        local action = Action.new(player, "SEARCH_RIFLE")
+
+        action:override_animation_frames(
+            {
+                { 1, 7 },
+                { 1, 1 },
+                { 2, 3 },
+                { 3, 3 },
+                { 2, 3 },
+                { 3, 3 },
+                { 2, 3 },
+                { 3, 3 },
+                { 2, 3 },
+                { 3, 3 },
+                { 2, 3 },
+                { 3, 3 },
+                { 1, 1 }
+            }
+        )
+
+        action:set_lockout(ActionLockout.new_animation())
+
+        action.on_action_end_func = function(self)
+            cursor:delete()
+        end
+
+        action.on_execute_func = function(self, user)
+            local tile = target:current_tile()
+
+            -- Hit Props are necessary to deal damage.
+            local damage_props = HitProps.new(
+                10,
+                Hit.Flinch | Hit.Flash | Hit.PierceInvis | Hit.RetainIntangible,
+                Element.None,
+                player:context(),
+                Drag.None
+            )
+
+            for i = 2, 10, 2 do
+                self:on_anim_frame(i, function()
+                    -- Play the gun sound.
+                    Resources.play_audio(search_rifle_audio)
+
+                    -- If the target exists, spawn the hitbox. We don't want to spawn it otherwise.
+                    -- That's because the hitbox will linger and hit something else.
+                    if not target:deleted() and not target:will_erase_eof() then
+                        -- Make it our team.
+                        local hitbox = Hitbox.new(user:team())
+
+                        -- Use the props for damage.
+                        hitbox:set_hit_props(damage_props)
+
+                        -- Spawn it!
+                        Field.spawn(hitbox, tile)
+                    end
+                end)
+            end
+        end
+
+        return action
+    end
+
     local soul_cancel_aux;
 
     local function create_or_update_soul_turn_tracker()
@@ -745,7 +743,7 @@ function player_init(player)
 
         soul_turn_tracker = player:create_component(Lifetime.CardSelectOpen)
 
-        soul_turns = math.min(9, 3 + turn_level_boost)
+        soul_turns = math.min(5, 3 + turn_level_boost)
 
         player:set_emotion("DEFAULT_" .. tostring(soul_turns))
 
@@ -766,7 +764,7 @@ function player_init(player)
             if should_end_form ~= true then return end
             if soul_cancel_aux ~= nil then player:remove_aux_prop(soul_cancel_aux) end
             should_end_form = false
-            handle_form_deactivation(active_form, false, false, true)
+            handle_form_deactivation(active_form, false, false, true, false)
         end
     end
 
@@ -803,16 +801,17 @@ function player_init(player)
             :require_action(ActionType.Card)
             :require_card_class(CardClass.Dark)
             :intercept_action(function(action)
-                handle_form_deactivation(active_form)
+                handle_form_deactivation(active_form, false, false, false, true)
                 return action
             end)
             :once()
 
         player:add_aux_prop(soul_cancel_aux)
 
+        player:remember("KARMA_VALUE", 128)
         player:remember("PAUSE_KARMA_GAIN", 0)
         player:remember("PAUSE_KARMA_LOSS", 0)
-        player:remember("KARMA_VALUE", 128)
+        player:remember("DISABLE_DARK_CHIP_SLOTS", 0)
 
         create_or_update_soul_turn_tracker()
     end
@@ -858,10 +857,12 @@ function player_init(player)
         player:boost_augment("BattleNetwork4.DarkChipSlots", 1)
 
         local add_junk_managers = player:create_component(Lifetime.Scene)
-        add_junk_managers._timer = 240
+
+        local timer = 240
+
         add_junk_managers.on_update_func = function(self)
-            self._timer = self._timer - 1
-            if self._timer > 0 and #player:staged_items() == 0 then return end
+            timer = timer - 1
+            if timer > 0 and #player:staged_items() == 0 then return end
 
             local player_list = Field.find_players(function(p)
                 if not p then return false end
@@ -997,15 +998,15 @@ function player_init(player)
     end
 
     soul_metal.on_activate_func = function(self)
-        handle_form_activation(self, Element.None, { break_buster, mult_up, charged_cards_pierce_guards })
+        handle_form_activation(self, Element.None, { mult_up, charged_cards_pierce_guards })
     end
 
     soul_wood.on_activate_func = function(self)
         add_gaia = player:create_component(Lifetime.Battle)
-        add_gaia._can_update = true
+        can_update_gaia = true
 
         add_gaia.on_update_func = function(self)
-            if self._can_update == false then return end
+            if can_update_gaia == false then return end
             local card_list = player:field_cards()
             if #card_list < 2 then return end
 
@@ -1026,7 +1027,7 @@ function player_init(player)
                 player:remove_field_card(i + 1)
             end
 
-            self._can_update = false
+            can_update_gaia = false
         end
 
         handle_form_activation(self, Element.Wood, { status_guard })
@@ -1042,7 +1043,7 @@ function player_init(player)
         for _, enemy in ipairs(enemy_list) do
             junk_paradox = AuxProp.new()
                 :require_health(Compare.GE, 1)
-                :apply_status(Hit.Confuse, Hit.duration_for(Hit.Confuse, 1))
+                :apply_status(Hit.Confuse, 128)
                 :once()
 
             enemy:add_aux_prop(junk_paradox)
@@ -1104,37 +1105,13 @@ function player_init(player)
     soul_wind.on_activate_func = function(self)
         handle_form_activation(self, Element.Wind, { wind_plus_ten })
 
+        wind_gust_available = true
+
         local card_properties = CardProperties.from_package("BattleNetwork4.Class01.Standard.130")
         card_properties.prevent_time_freeze_counter = true
         card_properties.skip_time_freeze_intro = true
 
         player:queue_action(Action.from_card(player, card_properties))
-
-        local wind_increment = -1
-        local wind_x = Field.width() - 1
-        local wind_tile = Field.tile_at(wind_x, 1)
-
-        if player:team() == Team.Blue then
-            wind_increment = 1
-            wind_x = 1
-        end
-
-        while wind_tile == nil do
-            wind_x = wind_x + wind_increment
-            wind_tile = Field.tile_at(wind_x, 1)
-        end
-
-        for y = 1, Field.height() - 1, 1 do
-            local tile = Field.tile_at(wind_x, y)
-
-            if tile == nil then goto continue end
-            if tile:get_tile(Direction.Down, 1) == nil then goto continue end
-            if tile:get_tile(Direction.Down, 1):is_edge() then goto continue end
-
-            table.insert(wind_list, tile)
-
-            ::continue::
-        end
 
         if player:ignoring_negative_tile_effects() == false then
             player:ignore_negative_tile_effects(true)
@@ -1185,9 +1162,17 @@ function player_init(player)
     end
 
     soul_junk.on_deactivate_func = function(self)
-        for _, manager in ipairs(junk_manager_list) do
-            manager._open_manager:eject()
-            manager:eject()
+        local player_list = Field.find_players(function(p)
+            if not p then return false end
+            if p:deleted() or p:will_erase_eof() then return false end
+            if not p:spawned() then return false end
+            return true
+        end)
+
+        for _, entity in ipairs(player_list) do
+            entity:eject(junk_manager_list[entity:id()][1])
+            entity:eject(junk_manager_list[entity:id()][2])
+            junk_manager_list[entity:id()] = nil
         end
     end
 
@@ -1252,17 +1237,14 @@ function player_init(player)
 
     soul_blues.calculate_card_charge_time_func = function(self, card_properties)
         if card_properties.time_freeze == true then return nil end
-        if not match_element(card_properties, { Element.Sword }, false) then return nil end
+        if not match_element(card_properties, { Element.Sword }, true) then return nil end
         return 40
     end
 
     soul_blues.charged_card_func = function(self, card)
-        card.damage = card.damage * 2
         local action = Action.from_card(player, card)
 
-        if action then
-            return panel_step:wrap_action(action)
-        end
+        if action then return panel_step:wrap_action(action) end
     end
 
     soul_fire.calculate_card_charge_time_func = function(self, card_properties)
@@ -1313,49 +1295,14 @@ function player_init(player)
     end
 
     soul_aqua.charged_attack_func = function(self)
-        local action = Action.new(player, "CHARACTER_SHOOT")
-        action:override_animation_frames(
-            {
-                { 1, 2 },
-                { 1, 3 },
-                { 1, 2 },
-                { 2, 1 },
-                { 3, 2 },
-                { 3, 2 },
-                { 3, 2 },
-                { 4, 1 }
-            }
-        )
+        -- use a card from dependencies
+        local card_properties = CardProperties.from_package("dev.delta.card.flinchbubbler")
 
-        action:set_lockout(ActionLockout.new_animation())
+        -- update damage
+        card_properties.damage = 20
 
-        action.on_execute_func = function(self, user)
-            local buster = self:create_attachment("BUSTER")
-            local buster_sprite = buster:sprite()
-            buster_sprite:set_texture(bubbler_buster_texture)
-            buster_sprite:set_layer(-1)
-            buster_sprite:use_root_shader()
-
-            local buster_anim = buster:animation()
-            buster_anim:load(bubbler_buster_animation_path)
-            buster_anim:set_state("DEFAULT")
-
-            local hit_props = HitProps.new(
-                20,
-                Hit.Flinch | Hit.NoCounter,
-                Element.Aqua,
-                player:context(),
-                Drag.None
-            )
-
-            self:on_anim_frame(5, function()
-                local cannonshot = create_aqua_soul_charge_shot(user, hit_props)
-                local tile = user:current_tile()
-                Field.spawn(cannonshot, tile)
-            end)
-        end
-
-        return action
+        -- return an action using the properties
+        return Action.from_card(player, card_properties)
     end
 
     soul_number.charged_attack_func = function(self)
@@ -1531,14 +1478,12 @@ function player_init(player)
         card_properties.element = Element.Wood
         card_properties.damage = 20
         card_properties.hit_flags = card_properties.hit_flags & Hit.NoCounter
+
         return Action.from_card(player, card_properties)
     end
 
     soul_junk.charged_attack_func = function(self)
-        local card_properties = CardProperties.from_package("BattleNetwork5.Class02.Mega.007.Poltergeist")
-        card_properties.damage = 100
-        card_properties.prevent_time_freeze_counter = true
-        return Action.from_card(player, card_properties)
+        return Buster.new(player, true, player:attack_level() * 10)
     end
 
     soul_blues.charged_attack_func = function(self)
@@ -1639,8 +1584,6 @@ function player_init(player)
                 spell_anim:load(roll_arrow_animation_path)
                 spell_anim:set_state("DEFAULT")
 
-                spell._slide_started = false
-
                 local hit_props = HitProps.new(
                     30,
                     Hit.Flinch | Hit.Flash,
@@ -1653,16 +1596,19 @@ function player_init(player)
 
                 spell.on_update_func = function(self)
                     local tile = self:current_tile()
-                    tile:attack_entities(self)
-                    if not self:is_sliding() then
-                        if tile:is_edge() and self._slide_started then
-                            self:erase()
-                        end
 
-                        local dest = self:get_tile(direction, 1)
-                        local ref = self
-                        self:slide(dest, 5, function() ref._slide_started = true end)
+                    tile:attack_entities(self)
+
+                    if self:is_sliding() then return end
+
+                    if tile:is_edge() then
+                        self:erase()
+                        return
                     end
+
+                    local dest = self:get_tile(direction, 1)
+
+                    self:slide(dest, 5)
                 end
 
                 spell.on_attack_func = function(self, other)
@@ -1716,85 +1662,7 @@ function player_init(player)
     end
 
     soul_search.charged_attack_func = function()
-        local cursor;
-
-        local enemy_filter = function(character)
-            return character:team() ~= player:team()
-        end
-        -- Find an enemy to attack.
-        local enemy_list = Field.find_nearest_characters(player, enemy_filter)
-        -- If one exists, start the scope attack.
-        if #enemy_list > 0 then
-            local action = Action.new(player, "SEARCH_RIFLE")
-
-            action:override_animation_frames(
-                {
-                    { 1, 7 },
-                    { 1, 1 },
-                    { 2, 3 },
-                    { 3, 3 },
-                    { 2, 3 },
-                    { 3, 3 },
-                    { 2, 3 },
-                    { 3, 3 },
-                    { 2, 3 },
-                    { 3, 3 },
-                    { 2, 3 },
-                    { 3, 3 },
-                    { 1, 1 }
-                }
-            )
-
-            action:set_lockout(ActionLockout.new_animation())
-
-            action.on_action_end_func = function(self)
-                cursor:erase() -- Erase the cursor if interrupted or action finishes
-            end
-
-            action.on_execute_func = function(self, user)
-                -- Assign the cursor to the player for later erasure
-                cursor = create_cursor()
-
-                local target = enemy_list[1]
-                local tile = target:current_tile()
-
-                -- Spawn the cursor.
-                Field.spawn(cursor, target:current_tile())
-
-                -- Hit Props are necessary to deal damage.
-                local damage_props = HitProps.new(
-                    10,
-                    Hit.Flinch | Hit.PierceInvis | Hit.RetainIntangible,
-                    Element.None,
-                    player:context(),
-                    Drag.None
-                )
-
-                for i = 2, 10, 2 do
-                    self:on_anim_frame(i, function()
-                        -- Play the gun sound.
-                        Resources.play_audio(search_rifle_audio)
-
-                        -- If the target exists, spawn the hitbox. We don't want to spawn it otherwise.
-                        -- That's because the hitbox will linger and hit something else.
-                        if not target:deleted() and not target:will_erase_eof() then
-                            -- Make it our team.
-                            local hitbox = Hitbox.new(user:team())
-
-                            -- Use the props for damage.
-                            hitbox:set_hit_props(damage_props)
-
-                            -- Spawn it!
-                            Field.spawn(hitbox, tile)
-                        end
-                    end)
-                end
-            end
-            return action
-        else
-            -- Just shoot if you can't find an enemy lol.
-            return Buster.new(player, false, player:attack_level())
-        end
+        return Buster.new(player, false, player:attack_level() * 10)
     end
 
     -- Special Attack Functions
@@ -1808,7 +1676,18 @@ function player_init(player)
 
     soul_wood.special_attack_func = function(self) end
 
-    soul_junk.special_attack_func = function(self) end
+    soul_junk.special_attack_func = function(self)
+        if remaining_geists == 0 then return end
+
+        remaining_geists = remaining_geists - 1
+
+        local card_properties = CardProperties.from_package("BattleNetwork5.Class02.Mega.007.Poltergeist")
+
+        card_properties.damage = 100
+        card_properties.prevent_time_freeze_counter = true
+
+        return Action.from_card(player, card_properties)
+    end
 
     soul_blues.special_attack_func = function()
         if shield_cooldown > 0 then
@@ -1835,20 +1714,108 @@ function player_init(player)
     soul_fire.special_attack_func = function(self) end
     soul_guts.special_attack_func = function(self) end
     soul_roll.special_attack_func = function(self) end
-    soul_wind.special_attack_func = function(self) end
+    soul_wind.special_attack_func = function(self)
+        if wind_gust_available == false then return end
+
+        local action = Action.new(player)
+
+        action.on_execute_func = function()
+            local facing = player:facing()
+
+            Resources.play_audio(gust_audio)
+
+            local tiles = Field.find_tiles(function(t)
+                if t:team() == player:team() then return false end
+                if t:is_edge() then return false end
+
+                return t:get_tile(facing, 1):is_edge() == false
+            end)
+
+            for i = 1, #tiles, 1 do
+                create_wind_gust(tiles[i])
+            end
+        end
+
+        wind_gust_available = false
+
+        return action
+    end
+
     soul_thunder.special_attack_func = function(self) end
-    soul_search.special_attack_func = function(self) end
+    soul_search.special_attack_func = function(self)
+        if cursor ~= nil then return end
+        if search_cursor_timer < 300 then return end
+
+        cursor = create_cursor()
+
+        local action = Action.new(player, "SEARCH_RIFLE")
+
+        action:override_animation_frames({ { 1, 30 } })
+
+        cursor:set_hit_props(
+            HitProps.new(
+                0,
+                Hit.Drain,
+                Element.None,
+                player:context(),
+                Drag.None
+            )
+        )
+
+        cursor.on_update_func = function(self)
+            search_cursor_timer = search_cursor_timer - 1
+            if search_cursor_timer == 0 then
+                self:delete()
+                return
+            end
+
+            self:attack_tile()
+
+            if self:is_moving() then return end
+
+            local direction = get_chase_direction(self)
+            local dest = self:get_tile(direction, 1)
+            self:slide(dest, 60, function()
+                Resources.play_audio(beep)
+            end)
+        end
+
+        cursor.on_collision_func = function(self, other)
+            if Character.from(other) == nil then return end
+
+            -- Stop moving
+            self:cancel_movement()
+
+            -- Snap to the target
+            self:teleport(other:current_tile())
+
+            local anim = self:animation()
+
+            -- Change animation state
+            anim:set_state("LOCK_ON")
+            anim:set_playback(Playback.Once)
+
+            -- Play the sound.
+            Resources.play_audio(cursor_audio)
+
+            player:queue_action(search_rifle(other))
+        end
+
+        cursor.can_move_to_func = function() return true end
+
+        action.on_execute_func = function(self, user)
+            Field.spawn(cursor, user:current_tile())
+        end
+
+        return action
+    end
 
     -- Misc Functions
     soul_aqua.calculate_charge_time_func = function(self)
-        return 20
+        return player:calculate_default_charge_time() - 30
     end
 
     soul_thunder.calculate_charge_time_func = function(self)
-        return 120
-    end
-
-    soul_search.calculate_charge_time_func = function(self)
         return player:calculate_default_charge_time() + 30
     end
 
@@ -1963,32 +1930,6 @@ function player_init(player)
         if player:ignoring_negative_tile_effects() == false then
             player:ignore_negative_tile_effects(true)
         end
-
-        if TurnGauge.frozen() then return end
-
-        wind_timer = wind_timer + 1
-        if wind_timer % 2 and not wind_spawned then
-            if wind_list_index > #wind_list then
-                local shuffled = {}
-
-                for i = 1, #wind_list, 1 do
-                    local pos = math.random(1, #shuffled + 1)
-                    table.insert(shuffled, pos, wind_list[i])
-                end
-
-                wind_list = {}
-
-                for i = 1, #shuffled, 1 do
-                    table.insert(wind_list, shuffled[i])
-                end
-
-                wind_list_index = 1
-            end
-
-            create_wind_gust(wind_list[wind_list_index])
-            wind_list_index = wind_list_index + 1
-            wind_spawned = true
-        end
     end
 
     soul_thunder.on_update_func = function(self)
@@ -2051,7 +1992,6 @@ function player_init(player)
 
             ::continue::
         end
-
 
         return state
     end

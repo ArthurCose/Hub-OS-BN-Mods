@@ -1,0 +1,30 @@
+[package]
+category = "card"
+id = "BattleNetwork4.Class02.Mega.053.LaserManEX"
+past_ids = ["BattleChipChallenge.Ring.Card.013"]
+name = "LaserMn\ue000"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["L"]
+time_freeze = true
+element = "none"
+secondary_element = "none"
+limit = 1
+damage = 170
+card_class = "mega"
+can_boost = true
+description = "A laser pierces 1 thru!"
+long_description = "A laser pierces 1 thru! cmd are up:confuse, right:blind, down:root, left:drag 1 panel. "
+hit_flags = [
+    "PierceInvis",
+    "Flinch",
+    "Flash"
+    ]
+tags = ["NAVI","Purin"]
+
+[dependencies]
+libraries = [
+    "BattleNetwork.Assets",
+    "BattleNetwork6.Libraries.ChipNavi",
+    "Purin.Libraries",
+    ]
