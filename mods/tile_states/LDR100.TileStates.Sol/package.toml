@@ -5,6 +5,7 @@ name = "Sol Tile"
 state_name = "Sol"
 texture_path = "texture.png"
 animation_path = "animation.animation"
+max_lifetime = 1536
 description = "Shoot an extra beam of light when you CS on this panel. Heal when flashing. If you would get hit with a status, cleanse that status and heal 10% missing HP. removes this panel."
 
 [dependencies]

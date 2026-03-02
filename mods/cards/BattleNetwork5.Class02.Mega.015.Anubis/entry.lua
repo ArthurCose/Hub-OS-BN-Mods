@@ -201,9 +201,19 @@ function card_init(actor, props)
 		end
 
 		anubis.on_delete_func = function(self)
-			for i, enemy in ipairs(enemies) do
-				if not enemy:deleted() then
-					enemy:remove_aux_prop(auxprop_array[i])
+			local non_hole_delete = true
+			for _, poison in ipairs(enemy_poisoned) do
+				if not poison then
+					non_hole_delete = false
+					break
+				end
+			end
+
+			if non_hole_delete then
+				for i, enemy in ipairs(enemies) do
+					if not enemy:deleted() then
+						enemy:remove_aux_prop(auxprop_array[i])
+					end
 				end
 			end
 

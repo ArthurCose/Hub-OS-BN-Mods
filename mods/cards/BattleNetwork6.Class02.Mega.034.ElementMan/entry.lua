@@ -335,9 +335,16 @@ function card_init(user, props)
 			if element == Element.Fire then
 				if attacked == false then
 					Field.find_nearest_characters(user, function(character)
-						if character:team() ~= user:team() then
-							local destination_tile = character:current_tile()
-							Field.spawn(create_meteor(user), destination_tile)
+						if user:team() ~= Team.Other then
+							if character:team() ~= user:team() then
+								local destination_tile = character:current_tile()
+								Field.spawn(create_meteor(user), destination_tile)
+							end
+						else
+							if character:id() ~= user:id() then
+								local destination_tile = character:current_tile()
+								Field.spawn(create_meteor(user), destination_tile)
+							end
 						end
 						return false
 					end)

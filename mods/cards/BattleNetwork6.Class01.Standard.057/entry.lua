@@ -49,8 +49,14 @@ local function resolve_target_column(user)
   local start_x = user:current_tile():x()
 
   local filter = function(entity)
-    if not entity:hittable() or entity:team() == user:team() then
-      return false
+    if user:team() ~= Team.Other then
+      if not entity:hittable() or entity:team() == user:team() then
+        return false
+      end
+    else
+      if not entity:hittable() or entity:id() == user:id() then
+        return false
+      end
     end
 
     if direction == Direction.Right then
