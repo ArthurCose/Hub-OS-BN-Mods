@@ -30,11 +30,7 @@ function card_init(user, props)
             Drag.None
         )
 
-        local user_tile = user:current_tile()
-
         local facing = user:facing()
-        local user_x = user_tile:x()
-        local user_y = user_tile:y()
 
         local tiles = {}
 
@@ -54,8 +50,10 @@ function card_init(user, props)
         local team = user:team()
 
         attachment_animation:on_frame(1, function()
-            for x = 0, 6, 1 do
-                local check_tile = Field.tile_at(user_x + x, user_y)
+            ---@type Tile?
+            local check_tile = user:current_tile()
+
+            while true do
                 if check_tile == nil then break end
                 if check_tile:is_edge() then break end
 
@@ -63,6 +61,8 @@ function card_init(user, props)
                 if #check_tile:find_characters(function(c) return not c:is_team(team) end) > 0 then break end
 
                 table.insert(tiles, check_tile)
+
+                check_tile = check_tile:get_tile(user:facing(), 1)
             end
         end)
 
