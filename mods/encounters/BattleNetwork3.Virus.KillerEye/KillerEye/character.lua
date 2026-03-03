@@ -19,7 +19,7 @@ function character_init(self, character_info)
     -- Set up character meta
     self:set_name(character_info.name)
     self:set_health(character_info.hp)
-    self:set_height(character_info.height)
+    self:set_height(40)
     self.damage = (character_info.damage)
     self:set_element(Element.Elec)
     self:enable_sharing_tile(false)

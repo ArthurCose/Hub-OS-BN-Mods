@@ -6,7 +6,6 @@ function character_init(character)
         hp = 190,
         damage = 150,
         palette = Resources.load_texture("palette.png"),
-        height = 80,
     }
 
     shared_character_init(character, character_info)
