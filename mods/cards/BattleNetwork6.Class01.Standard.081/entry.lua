@@ -15,10 +15,15 @@ local DREAM_AUDIO = bn_assets.load_audio("lifesword.ogg")
 
 local SUCCESS_AUDIO = bn_assets.load_audio("confirm_chime.ogg")
 
-local recipes = {
+---@type dev.konstinople.library.vari
+local VariLib = require("dev.konstinople.library.vari")
+local command_processor = VariLib.new_command_processor()
+
+---@type dev.konstinople.library.vari.Command[]
+local commands = {
 	{
 		name = "long",
-		pattern = {
+		sequence = {
 			{ "down" },
 			{ "down", "right" },
 			{ "right" }
@@ -26,7 +31,7 @@ local recipes = {
 	},
 	{
 		name = "wide",
-		pattern = {
+		sequence = {
 			{ "up" },
 			{ "right" },
 			{ "down" }
@@ -34,7 +39,7 @@ local recipes = {
 	},
 	{
 		name = "fighter",
-		pattern = {
+		sequence = {
 			{ "left" },
 			{ "down", "left" },
 			{ "down" },
@@ -44,7 +49,7 @@ local recipes = {
 	},
 	{
 		name = "sonic",
-		pattern = {
+		sequence = {
 			{ "left" },
 			{ "b" },
 			{ "right" },
@@ -53,7 +58,7 @@ local recipes = {
 	},
 	{
 		name = "dream",
-		pattern = {
+		sequence = {
 			{ "down" },
 			{ "left" },
 			{ "up" },
@@ -62,38 +67,6 @@ local recipes = {
 		}
 	},
 }
-
-local function deep_clone(t)
-	if type(t) ~= "table" then
-		return t
-	end
-
-	local o = {}
-	for k, v in pairs(t) do
-		o[k] = deep_clone(v)
-	end
-	return o
-end
-
-local function contains(t, value)
-	for k, v in ipairs(t) do
-		if v == value then
-			return true
-		end
-	end
-	return false
-end
-
-local function get_first_completed_recipe(matching)
-	for _, recipe in ipairs(matching) do
-		if recipe.current_step > #recipe.pattern then
-			Resources.play_audio(SUCCESS_AUDIO)
-			return recipe.name
-		end
-	end
-
-	return nil
-end
 
 ---@param user Entity
 ---@param props CardProperties
@@ -209,88 +182,19 @@ local function spawn_attack(user, props, state, offset_list, slides, pierces)
 	Field.spawn(attack_spell, user:current_tile())
 end
 
-function card_init(actor, props)
-	local matching = deep_clone(recipes)
-
-	for _, recipe in ipairs(matching) do
-		recipe.current_step = 1
-	end
-
-	local action = Action.new(actor, "IDLE")
-	action:set_lockout(ActionLockout.new_sequence())
-
-	local remaining_time = 46 -- frame timer
-	local held_use = false
-
-	local step1 = action:create_step()
-	step1.on_update_func = function()
-		remaining_time = remaining_time - 1
-
-		local holding_use = actor:input_has(Input.Pressed.Use) or actor:input_has(Input.Held.Use)
-		held_use = held_use or holding_use
-
-		if remaining_time < 0 or (held_use and not holding_use) or get_first_completed_recipe(matching) ~= nil then
-			step1:complete_step()
-			return
-		end
-
-		local drop_list = {}
-		local inputs = {
-			up = actor:input_has(Input.Pressed.Up),
-			down = actor:input_has(Input.Pressed.Down),
-			left = actor:input_has(Input.Pressed.Left),
-			right = actor:input_has(Input.Pressed.Right),
-			b = actor:input_has(Input.Pressed.Shoot)
-		}
-
-		local function inputs_fail(required_inputs)
-			-- has an input that should not be held
-			for name, held in pairs(inputs) do
-				if held and not contains(required_inputs, name) then
-					return true
-				end
-			end
-			return false
-		end
-
-		local function inputs_match(required_inputs)
-			for _, name in ipairs(required_inputs) do
-				if not inputs[name] then
-					return false
-				end
-			end
-
-			return true
-		end
-
-		for i, recipe in ipairs(matching) do
-			local last_required_inputs = recipe.pattern[recipe.current_step - 1]
-			local required_inputs = recipe.pattern[math.min(recipe.current_step, #recipe.pattern)]
-			local fails_current_requirements = inputs_fail(required_inputs)
-
-			if fails_current_requirements and (not last_required_inputs or inputs_fail(last_required_inputs)) then
-				-- has an input that failed to match the current + previous requirements
-				drop_list[#drop_list + 1] = i
-			elseif not fails_current_requirements and recipe.current_step <= #recipe.pattern and inputs_match(required_inputs) then
-				-- has all of the required inputs to continue
-				recipe.current_step = recipe.current_step + 1
-			end
-		end
-
-		for i, v in ipairs(drop_list) do
-			table.remove(matching, v - i + 1)
-		end
-	end
-
-	local step2 = action:create_step()
-	step2.on_update_func = function()
-		local attack_name = get_first_completed_recipe(matching)
-
+function card_init(user, props)
+	return command_processor:create_action(user, commands, function(command)
 		local sword_action
+		local attack_name
+
+		if command then
+			attack_name = command.name
+			Resources.play_audio(SUCCESS_AUDIO)
+		end
 
 		if attack_name == "wide" then
-			sword_action = sword:create_action(actor, function()
-				spawn_attack(actor, props, "WIDE",
+			sword_action = sword:create_action(user, function()
+				spawn_attack(user, props, "WIDE",
 					{
 						{ x = 0, y = -1 },
 						{ x = 0, y = 1 }
@@ -300,8 +204,8 @@ function card_init(actor, props)
 				Resources.play_audio(AUDIO)
 			end)
 		elseif attack_name == "sonic" then
-			sword_action = sword:create_action(actor, function()
-				spawn_attack(actor, props, "SONIC",
+			sword_action = sword:create_action(user, function()
+				spawn_attack(user, props, "SONIC",
 					{
 						{ x = 0, y = -1 },
 						{ x = 0, y = 1 }
@@ -312,8 +216,8 @@ function card_init(actor, props)
 				Resources.play_audio(AUDIO)
 			end)
 		elseif attack_name == "long" then
-			sword_action = sword:create_action(actor, function()
-				spawn_attack(actor, props, "LONG",
+			sword_action = sword:create_action(user, function()
+				spawn_attack(user, props, "LONG",
 					{
 						{ x = 1, y = 0 }
 					}
@@ -322,8 +226,8 @@ function card_init(actor, props)
 				Resources.play_audio(AUDIO)
 			end)
 		elseif attack_name == "dream" then
-			sword_action = sword:create_action(actor, function()
-				spawn_attack(actor, props, "DREAM",
+			sword_action = sword:create_action(user, function()
+				spawn_attack(user, props, "DREAM",
 					{
 						{ x = 0, y = -1 },
 						{ x = 0, y = 1 },
@@ -336,8 +240,8 @@ function card_init(actor, props)
 				Resources.play_audio(DREAM_AUDIO)
 			end)
 		elseif attack_name == "fighter" then
-			sword_action = sword:create_action(actor, function()
-				spawn_attack(actor, props, "BIG", {
+			sword_action = sword:create_action(user, function()
+				spawn_attack(user, props, "BIG", {
 					{ x = 1, y = 0 },
 					{ x = 2, y = 0 }
 				})
@@ -345,17 +249,13 @@ function card_init(actor, props)
 				Resources.play_audio(AUDIO)
 			end)
 		else
-			sword_action = sword:create_action(actor, function()
-				spawn_attack(actor, props, "DEFAULT", {})
+			sword_action = sword:create_action(user, function()
+				spawn_attack(user, props, "DEFAULT", {})
 
 				Resources.play_audio(AUDIO)
 			end)
 		end
 
-		actor:queue_action(sword_action)
-		step2:complete_step()
-	end
-
-
-	return action
+		user:queue_action(sword_action)
+	end)
 end

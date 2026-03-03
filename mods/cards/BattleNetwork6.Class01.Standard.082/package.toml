@@ -18,4 +18,8 @@ characters = []
 
 [dependencies]
 characters = []
-libraries = ["BattleNetwork.Assets", "dev.konstinople.library.sword"]
+libraries = [
+  "BattleNetwork.Assets",
+  "dev.konstinople.library.sword",
+  "dev.konstinople.library.vari"
+]

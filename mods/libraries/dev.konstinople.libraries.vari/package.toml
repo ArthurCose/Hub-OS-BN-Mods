@@ -1,0 +1,5 @@
+[package]
+category = "library"
+id = "dev.konstinople.library.vari"
+name = "Vari Library"
+description = "Library for building VarSwrd style chips"
