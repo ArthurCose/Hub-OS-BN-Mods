@@ -220,12 +220,16 @@ function card_init(actor, props)
 	action:set_lockout(ActionLockout.new_sequence())
 
 	local remaining_time = 46 -- frame timer
+	local held_use = false
 
 	local step1 = action:create_step()
 	step1.on_update_func = function()
 		remaining_time = remaining_time - 1
 
-		if remaining_time < 0 or not actor:input_has(Input.Pressed.Use) and not actor:input_has(Input.Held.Use) or get_first_completed_recipe(matching) ~= nil then
+		local holding_use = actor:input_has(Input.Pressed.Use) or actor:input_has(Input.Held.Use)
+		held_use = held_use or holding_use
+
+		if remaining_time < 0 or (held_use and not holding_use) or get_first_completed_recipe(matching) ~= nil then
 			step1:complete_step()
 			return
 		end
