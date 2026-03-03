@@ -231,6 +231,8 @@ function spawn_laser(owner)
     )
     local spawn_next
     spawn_next = function()
+        if tile == nil or tile:is_edge() then return end
+
         local spell = Spell.new(team)
         spell:set_facing(owner:facing())
         spell:set_hit_props(laser_hit_props)
@@ -274,7 +276,6 @@ function spawn_laser(owner)
             Field.spawn(particle, spell:current_tile())
         end
 
-        if tile == nil or tile:is_edge() then return end
         table.insert(owner.laserspells, spell)
         Field.spawn(spell, tile)
     end
