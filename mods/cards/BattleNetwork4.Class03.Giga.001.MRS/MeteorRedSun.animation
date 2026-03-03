@@ -1,0 +1,21 @@
+animation state="spawn"
+frame dur=4f x=0 y=0 w=16 h=66 originx=-39 originy=0
+frame dur=6f x=23 y=0 w=31 h=66 originx=-22 originy=0
+frame dur=2f x=62 y=0 w=55 h=66 originx=-11 originy=0
+frame dur=2f x=122 y=0 w=55 h=66 originx=-11 originy=0
+frame dur=2f x=62 y=0 w=55 h=66 originx=-11 originy=0
+frame dur=2f x=122 y=0 w=55 h=66 originx=-11 originy=0
+frame dur=2f x=62 y=0 w=55 h=66 originx=-11 originy=0
+frame dur=2f x=122 y=0 w=55 h=66 originx=-11 originy=0
+frame dur=4f x=182 y=0 w=40 h=66 originx=-23 originy=0
+frame dur=12f x=226 y=0 w=63 h=66 originx=0 originy=0
+frame dur=12f x=297 y=0 w=61 h=66 originx=0 originy=0
+frame dur=12f x=226 y=0 w=63 h=66 originx=0 originy=0
+frame dur=12f x=297 y=0 w=61 h=66 originx=0 originy=0
+frame dur=12f x=226 y=0 w=63 h=66 originx=0 originy=0
+frame dur=12f x=297 y=0 w=61 h=66 originx=0 originy=0
+frame dur=12f x=226 y=0 w=63 h=66 originx=0 originy=0
+frame dur=12f x=297 y=0 w=61 h=66 originx=0 originy=0
+
+animation state="area_attack"
+frame dur=2f x=366 y=0 w=62 h=66 originx=0 originy=0

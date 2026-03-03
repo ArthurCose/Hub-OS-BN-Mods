@@ -23,8 +23,7 @@ tags = ["Purin"]
 
 [dependencies]
 
-cards = [
-    ]
+cards = ["Nix.PA.Sol&Luna"]
 
 libraries = [
     "BattleNetwork.Assets",

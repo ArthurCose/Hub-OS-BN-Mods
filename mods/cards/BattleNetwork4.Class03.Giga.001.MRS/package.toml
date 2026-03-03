@@ -1,0 +1,22 @@
+[package]
+category = "card"
+id = "BattleNetwork4.Class03.Giga.001.MRS"
+past_ids = ["Nix.Giga.M.R.Sun"]
+name = "M.R.Sun"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+description = "A RedSun bombards 3 ahead"
+long_description = "This chip cannot be boosted. Meteors attack on surrounding panels based on 3 ahead, and causes a 3x3 explosion."
+codes = ["M", "R", "S"]
+time_freeze = true
+element = "none"
+limit = 1
+damage = 200
+card_class = "Giga"
+can_boost = false
+
+tags = ["Nix"]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]
+cards = ["Nix.PA.Sol&Luna"]
