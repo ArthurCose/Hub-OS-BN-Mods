@@ -57,15 +57,15 @@ function card_init(user, props)
 	return card_action
 end
 
-local function get_chase_direction(entity)
+local function get_chase_direction(entity, aggressor_id)
 	local result = Direction.None
 	local direction_table = { Direction.Up, Direction.Down, Direction.Left, Direction.Right }
 
 	local enemy_list = Field.find_nearest_characters(entity, function(character)
-		if not character then return false end
+		if not character or character:id() == aggressor_id then return false end
 		if character:deleted() or character:will_erase_eof() then return false end
 		if not character:spawned() then return false end
-		return character:team() ~= entity:team() and character:hittable()
+		return not character:is_team(entity:team()) and character:hittable()
 	end)
 
 	local own_tile = entity:current_tile()
@@ -136,7 +136,7 @@ function create_spell(user, props)
 	anim:set_state(state_prefix .. "START")
 	anim:set_playback(Playback.Loop)
 
-
+	local aggressor_id = user:id()
 	spell.on_update_func = function(self)
 		if timer > 0 then
 			timer = timer - 1
@@ -156,7 +156,7 @@ function create_spell(user, props)
 		if self:is_sliding() == false then
 			if tile:is_edge() then self:delete() end
 
-			local dest = tile:get_tile(get_chase_direction(self), 1)
+			local dest = tile:get_tile(get_chase_direction(self, aggressor_id), 1)
 
 			self:slide(dest, slide_timer)
 		end
