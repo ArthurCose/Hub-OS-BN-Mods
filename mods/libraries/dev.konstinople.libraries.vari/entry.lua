@@ -42,18 +42,27 @@ function Processor:set_hold_binding(hold_binding)
   self._hold_binding = hold_binding
 end
 
----The default binding function looks like this:
----```lua
+---The default binding function cancels opposing directional inputs, and
+---prevents directional inputs from being detected when Shoot is pressed.
+---
+---The default implementation:
+--- ```lua
 --- function(user)
+---   local b = user:input_has(Input.Held.Shoot)
+---   local up = user:input_has(Input.Held.Up)
+---   local down = user:input_has(Input.Held.Down)
+---   local left = user:input_has(Input.Held.Left)
+---   local right = user:input_has(Input.Held.Right)
+---
 ---   return {
----     up = user:input_has(Input.Held.Up),
----     down = user:input_has(Input.Held.Down),
----     left = user:input_has(Input.Held.Left),
----     right = user:input_has(Input.Held.Right),
----     b = user:input_has(Input.Held.Shoot)
+---     up = not b and up and not down,
+---     down = not b and down and not up,
+---     left = not b and left and not right,
+---     right = not b and right and not left,
+---     b = b
 ---   }
 --- end
----```
+--- ```
 ---@param binding fun(user: Entity): table<string, boolean>
 function Processor:set_binding(binding)
   self._binding = binding
@@ -159,8 +168,8 @@ function Processor:add_step(action, commands, callback)
       end
     end
 
-    for i, v in ipairs(drop_list) do
-      table.remove(matching, v - i + 1)
+    for i = #drop_list, 1, -1 do
+      table.remove(matching, drop_list[i])
     end
   end
 
@@ -175,12 +184,18 @@ function Lib.new_command_processor()
       return user:input_has(Input.Held.Use)
     end,
     _binding = function(user)
+      local b = user:input_has(Input.Held.Shoot)
+      local up = user:input_has(Input.Held.Up)
+      local down = user:input_has(Input.Held.Down)
+      local left = user:input_has(Input.Held.Left)
+      local right = user:input_has(Input.Held.Right)
+
       return {
-        up = user:input_has(Input.Held.Up),
-        down = user:input_has(Input.Held.Down),
-        left = user:input_has(Input.Held.Left),
-        right = user:input_has(Input.Held.Right),
-        b = user:input_has(Input.Held.Shoot)
+        up = not b and up and not down,
+        down = not b and down and not up,
+        left = not b and left and not right,
+        right = not b and right and not left,
+        b = b
       }
     end
   }
