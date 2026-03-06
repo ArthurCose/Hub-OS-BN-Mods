@@ -33,7 +33,8 @@ local commands = {
 		name = "wide",
 		sequence = {
 			{ "up" },
-			{ "right" },
+			{ "up",   "right" },
+			{ "down", "right" },
 			{ "down" }
 		}
 	},
@@ -42,7 +43,7 @@ local commands = {
 		sequence = {
 			{ "left" },
 			{ "down", "left" },
-			{ "down" },
+			-- { "down" }, -- removing this line makes rolling easier on keyboard
 			{ "down", "right" },
 			{ "right" }
 		}
@@ -60,9 +61,10 @@ local commands = {
 		name = "dream",
 		sequence = {
 			{ "down" },
-			{ "left" },
-			{ "up" },
-			{ "right" },
+			{ "down", "left" },
+			{ "up",   "left" },
+			{ "up",   "right" },
+			{ "down", "right" },
 			{ "down" }
 		}
 	},

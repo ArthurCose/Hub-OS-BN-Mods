@@ -26,7 +26,8 @@ local commands = {
 		name = "cross",
 		sequence = {
 			{ "down" },
-			{ "right" },
+			{ "down", "right" },
+			{ "up",   "right" },
 			{ "up" }
 		}
 	},
