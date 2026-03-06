@@ -109,6 +109,7 @@ function Processor:add_step(action, commands, callback)
 
   local remaining_time = self._timeout or math.huge
   local held_use = false
+  local prev_inputs = {}
 
   local step = action:create_step()
   step.on_update_func = function()
@@ -144,7 +145,9 @@ function Processor:add_step(action, commands, callback)
 
     local function inputs_match(required_inputs)
       for _, name in ipairs(required_inputs) do
-        if not inputs[name] then
+        -- checking prev_inputs avoids failing to match when players roll diagonals too quickly
+        -- especially important when netplay pausing may cause missed inputs
+        if not inputs[name] and not prev_inputs[name] then
           return false
         end
       end
@@ -171,6 +174,8 @@ function Processor:add_step(action, commands, callback)
     for i = #drop_list, 1, -1 do
       table.remove(matching, drop_list[i])
     end
+
+    prev_inputs = inputs
   end
 
   return step
