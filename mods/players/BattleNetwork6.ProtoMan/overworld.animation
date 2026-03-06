@@ -202,7 +202,13 @@ frame x="119" y="228" w="39" h="32" originx="17" originy="25" duration="0.067"
 frame x="160" y="228" w="39" h="32" originx="17" originy="26" duration="0.067"
 
 animation state="SHIELD_UR"
+frame x="1" y="78" w="49" h="35" originx="28" originy="29" duration="0.067" flipx="1"
+animation state="SHIELD_UR"
+
 frame x="1" y="78" w="49" h="35" originx="28" originy="29" duration="0.067"
+
+animation state="BLOCK_UL"
+frame x="103" y="305" w="28" h="36" originx="16" originy="31" duration="0.033" flipx="1"
 
 animation state="BLOCK_UR"
 frame x="103" y="305" w="28" h="36" originx="16" originy="31" duration="0.033"
