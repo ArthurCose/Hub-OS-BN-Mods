@@ -2,6 +2,7 @@
 category = "card"
 id = "BattleNetwork6.Class03.Giga.005.Gregar.BugRiseSword"
 name = "BugRSwrd"
+long_name = "BugRiseSword"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["V"]

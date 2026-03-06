@@ -2,6 +2,7 @@
 category = "card"
 id = "BattleNetwork6.Class03.Giga.005.Falzar.BugDeathThunder"
 name = "BgDthThd"
+long_name = "BugDeathThunder"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["V"]
