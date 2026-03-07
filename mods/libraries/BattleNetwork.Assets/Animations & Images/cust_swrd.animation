@@ -1,0 +1,5 @@
+animation state="CUSTOM"
+frame duration="0.1" x="7" y="7" w="95" h="80" originx="31" originy="40" flipx="0" flipy="0"
+frame duration="0.067" x="107" y="7" w="95" h="64" originx="31" originy="40" flipx="0" flipy="0"
+frame duration="0.05" x="207" y="7" w="95" h="39" originx="31" originy="40" flipx="0" flipy="0"
+frame duration="0.033" x="307" y="7" w="82" h="19" originx="31" originy="40" flipx="0" flipy="0"

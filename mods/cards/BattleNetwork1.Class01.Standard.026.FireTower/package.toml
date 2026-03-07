@@ -10,7 +10,7 @@ time_freeze = false
 element = "fire"
 description = "Fire that can move up & down"
 limit = 10
-hit_flags = ["Flinch", "Flash"]
+hit_flags = ["Flinch", "Flash", "PierceGround"]
 
 
 [dependencies]

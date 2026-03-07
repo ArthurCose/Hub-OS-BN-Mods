@@ -1,0 +1,8 @@
+imagePath="C:/Users/seven/OneDrive/Desktop/Games, Engines, and Assets/BN Rework/bn_all_sprites_onb_v04/ROCKEXE6_RXXBR6J08/14_overlay_fx/fire_hit.png"
+
+animation state="DEFAULT"
+frame duration="0.117" x="2" y="105" w="47" h="40" originx="31" originy="31" flipx="0" flipy="0"
+frame duration="0.05" x="2" y="55" w="43" h="46" originx="25" originy="45" flipx="0" flipy="0"
+frame duration="0.033" x="40" y="2" w="34" h="47" originx="16" originy="50" flipx="0" flipy="0"
+frame duration="0.033" x="2" y="2" w="34" h="49" originx="17" originy="54" flipx="0" flipy="0"
+frame duration="0.033" x="53" y="105" w="1" h="1" originx="192" originy="192" flipx="0" flipy="0"

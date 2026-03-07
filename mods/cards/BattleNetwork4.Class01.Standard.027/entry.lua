@@ -130,7 +130,6 @@ function create_attack(user, props, spawn_tile, first)
         if timer == true then
             time = time + 1
         end
-        spell:current_tile():set_state(TileState.Ice)
 
 
 
@@ -139,6 +138,7 @@ function create_attack(user, props, spawn_tile, first)
 
             anim:on_complete(function()
                 spell:delete()
+                spell:current_tile():set_state(TileState.Ice)
             end)
         end
     end

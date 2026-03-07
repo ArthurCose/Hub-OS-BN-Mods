@@ -20,7 +20,7 @@ function status_init(status)
 
   local red = Color.new(220, 80, 80)
   local black = Color.new(0, 0, 0)
-  local fire_cd = 60
+  local fire_cd = 180
   local bigburn = 0
   local burst = 1
   local re_tile = entity:current_tile()
@@ -152,6 +152,15 @@ function status_init(status)
     return hit_props
   end
   entity:add_defense_rule(defense_rule)
+
+  local reup_aux_prop = AuxProp.new()
+      :require_hit_flags(Hit.BurnLDR)
+      :with_callback(function()
+        bigburn = bigburn + 3
+        local plus = math.max(300, entity:remaining_status_time(Hit.BurnLDR) + 180)
+        status:set_remaining_time(plus)
+      end)
+  entity:add_aux_prop(reup_aux_prop)
 
   local reup_aux_prop = AuxProp.new()
       :require_hit_flags(Hit.BurnLDR)

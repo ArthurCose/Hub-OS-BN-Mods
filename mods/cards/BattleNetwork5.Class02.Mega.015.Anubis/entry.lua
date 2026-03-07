@@ -1,11 +1,14 @@
 local bn_assets = require("BattleNetwork.Assets")
 
-local TEXTURE = Resources.load_texture("Anubis.png")
+local ANUBIS_TEXTURE = bn_assets.load_texture("Anubis.png")
+local ANUBIS_ANIM_PATH = bn_assets.fetch_animation_path("Anubis.animation")
+
+local SMOKE_TEXTURE = bn_assets.load_texture("poof.png")
+local SMOKE_ANIM_PATH = bn_assets.fetch_animation_path("poof.animation")
 
 local LANDING_AUDIO = bn_assets.load_audio("gaia_hammer.ogg")
 
 local DRAIN_RATE = 6
-
 
 function card_init(actor, props)
 	local action = Action.new(actor)
@@ -21,11 +24,11 @@ function card_init(actor, props)
 
 		local anubis = Obstacle.new(Team.Other)
 		anubis:set_facing(user:facing())
-		anubis:set_texture(TEXTURE)
+		anubis:set_texture(ANUBIS_TEXTURE)
 		anubis:sprite():set_layer(-1)
 
 		local anim = anubis:animation()
-		anim:load("Anubis.animation")
+		anim:load(ANUBIS_ANIM_PATH)
 		anim:set_state("ANUBIS")
 		anim:set_playback(Playback.Loop)
 
@@ -164,9 +167,9 @@ function card_init(actor, props)
 				local smoke = Poof.new(user:team())
 				local smoke_sprite = smoke:sprite()
 				local smoke_animation = smoke:animation()
-				smoke_sprite:set_texture(Resources.load_texture("AnubisSmoke.png"))
-				smoke_animation:load("AnubisSmoke.animation")
-				smoke_animation:set_state("SMOKE")
+				smoke_sprite:set_texture(SMOKE_TEXTURE)
+				smoke_animation:load(SMOKE_ANIM_PATH)
+				smoke_animation:set_state("BIG_PURPLE")
 				smoke_animation:set_playback(Playback.Once)
 
 				smoke_animation:on_complete(function()
