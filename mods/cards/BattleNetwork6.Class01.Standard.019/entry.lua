@@ -39,8 +39,6 @@ local function create_flame_spell(user, props)
 
     spell:set_facing(user:facing())
 
-    local timer = 0
-
     spell.on_collision_func = function(self, other)
         local fx = Spell.new(self:team())
 
@@ -82,15 +80,18 @@ end
 
 local function despawn_flame(flame)
     -- Do nothing if the flame never appeared.
-    if flame:spawned() then return end
+    if flame:spawned() then
+        flame:erase()
+        return
+    end
 
-    -- Change the animation and erase on completion.
+    -- Change the animation and delete on completion.
     local anim = flame:animation()
     anim:set_playback(Playback.Once)
     anim:set_state("1")
     anim:apply(flame:sprite())
     anim:on_complete(function()
-        flame:erase()
+        flame:delete()
     end)
 end
 

@@ -2,6 +2,7 @@
 category = "card"
 id = "BattleNetwork6.Class01.Standard.019"
 name = "FireBrn1"
+long_name = "FireBurn1"
 damage = 70
 time_freeze = false
 element = "fire"

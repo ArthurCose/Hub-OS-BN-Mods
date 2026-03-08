@@ -16,8 +16,8 @@ local BITE_AUDIO = bn_assets.load_audio("rush_bite.ogg")
 
 ---@param entity Entity
 ---@param aug_owner Entity
----@param aux_prop_list table<EntityId, AuxProp>
-local function track(entity, aug_owner, aux_prop_list)
+---@param cleanup fun()
+local function track(entity, aug_owner, cleanup)
     local rush_prop = AuxProp.new()
         :require_action(ActionType.Card)
         :require_card_tag("APPLY_RUSH")
@@ -44,19 +44,8 @@ local function track(entity, aug_owner, aux_prop_list)
                 time = time + 1
             end
 
-            aux_prop_list[action_owner:id()] = nil
-
             rush_action.on_execute_func = function()
-                for key, value in pairs(aux_prop_list) do
-                    if value == nil then goto continue end
-                    local remove_target = Field.get_entity(key)
-
-                    if remove_target then
-                        remove_target:remove_aux_prop(value)
-                    end
-
-                    ::continue::
-                end
+                cleanup()
 
                 ChipNaviLib.exit(aug_owner, function()
                     ChipNaviLib.delay_for_swap(function()
@@ -142,10 +131,10 @@ local function track(entity, aug_owner, aux_prop_list)
 
             return nil
         end)
-        :once()
 
     entity:add_aux_prop(rush_prop)
-    aux_prop_list[entity:id()] = rush_prop
+
+    return rush_prop
 end
 
 ---@param augment Augment
@@ -155,9 +144,24 @@ function augment_init(augment)
     -- If we've bugged this program, it won't activate, so do nothing.
     if owner:get_augment("BattleNetwork6.Bugs.RushDisabled") ~= nil then return end
 
+    local aux_prop_list = {}
+
+    local function cleanup()
+        for key, value in pairs(aux_prop_list) do
+            local remove_target = Field.get_entity(key)
+
+            if remove_target then
+                remove_target:remove_aux_prop(value)
+            end
+        end
+    end
+
+    owner:on_delete(function()
+        cleanup()
+    end)
+
     local search_component = owner:create_component(Lifetime.ActiveBattle)
     local aug_timer = 0
-    local aux_prop_list = {}
     search_component.on_update_func = function(self)
         aug_timer = aug_timer + 1
 
@@ -168,7 +172,8 @@ function augment_init(augment)
         end)
 
         for i = 1, #enemy_team_list, 1 do
-            track(enemy_team_list[i], owner, aux_prop_list)
+            local enemy = enemy_team_list[i]
+            aux_prop_list[enemy:id()] = track(enemy, owner, cleanup)
         end
 
         self:eject()

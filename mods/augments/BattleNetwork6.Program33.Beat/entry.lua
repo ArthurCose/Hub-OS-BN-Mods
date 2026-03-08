@@ -16,8 +16,8 @@ local GRAB_AUDIO = bn_assets.load_audio("beat_snatch.ogg")
 
 ---@param entity Entity
 ---@param aug_owner Entity
----@param aux_prop_list table<EntityId, AuxProp>
-local function track(entity, aug_owner, aux_prop_list)
+---@param cleanup fun()
+local function track(entity, aug_owner, cleanup)
     local beat_prop = AuxProp.new()
         :require_card_not_class(CardClass.Standard)
         :require_card_not_class(CardClass.Recipe)
@@ -45,15 +45,7 @@ local function track(entity, aug_owner, aux_prop_list)
                 time = time + 1
             end
 
-            aux_prop_list[action_owner:id()] = nil
-
-            for key, value in pairs(aux_prop_list) do
-                local remove_target = Field.get_entity(key)
-
-                if remove_target then
-                    remove_target:remove_aux_prop(value)
-                end
-            end
+            cleanup()
 
             beat_action.on_execute_func = function()
                 ChipNaviLib.exit(aug_owner, function()
@@ -178,14 +170,14 @@ local function track(entity, aug_owner, aux_prop_list)
                 end)
             end
 
-
             aug_owner:queue_action(beat_action)
+
             return nil
         end)
-        :once()
 
     entity:add_aux_prop(beat_prop)
-    aux_prop_list[entity:id()] = beat_prop
+
+    return beat_prop
 end
 
 ---@param augment Augment
@@ -195,9 +187,20 @@ function augment_init(augment)
     -- If we've bugged this program, it won't activate, so do nothing.
     if owner:get_augment("BattleNetwork6.Bugs.BeatDisabled") ~= nil then return end
 
+    local aux_prop_list = {}
+
+    local function cleanup()
+        for key, value in pairs(aux_prop_list) do
+            local remove_target = Field.get_entity(key)
+
+            if remove_target then
+                remove_target:remove_aux_prop(value)
+            end
+        end
+    end
+
     local search_component = owner:create_component(Lifetime.ActiveBattle)
     local aug_timer = 0
-    local aux_prop_list = {}
     search_component.on_update_func = function(self)
         aug_timer = aug_timer + 1
 
@@ -208,7 +211,8 @@ function augment_init(augment)
         end)
 
         for i = 1, #enemy_team_list, 1 do
-            track(enemy_team_list[i], owner, aux_prop_list)
+            local enemy = enemy_team_list[i]
+            aux_prop_list[enemy:id()] = track(enemy, owner, cleanup)
         end
 
         self:eject()
