@@ -44,6 +44,19 @@ local function create_trumpy(user)
 
   trumpy:add_aux_prop(StandardEnemyAux.new())
 
+  -- instantly delete when hit with a Break hit
+  local break_defense = DefenseRule.new(DefensePriority.Last, DefenseOrder.CollisionOnly)
+  break_defense.defense_func = function(defense, _, defender, hit_props)
+    local break_hit = hit_props.element == Element.Break
+        or hit_props.secondary_element == Element.Break
+        or hit_props.flags & Hit.PierceGuard ~= 0
+
+    if break_hit and not defense:damage_blocked() then
+      defender:delete()
+    end
+  end
+  trumpy:add_defense_rule(break_defense)
+
   local animation = trumpy:animation()
   animation:load("trumpy.animation")
   animation:set_state("IDLE")

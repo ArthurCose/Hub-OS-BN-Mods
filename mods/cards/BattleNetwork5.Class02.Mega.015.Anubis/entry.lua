@@ -38,6 +38,19 @@ function card_init(actor, props)
 		local anubis_aux = AuxProp:new():declare_immunity(~0)
 		anubis:add_aux_prop(anubis_aux)
 
+		-- instantly delete when hit with a Break hit
+		local break_defense = DefenseRule.new(DefensePriority.Last, DefenseOrder.CollisionOnly)
+		break_defense.defense_func = function(defense, _, defender, hit_props)
+			local break_hit = hit_props.element == Element.Break
+					or hit_props.secondary_element == Element.Break
+					or hit_props.flags & Hit.PierceGuard ~= 0
+
+			if break_hit and not defense:damage_blocked() then
+				defender:delete()
+			end
+		end
+		anubis:add_defense_rule(break_defense)
+
 		local step = action:create_step()
 		step.on_update_func = function()
 			if anubis:elevation() > 0 then return end
@@ -73,8 +86,8 @@ function card_init(actor, props)
 		local enemies = Field.find_characters(function(entity)
 			if entity:team() ~= user:team() then
 				auxprop_array[#auxprop_array + 1] = AuxProp.new()
-					:drain_health(1)
-					:require_interval(DRAIN_RATE)
+						:drain_health(1)
+						:require_interval(DRAIN_RATE)
 				enemy_poisoned[#enemy_poisoned + 1] = false
 				return true
 			end
@@ -131,8 +144,8 @@ function card_init(actor, props)
 						end
 					end
 					auxprop_array[#auxprop_array + 1] = AuxProp.new()
-						:drain_health(1)
-						:require_interval(DRAIN_RATE)
+							:drain_health(1)
+							:require_interval(DRAIN_RATE)
 					enemy_poisoned[#enemy_poisoned + 1] = false
 					enemies[#enemies + 1] = entity
 				end
@@ -184,7 +197,7 @@ function card_init(actor, props)
 						local tile = Field.tile_at(x, y)
 
 						if tile and tile:team() ~= user:team() and not tile:is_edge() and
-							tile ~= self:current_tile() then
+								tile ~= self:current_tile() then
 							enemy_tiles[#enemy_tiles + 1] = tile
 						end
 					end

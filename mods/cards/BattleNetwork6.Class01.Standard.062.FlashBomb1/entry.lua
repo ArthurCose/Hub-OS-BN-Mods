@@ -97,6 +97,19 @@ bomb.swap_bomb_func = function(action)
 
 	field_bomb:add_aux_prop(AuxProp.new():declare_immunity(~Hit.None))
 
+	-- instantly delete when hit with a Break hit
+	local break_defense = DefenseRule.new(DefensePriority.Last, DefenseOrder.CollisionOnly)
+	break_defense.defense_func = function(defense, _, defender, hit_props)
+		local break_hit = hit_props.element == Element.Break
+				or hit_props.secondary_element == Element.Break
+				or hit_props.flags & Hit.PierceGuard ~= 0
+
+		if break_hit and not defense:damage_blocked() then
+			defender:delete()
+		end
+	end
+	field_bomb:add_defense_rule(break_defense)
+
 	field_bomb:set_texture(bomb_texture)
 
 	if props.short_name == "FlshBom2" then

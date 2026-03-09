@@ -240,6 +240,19 @@ bomb.swap_bomb_func = function(action)
   -- immune to anything that isn't drag
   obstacle:add_aux_prop(AuxProp.new():declare_immunity(~Hit.Drag))
 
+  -- instantly delete when hit with a Break hit
+  local break_defense = DefenseRule.new(DefensePriority.Last, DefenseOrder.CollisionOnly)
+  break_defense.defense_func = function(defense, _, defender, hit_props)
+    local break_hit = hit_props.element == Element.Break
+        or hit_props.secondary_element == Element.Break
+        or hit_props.flags & Hit.PierceGuard ~= 0
+
+    if break_hit and not defense:damage_blocked() then
+      defender:delete()
+    end
+  end
+  obstacle:add_defense_rule(break_defense)
+
   -- track hits, avoid taking damage after 3 hits
   local hits = 0
   local defense_rule = DefenseRule.new(DefensePriority.Body, DefenseOrder.CollisionOnly)

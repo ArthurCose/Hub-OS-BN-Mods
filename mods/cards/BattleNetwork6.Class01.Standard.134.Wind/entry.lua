@@ -78,6 +78,19 @@ function card_init(user)
     unit:set_health(120)
     -- unit:set_health(40)
 
+    -- instantly delete when hit with a Break hit
+    local break_defense = DefenseRule.new(DefensePriority.Last, DefenseOrder.CollisionOnly)
+    break_defense.defense_func = function(defense, _, defender, hit_props)
+      local break_hit = hit_props.element == Element.Break
+          or hit_props.secondary_element == Element.Break
+          or hit_props.flags & Hit.PierceGuard ~= 0
+
+      if break_hit and not defense:damage_blocked() then
+        defender:delete()
+      end
+    end
+    unit:add_defense_rule(break_defense)
+
     local anim = unit:animation()
     anim:load(ANIM_PATH)
     anim:set_state("WIND")

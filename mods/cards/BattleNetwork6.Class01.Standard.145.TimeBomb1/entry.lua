@@ -116,10 +116,23 @@ function card_init(user, props)
 		end
 
 		local bomb = Obstacle.new(Team.Other)
-
 		bomb:set_owner(user)
 
 		bomb:add_aux_prop(AuxProp.new():declare_immunity(~Hit.Drag))
+
+		-- instantly delete when hit with a Break hit
+		local break_defense = DefenseRule.new(DefensePriority.Last, DefenseOrder.CollisionOnly)
+		break_defense.defense_func = function(defense, _, defender, hit_props)
+			local break_hit = hit_props.element == Element.Break
+					or hit_props.secondary_element == Element.Break
+					or hit_props.flags & Hit.PierceGuard ~= 0
+
+			if break_hit and not defense:damage_blocked() then
+				defender:delete()
+			end
+		end
+		bomb:add_defense_rule(break_defense)
+
 		bomb.can_move_to_func = function(tile)
 			return tile:is_walkable()
 		end
