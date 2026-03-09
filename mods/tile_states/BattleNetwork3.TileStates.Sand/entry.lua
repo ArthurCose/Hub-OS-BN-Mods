@@ -17,7 +17,7 @@ local function spawn_attack(user, hit_props, spawn_tile)
 	anim:set_state("DEFAULT")
 	anim:set_playback(Playback.Loop)
 
-	hit_props.damage = math.max(10, props.damage // 4)
+	hit_props.damage = math.max(10, hit_props.damage // 4)
 	hit_props.flags = hit_props.flags & ~Hit.Flash
 	spell:set_hit_props(hit_props)
 

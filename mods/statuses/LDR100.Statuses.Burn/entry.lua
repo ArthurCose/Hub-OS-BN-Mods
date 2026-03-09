@@ -34,6 +34,7 @@ function status_init(status)
   -- Handling the overhead sprite
   local head = entity:create_node()
   head:set_texture(TEXTURE)
+  head:set_never_flip(true)
   head:set_offset(0, -entity:height())
   head:set_layer(-1)
   -- Animator
