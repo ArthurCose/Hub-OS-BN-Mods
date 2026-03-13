@@ -201,10 +201,10 @@ frame x="99" y="78" w="45" h="34" originx="12" originy="29" duration="0.05"
 frame x="119" y="228" w="39" h="32" originx="17" originy="25" duration="0.067"
 frame x="160" y="228" w="39" h="32" originx="17" originy="26" duration="0.067"
 
-animation state="SHIELD_UR"
+animation state="SHIELD_UL"
 frame x="1" y="78" w="49" h="35" originx="28" originy="29" duration="0.067" flipx="1"
-animation state="SHIELD_UR"
 
+animation state="SHIELD_UR"
 frame x="1" y="78" w="49" h="35" originx="28" originy="29" duration="0.067"
 
 animation state="BLOCK_UL"
