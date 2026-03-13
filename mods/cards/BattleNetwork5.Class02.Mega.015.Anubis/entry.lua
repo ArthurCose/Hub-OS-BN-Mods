@@ -1,7 +1,7 @@
 local bn_assets = require("BattleNetwork.Assets")
 
-local ANUBIS_TEXTURE = bn_assets.load_texture("Anubis.png")
-local ANUBIS_ANIM_PATH = bn_assets.fetch_animation_path("Anubis.animation")
+local ANUBIS_TEXTURE = bn_assets.load_texture("anubis.png")
+local ANUBIS_ANIM_PATH = bn_assets.fetch_animation_path("anubis.animation")
 
 local SMOKE_TEXTURE = bn_assets.load_texture("poof.png")
 local SMOKE_ANIM_PATH = bn_assets.fetch_animation_path("poof.animation")
@@ -29,7 +29,7 @@ function card_init(actor, props)
 
 		local anim = anubis:animation()
 		anim:load(ANUBIS_ANIM_PATH)
-		anim:set_state("ANUBIS")
+		anim:set_state("DEFAULT")
 		anim:set_playback(Playback.Loop)
 
 		anubis:set_health(100)
