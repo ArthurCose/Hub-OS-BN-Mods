@@ -57,6 +57,7 @@ local commands = {
 			{ "b" }
 		}
 	},
+	-- rolling
 	{
 		name = "dream",
 		sequence = {
@@ -65,6 +66,16 @@ local commands = {
 			{ "up",   "left" },
 			{ "up",   "right" },
 			{ "down", "right" },
+			{ "down" }
+		}
+	},
+	-- non rolling
+	{
+		name = "dream",
+		sequence = {
+			{ "down" },
+			{ "left" },
+			{ "up" },
 			{ "down" }
 		}
 	},
