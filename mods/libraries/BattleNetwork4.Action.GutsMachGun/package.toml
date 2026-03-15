@@ -2,8 +2,7 @@
 category = "library"
 id = "BattleNetwork4.Action.GutsMachGun"
 name = "GutsMachGun"
-description = "Queue 5 invincible buster shots."
+description = "Queue 5 powerful buster shots. Can apply a status for 40 frames."
 
 [dependencies]
-statuses = [ "BattleNetwork6.Statuses.Invincible" ]
 libraries = [ "BattleNetwork.Assets" ]

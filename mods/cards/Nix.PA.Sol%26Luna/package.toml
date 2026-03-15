@@ -1,0 +1,30 @@
+[package]
+category = "card"
+id = "Nix.PA.Sol&Luna"
+name = "Sol&Luna"
+icon_texture_path = "icon.png"
+description = "Attack 3pnl fwd w/SunMoon"
+long_description = "This chip cannot be boosted. Lock on to the nearest enemy. 1st, it rains beams down on the opponent. 2nd, Meteors attack 5times. 3rd, unleashes an uninstall and buster all1. Last, causes a 3x3 explosion."
+codes = ["*"]
+time_freeze = true
+element = "none"
+damage = 0
+card_class = "recipe"
+can_boost = false
+limit = 0
+
+tags = ["PROGRAM_ADVANCE", "Nix", "Purin"]
+
+recipes = [
+    { mix = [{ name = "M.R.Sun" }, { name = "Atk+30" }, { name = "B.M.Ray" }
+    ] }
+]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]
+cards = [
+    "BattleNetwork4.Class03.Giga.001.MRS",
+    "BattleNetwork6.Class01.Standard.197",
+    "BattleNetwork4.Class03.Giga.001.BMR"
+    ]
+augments = ["BattleNetwork4.LaserMan.BusterDebuff"]

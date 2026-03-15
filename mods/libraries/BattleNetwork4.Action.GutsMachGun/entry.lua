@@ -21,10 +21,6 @@ function GutsMachGun.new(user, damage)
 
     action:override_animation_frames(frame_data)
 
-    action.on_execute_func = function()
-        user:apply_status(Hit.Invincible, 40)
-    end
-
     -- setup buster attachment
     local buster_attachment = action:create_attachment("BUSTER")
 

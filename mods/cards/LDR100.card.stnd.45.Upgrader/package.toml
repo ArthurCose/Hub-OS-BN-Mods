@@ -1,0 +1,17 @@
+[package]
+category = "card"
+id = "LDR100.card.stnd.45.Upgrader"
+name = "Upgrader"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = [ "*" ]
+time_freeze = false
+element = "plus"
+description = "Shift any selected atk chip"
+long_description = "Place after a lot of chips to upgrade them to an alternative version. Acts as ATK+15 if not compatible."
+card_class = "standard"
+limit = 3
+can_boost = false
+
+[dependencies]
+libraries = [ "BattleNetwork.Assets" ]

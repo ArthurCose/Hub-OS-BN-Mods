@@ -92,6 +92,7 @@ function player_init(player)
     local cursor
     local remaining_geists = 3
     local search_cursor_timer = 300
+    local guts_invuln_cooldown = 0
 
     local banned_properties = {}
     banned_properties[CardClass.Dark] = true
@@ -1883,7 +1884,23 @@ function player_init(player)
     end
 
     soul_guts.on_update_func = function(self)
-        if player:input_has(Input.Pressed.Shoot) and can_use_guts_buster == true then
+        if guts_invuln_cooldown > 0 then guts_invuln_cooldown = guts_invuln_cooldown - 1 end
+
+        if player:animation():state() ~= "CHARACTER_SPECIAL" then
+            overlay:hide()
+        else
+            overlay:reveal()
+            overlay_animation:update()
+            overlay_animation:apply(overlay)
+        end
+
+        if player:input_has(Input.Pressed.Shoot)
+            and can_use_guts_buster == true
+            and not player:has_actions()
+            and not player:is_inactionable()
+            and not player:is_moving()
+            and not TurnGauge.is_frozen()
+        then
             mash_count = mash_count + 1
             guts_timer = 0
         end
@@ -1895,8 +1912,15 @@ function player_init(player)
 
             local action = GutsBuster.new(player, 10)
 
+            if guts_invuln_cooldown == 0 then
+                action.on_execute_func = function()
+                    player:apply_status(Hit.Invincible, 40)
+                end
+            end
+
             action.on_action_end_func = function()
                 can_use_guts_buster = true
+                guts_invuln_cooldown = 240
             end
 
             player:queue_action(action)
@@ -1907,14 +1931,6 @@ function player_init(player)
         if guts_timer > 10 then
             guts_timer = 0
             mash_count = 0
-        end
-
-        if player:animation():state() ~= "CHARACTER_SPECIAL" then
-            overlay:hide()
-        else
-            overlay:reveal()
-            overlay_animation:update()
-            overlay_animation:apply(overlay)
         end
     end
 

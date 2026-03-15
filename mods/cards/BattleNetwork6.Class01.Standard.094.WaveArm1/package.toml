@@ -1,0 +1,16 @@
+[package]
+category = "card"
+id = "BattleNetwork6.Class01.Standard.094.WaveArm1"
+name = "WaveArm1"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["E", "F", "G"]
+damage = 120
+time_freeze = false
+element = "none"
+description = "Trak enmy w/ shokwave!"
+limit = 3
+hit_flags = ["Flinch", "Flash"]
+
+[dependencies]
+libraries = ["dev.konstinople.library.sword", "BattleNetwork.Assets"]

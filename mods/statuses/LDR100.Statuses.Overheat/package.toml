@@ -1,0 +1,15 @@
+[package]
+category = "status"
+id = "LDR100.Statuses.Overheat"
+name = "Overheat Status"
+icon_texture_path = "icon.png"
+flag_name = "OverheatLDR"
+description = "Taking fire damage has added guard pierce also refreshes the duration of this status. Standing on Grass or Bramble panels ignite it into flames for 60f that pierce invis and leave you vulnerable for the next hit over 100 damage (next hit deals 33% extra damage)."
+blocks_flags = []
+blocked_by = []
+blocks_actions = false
+blocks_mobility = false
+durations = [480]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]

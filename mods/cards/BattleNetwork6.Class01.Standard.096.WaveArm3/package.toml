@@ -1,0 +1,16 @@
+[package]
+category = "card"
+id = "BattleNetwork6.Class01.Standard.096.WaveArm3"
+name = "WaveArm3"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["R", "S", "T"]
+damage = 200
+time_freeze = false
+element = "none"
+description = "Trak enmy w/ shokwave!"
+limit = 3
+hit_flags = ["Flinch", "Flash"]
+
+[dependencies]
+cards = ["BattleNetwork6.Class01.Standard.094.WaveArm1"]

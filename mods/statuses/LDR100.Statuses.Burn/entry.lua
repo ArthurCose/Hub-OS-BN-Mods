@@ -21,6 +21,7 @@ function status_init(status)
   local red = Color.new(220, 80, 80)
   local black = Color.new(0, 0, 0)
   local fire_cd = 180
+  local apply_cd = 0
   local bigburn = 0
   local burst = 1
   local re_tile = entity:current_tile()
@@ -28,7 +29,7 @@ function status_init(status)
   local tick = 180
 
   -- handle color
-  local component = entity:create_component(Lifetime.ActiveBattle)
+  local component = entity:create_component(Lifetime.Battle)
   local sprite = entity:sprite()
 
   -- Handling the overhead sprite
@@ -83,8 +84,10 @@ function status_init(status)
       fire_cd = fire_cd - 1
     end
 
+    if apply_cd > 0 then apply_cd = apply_cd - 1 end
+
     if entity:remaining_status_time(Hit.BurnLDR) > 900 then
-      bigburn = bigburn + 3
+      bigburn = bigburn + 2
       status:set_remaining_time(900)
     end
 
@@ -94,11 +97,9 @@ function status_init(status)
       spawn_fire(entity, entity:get_tile(entity:facing_away(), 1), tick)
       spawn_fire(entity, entity:get_tile(Direction.Up, 1), tick)
       spawn_fire(entity, entity:get_tile(Direction.Down, 1), tick)
-      if burst > 0 then
-        create_artifact(entity)
-        entity:set_health(entity:health() - entity:max_health() // 20)
-        burst = burst - 1
-      end
+      create_artifact(entity)
+      entity:set_health(entity:health() - entity:max_health() // 20)
+      entity:apply_status(Hit.OverheatLDR, 360)
       bigburn = 0
     end
 
@@ -117,13 +118,23 @@ function status_init(status)
   local defense_rule = DefenseRule.new(DefensePriority.Last, DefenseOrder.CollisionOnly)
 
   defense_rule.filter_func = function(hit_props)
-    if hit_props.flags & Hit.Drain ~= 0 then
+    if hit_props.flags & Hit.Drain ~= 0 and hit_props.flags & Hit.BurnLDR == 0 then
       return hit_props
     end
 
-    if hit_props.element == Element.Fire or hit_props.secondary_element == Element.Fire then
+    if hit_props.element == Element.Fire or hit_props.secondary_element == Element.Fire or hit_props.flags & Hit.BurnLDR ~= 0  then
+      if apply_cd == 0 and hit_props.flags & Hit.BurnLDR ~= 0 then
+        bigburn = bigburn + 3
+        status:set_remaining_time(math.max(300, entity:remaining_status_time(Hit.BurnLDR) + 150))
+        apply_cd = 45
+      elseif apply_cd == 0 then
+        bigburn = bigburn + 2
+        status:set_remaining_time(math.max(300, entity:remaining_status_time(Hit.BurnLDR) + 75))
+        apply_cd = 45
+      end
+
+      status:set_remaining_time(math.max(300, entity:remaining_status_time(Hit.BurnLDR) + 45))
       bigburn = bigburn + 1
-      status:set_remaining_time(math.max(300, entity:remaining_status_time(Hit.BurnLDR) + 90))
 
       if fire_cd >= tick or entity:current_tile() ~= re_tile then
         Resources.play_audio(F_AUDIO)
@@ -135,7 +146,7 @@ function status_init(status)
 
     if hit_props.element == Element.Aqua or hit_props.secondary_element == Element.Aqua then  
       entity:apply_status(Hit.Blind, 180)
-      local extra = math.floor(hit_props.damage * (0.15 + (0.5 * (entity:remaining_status_time(Hit.BurnLDR) / 900))))
+      local extra = math.floor(hit_props.damage * (0.75 + (0.5 * (entity:remaining_status_time(Hit.BurnLDR) / 900))))
       
       local vuln_prop = AuxProp.new()
         :require_hit_damage(Compare.GE, 50)
@@ -143,7 +154,14 @@ function status_init(status)
         :increase_hit_damage(extra)
         :once()
       entity:add_aux_prop(vuln_prop)
+
+      local defend_prop = AuxProp.new()
+        :decrease_total_damage("DAMAGE")
+        :once()
+      entity:add_aux_prop(defend_prop)
+
       hit_props.damage = 0
+      hit_props.flags = hit_props.flags & ~Hit.Flash
       status:set_remaining_time(0)
     end
 
@@ -153,24 +171,6 @@ function status_init(status)
     return hit_props
   end
   entity:add_defense_rule(defense_rule)
-
-  local reup_aux_prop = AuxProp.new()
-      :require_hit_flags(Hit.BurnLDR)
-      :with_callback(function()
-        bigburn = bigburn + 3
-        local plus = math.max(300, entity:remaining_status_time(Hit.BurnLDR) + 180)
-        status:set_remaining_time(plus)
-      end)
-  entity:add_aux_prop(reup_aux_prop)
-
-  local reup_aux_prop = AuxProp.new()
-      :require_hit_flags(Hit.BurnLDR)
-      :with_callback(function()
-        bigburn = bigburn + 3
-        local plus = math.max(300, entity:remaining_status_time(Hit.BurnLDR) + 180)
-        status:set_remaining_time(plus)
-      end)
-  entity:add_aux_prop(reup_aux_prop)
 
   local drain_aux_prop = AuxProp.new()
       :require_interval(BURN_INTERVAL)
@@ -182,7 +182,6 @@ function status_init(status)
     component:eject()
     entity:sprite():remove_node(head)
     entity:remove_defense_rule(defense_rule)
-    entity:remove_aux_prop(reup_aux_prop)
     entity:remove_aux_prop(drain_aux_prop)
     entity:remove_aux_prop(frz_armr)
   end

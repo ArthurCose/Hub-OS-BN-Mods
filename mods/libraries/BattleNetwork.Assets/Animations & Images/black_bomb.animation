@@ -1,3 +1,4 @@
-animation state="DEFAULT"
-frame duration="0.017" x="2" y="2" w="22" h="33" originx="11" originy="28"
+imagePath="C:\Users\seven\OneDrive\Documents\My Games\Hub OS\mods\libraries\BattleNetwork.Assets\Animations & Images\black_bomb.png"
 
+animation state="DEFAULT"
+frame duration="0.017" x="0" y="0" w="22" h="30" originx="11" originy="29" flipx="0" flipy="0"
