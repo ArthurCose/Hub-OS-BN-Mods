@@ -1,0 +1,5 @@
+[package]
+category = "library"
+name = "Buster Lib"
+id = "BattleNetwork6.Libraries.Buster"
+description = "Buster library that supports NPCs and custom spells."
