@@ -22,8 +22,9 @@ shield:set_impact_animation_path(bn_assets.fetch_animation_path("shield_impact.a
 shield:set_duration(63)
 
 local shield_reflect = ShieldLib.new_reflect()
-shield_reflect:set_attack_texture(bn_assets.load_texture("buster_charged_impact.png"))
-shield_reflect:set_attack_animation_path(bn_assets.fetch_animation_path("buster_charged_impact.animation"))
+shield_reflect:set_attack_texture(bn_assets.load_texture("bn6_hit_effects.png"))
+shield_reflect:set_attack_animation_path(bn_assets.fetch_animation_path("bn6_hit_effects.animation"))
+shield_reflect:set_attack_animation_state("CHARGED_SHOT")
 
 ---@type BombLib
 local BombLib = require("dev.konstinople.library.bomb")

@@ -8,9 +8,6 @@ local AUDIO = bn_assets.load_audio("magnum_cursor.ogg")
 local LOCKON_AUDIO = bn_assets.load_audio("cursor_lockon.ogg")
 local SHOOT_AUDIO = bn_assets.load_audio("vulcan.ogg")
 
-local HIT_TEXTURE = bn_assets.load_texture("buster_charged_impact.png")
-local HIT_ANIM_PATH = bn_assets.fetch_animation_path("buster_charged_impact.animation")
-
 local CLOCKWISE = {
   [Direction.Down] = Direction.Left,
   [Direction.Left] = Direction.Up,
@@ -26,20 +23,11 @@ local COUNTER_CLOCKWISE = {
 }
 
 local create_hit_effect = function(tile)
-  local hit_effect = Artifact.new()
-  local hit_anim = hit_effect:animation()
-
-  hit_effect:set_texture(HIT_TEXTURE)
-  hit_anim:load(HIT_ANIM_PATH)
+  local hit_effect = bn_assets.HitParticle.new("CHARGED_SHOT")
 
   hit_effect.on_spawn_func = function()
     Resources.play_audio(SHOOT_AUDIO)
   end
-
-  hit_anim:set_state("DEFAULT")
-  hit_anim:on_complete(function()
-    hit_effect:erase()
-  end)
 
   Field.spawn(hit_effect, tile)
 end

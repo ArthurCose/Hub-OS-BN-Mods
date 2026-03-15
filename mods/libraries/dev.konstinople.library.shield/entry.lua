@@ -1,4 +1,4 @@
-local function spawn_particle(texture, animation_path, tile)
+local function spawn_particle(texture, animation_path, state, tile)
   if not texture or not animation_path then
     return
   end
@@ -9,7 +9,7 @@ local function spawn_particle(texture, animation_path, tile)
 
   local animation = artifact:animation()
   animation:load(animation_path)
-  animation:set_state("DEFAULT")
+  animation:set_state(state or "DEFAULT")
   animation:on_complete(function()
     artifact:erase()
   end)
@@ -63,6 +63,10 @@ end
 
 function Shield:set_impact_animation_path(animation_path)
   self._impact_animation_path = animation_path
+end
+
+function Shield:set_impact_animation_state(state)
+  self._impact_animation_state = state
 end
 
 function Shield:set_duration(duration)
@@ -135,7 +139,12 @@ end
 ---@param user Entity
 local function spawn_impact_particle(self, user)
   local tile = user:current_tile()
-  local artifact = spawn_particle(self._impact_texture, self._impact_animation_path, tile)
+  local artifact = spawn_particle(
+    self._impact_texture,
+    self._impact_animation_path,
+    self._impact_animation_state,
+    tile
+  )
 
   if not artifact then
     return
@@ -218,9 +227,18 @@ function ShieldReflect:set_attack_animation_path(animation_path)
   self._attack_animation_path = animation_path
 end
 
+function ShieldReflect:set_attack_animation_state(state)
+  self._attack_animation_state = state
+end
+
 ---@param self ShieldReflect
 local function spawn_reflect_attack_particle(self, tile)
-  local artifact = spawn_particle(self._attack_texture, self._attack_animation_path, tile)
+  local artifact = spawn_particle(
+    self._attack_texture,
+    self._attack_animation_path,
+    self._attack_animation_state,
+    tile
+  )
 
   if not artifact then
     return

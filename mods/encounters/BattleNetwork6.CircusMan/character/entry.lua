@@ -11,28 +11,8 @@ local CAGE_SFX = bn_assets.load_audio("circusman_cage.ogg")
 -- temp sound
 local RING_SFX = bn_assets.load_audio("firehit1.ogg")
 -- todo: clap hit particle
--- local HIT_EFFECT_TEXTURE = bn_assets.load_texture("bn6_hit_effects.png")
--- local HIT_EFFECT_ANIMATION_PATH = bn_assets.fetch_animation_path("bn6_hit_effects.animation")
 -- cage particle
-local IMPACT_TEXTURE = bn_assets.load_texture("buster_charged_impact.png")
-local IMPACT_ANIMATION_PATH = bn_assets.fetch_animation_path("buster_charged_impact.animation")
 local CAGE_HIT_SFX = bn_assets.load_audio("hit.ogg")
-
----@param texture string
----@param animation_path string
----@param state string
-local function create_particle(texture, animation_path, state)
-    local artifact = Artifact.new()
-    artifact:set_texture(texture)
-    local animation = artifact:animation()
-    animation:load(animation_path)
-    animation:set_state(state)
-    animation:on_complete(function()
-        artifact:erase()
-    end)
-
-    return artifact
-end
 
 ---@class CircusMan: Entity
 ---@field set_state_all fun(state: string, playback?: Playback)
@@ -580,7 +560,7 @@ local function spawn_cage(entity, callback)
             Resources.play_audio(CAGE_HIT_SFX)
 
             -- spawn particle
-            local particle = create_particle(IMPACT_TEXTURE, IMPACT_ANIMATION_PATH, "DEFAULT")
+            local particle = bn_assets.HitParticle.new("CHARGED_SHOT")
             particle:sprite():set_layer(cage_sprite:layer() - 1)
             particle:set_offset(
                 (math.random() * 2 - 1) * Tile:width(),
