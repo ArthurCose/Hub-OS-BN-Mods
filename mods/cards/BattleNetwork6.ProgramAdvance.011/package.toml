@@ -1,0 +1,32 @@
+[package]
+category = "card"
+id = "BattleNetwork6.ProgramAdvance.011"
+name = "PwrWave2"
+long_name = "Power Wave 2"
+icon_texture_path = "icon.png"
+codes = [ "*" ]
+damage = 500
+time_freeze = false
+element = "none"
+description = "Send a pwrfl wav 3rows fwd"
+hit_flags = ["Flinch", "Flash"]
+limit = 1
+card_class = "recipe"
+tags = [
+    "PROGRAM_ADVANCE",
+    "BN6",
+    "EXE6"
+]
+
+recipes = [
+  { id = "BattleNetwork6.Class01.Standard.095.WaveArm2", codes = ["L", "M", "N"] }
+]
+
+[dependencies]
+cards = [
+  "BattleNetwork6.Class01.Standard.095.WaveArm2"
+]
+
+libraries = [
+  "BattleNetwork.Assets", "dev.konstinople.library.sword"
+]
