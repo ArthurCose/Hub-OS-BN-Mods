@@ -15,6 +15,13 @@ function Lib.new_anger()
   return anger
 end
 
+---@return EvilEmotion
+function Lib.new_evil()
+  local anger = {}
+  setmetatable(anger, require("evil.lua"))
+  return anger
+end
+
 ---Implements supported emotions
 ---@param player Entity
 function Lib.implement_supported(player)
@@ -23,6 +30,9 @@ function Lib.implement_supported(player)
 
   local anger = Lib.new_anger()
   anger:implement(player)
+
+  local evil = Lib.new_evil()
+  evil:implement(player)
 end
 
 ---Implements supported emotions and sets listeners for activation
@@ -38,9 +48,14 @@ function Lib.implement_supported_full(player)
   anger:implement(player)
   anger:implement_activation(player)
 
+  local evil = Lib.new_evil()
+  evil:implement(player)
+  evil:implement_activation(player)
+
   return {
     synchro = synchro,
-    anger = anger
+    anger = anger,
+    evil = evil,
   }
 end
 
