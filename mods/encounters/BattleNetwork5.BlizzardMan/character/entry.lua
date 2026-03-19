@@ -560,6 +560,8 @@ local function spawn_falling_snow(blizzardman)
   anim:set_state("FALLING_SNOW")
   anim:apply(snow:sprite())
 
+  snow:add_aux_prop(AuxProp.new():declare_immunity(~0))
+
   snow:set_hit_props(HitProps.new(
     10,
     Hit.Flash | Hit.Flinch,
