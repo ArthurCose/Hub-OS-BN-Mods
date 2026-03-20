@@ -1,0 +1,16 @@
+imagePath="C:\Users\seven\OneDrive\Desktop\Games, Engines, and Assets\0 Games\HubOS Release\client\mods\libraries\BattleNetwork.Assets\Animations & Images\WideShot.png"
+
+animation state="DEFAULT"
+frame duration="3f" x="17" y="0" w="52" h="22" originx="2" originy="11" flipx="0" flipy="0"
+frame duration="3f" x="0" y="0" w="16" h="10" originx="2" originy="5" flipx="0" flipy="0"
+frame duration="3f" x="70" y="0" w="48" h="22" originx="14" originy="11" flipx="0" flipy="0"
+
+
+animation state="LOOP"
+frame duration="12f" x="70" y="0" w="48" h="22" originx="14" originy="11" flipx="0" flipy="0"
+
+animation state="POST"
+frame duration="3f" x="0" y="0" w="16" h="10" originx="2" originy="5" flipx="0" flipy="0"
+
+animation state="INVIS"
+frame duration="3f" x="0" y="10" w="2" h="2" originx="1" originy="1" flipx="0" flipy="0"

@@ -3,6 +3,7 @@ category = "player"
 id = "BattleNetwork5.Player.Meddy"
 name = "Meddy"
 description = "Honestly, boys are silly sometimes!"
+long_description = "Charged Attack: Pill Throw \nThrow a pill 3 squares ahead(ATKx20). \nOn explosion has a 50% chance to have an additional effect. \nNo-Flash: 6/22, \nConfuse: 4/22, \nBlind: 4/22, \nRoot: 3/22, \nParalyze: 3/22, \nHP Bug: 2/22. \nWhen you throw the pill, you can change the angle of attack with directions held: \nRight:Wide pill. \nLeft:Hero pill.  \nUp:Diag-Up pill. \nDown: Diag-Down. \nSpecial: BadMedcn(ATKx10) Once per turn. \nAbilities: Pill Storage \nEvery turn in cust gain 2 pills from a variety of effects."
 health = 1000
 icon_texture_path = ""
 preview_texture_path = "preview.png"
@@ -12,10 +13,13 @@ mugshot_texture_path = "mug.png"
 mugshot_animation_path = "mug.animation"
 
 [dependencies]
+libraries = ["BattleNetwork.Assets", "dev.konstinople.library.bomb"]
 cards = [
+    "LDR100.card.stnd.14.BadMedcn",
     "BattleNetwork6.Class01.Standard.192",
     "BattleNetwork5.Medicine.Yellow",
     "BattleNetwork5.Medicine.Black",
     "BattleNetwork5.Medicine.Pink",
     "BattleNetwork5.Medicine.Purple"
 ]
+statuses = ["BattleNetwork6.Statuses.BattleHPBug"]

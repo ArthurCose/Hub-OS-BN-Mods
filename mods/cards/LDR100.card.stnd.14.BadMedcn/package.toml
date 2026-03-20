@@ -1,0 +1,25 @@
+[package]
+category = "card"
+id = "LDR100.card.stnd.14.BadMedcn"
+past_ids = ["LDR100.card.BadMedcn"]
+name = "BadMedcn"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["J", "Q", "Y"]
+damage = 100
+time_freeze = false
+element = "null"
+description = "Shoot and make panl w/Syringe"
+long_description = "Shoots a Syringe in a line. Creates either Sword, Shield, Salve, SwordTrap, Poison, Holy, Sol or Eclipse as it travels. On hit spread above and below one of the panels on the list. Heals for half damage dealt. Upgrade: PnkCapsl, Upgrader."
+limit = 3
+hit_flags = ["Flinch", "Flash"]
+recipes = [{ mix = [{ name = "PnkCapsl" },{ name = "Upgrader" }]}]
+
+tags = ["LDR"]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]
+statuses = ["BattleNetwork6.Statuses.Bubble"]
+tile_states = ["LDR100.TileStates.Sword", "LDR100.TileStates.Shield", "LDR100.TileStates.Salve", "BattleNetwork6.TileStates.Holy",
+"LDR100.TileStates.Sol", "LDR100.TileStates.Eclipse", "BattleNetwork6.TileStates.Poison", "dev.GladeWoodsgrove.TileStates.SwordTrap"]
+cards = ["BattleNetwork5.Medicine.Pink", "LDR100.card.stnd.45.Upgrader"]

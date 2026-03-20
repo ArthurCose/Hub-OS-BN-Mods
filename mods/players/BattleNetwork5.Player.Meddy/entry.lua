@@ -1,8 +1,29 @@
+local bn_assets = require("BattleNetwork.Assets")
+
+---@type BombLib
+local BombLib = require("dev.konstinople.library.bomb")
+
+local PILLS_TEXTURE = Resources.load_texture("pills.png")
+local PILLS_ANIM = "pills.animation"
+local SHADOW = bn_assets.load_texture("bomb_shadow.png")
+
+local bomb = BombLib.new_bomb()
+bomb:set_bomb_texture(PILLS_TEXTURE)
+bomb:set_bomb_animation_path(_folder_path .. "pills.animation")
+bomb:set_bomb_animation_state("DEFAULT")
+bomb:set_bomb_shadow(SHADOW)
+bomb:set_execute_sfx(bn_assets.load_audio("lob_bomb.ogg"))
+
+local BOOM_TEXTURE = bn_assets.load_texture("bn4_spell_explosion.png")
+local BOOM_ANIM_PATH = bn_assets.fetch_animation_path("bn4_spell_explosion.animation")
+local BOOM_SOUND = bn_assets.load_audio("fireball.ogg")
+
 function player_init(player)
     player:set_height(52.0)
 
     local base_texture = Resources.load_texture("battle.png")
     local base_animation_path = "battle.animation"
+    local special = true
 
     player:load_animation(base_animation_path)
     player:set_texture(base_texture)
@@ -14,8 +35,184 @@ function player_init(player)
         return Buster.new(player, false, player:attack_level())
     end
 
-    player.charged_attack_func = function()
-        return Buster.new(player, true, player:attack_level() * 10)
+    local function explode(player, spawn_tile, rng)
+        if not spawn_tile or spawn_tile:is_edge() then return end
+        
+        local boom = Spell.new(player:team())
+        boom:set_facing(player:facing())
+        local hit_props = HitProps.new(math.min(5, player:attack_level()) * 20, Hit.Flinch | Hit.Flash, Element.None, player:context())
+        -- 50% chance of an effect
+        --local rng = math.random(1, 42)
+        if rng >= 37 then
+            hit_props.flags = Hit.Flinch
+        elseif rng >= 33 then
+            hit_props.flags = Hit.Flash | Hit.Flinch | Hit.Confuse
+            hit_props.status_durations[Hit.Confuse] = 180
+        elseif rng >= 29 then
+            hit_props.flags = Hit.Flash | Hit.Flinch | Hit.Blind
+            hit_props.status_durations[Hit.Blind] = 180
+        elseif rng >= 26 then
+            hit_props.flags = Hit.Flinch | Hit.Root
+        elseif rng >= 23 then
+            hit_props.flags = Hit.Flinch | Hit.Paralyze
+        elseif rng >= 21 then
+            hit_props.flags = Hit.Flinch | Hit.BattleHPBug
+        end
+        boom:set_hit_props(hit_props)
+        boom:set_texture(BOOM_TEXTURE)
+        
+        local boom_anim = boom:animation()
+        boom_anim:load(BOOM_ANIM_PATH)
+        boom_anim:set_state("DEFAULT")
+        
+        boom_anim:on_complete(function()
+            boom:delete()
+            boom:erase()
+        end)
+        local hit = false
+        boom.on_update_func = function(self)
+            if not hit then
+                self:attack_tile()
+            end
+        end
+
+        boom.on_attack_func = function(self, other)
+            hit = true
+        end
+
+        Resources.play_audio(BOOM_SOUND, AudioBehavior.NoOverlap)
+        
+        -- spawn the boom
+        Field.spawn(boom, spawn_tile)
+    end
+
+    local function pill_attack(player, tile, angle)
+        if not tile or not tile:is_walkable() then return end
+
+        -- 50% chance of an effect
+        local rng = math.random(1, 42)        
+
+        -- create spell
+        local spell = Spell.new(player:team())
+        -- spawn explosions
+        spell:set_facing(player:facing())
+        spell:set_hit_props(HitProps.new(0, Hit.None, Element.None, player:context()))
+        spell:set_texture(PILLS_TEXTURE)
+        spell:set_shadow(SHADOW)
+
+        local spell_animation = spell:animation()
+        spell_animation:load(PILLS_ANIM)
+        if angle == 1 then
+            spell_animation:set_state("VERT")
+        elseif angle == 2 then
+            spell_animation:set_state("HORIZ")
+        elseif angle == 3 then
+            spell_animation:set_state("DIAG")
+        else
+            spell_animation:set_state("DIAG_DOWN")
+        end
+
+        spell_animation:on_complete(function()
+            explode(player, spell:current_tile(), rng)
+            if angle == 1 then
+                explode(player, spell:get_tile(Direction.Up, 1), rng)
+                explode(player, spell:get_tile(Direction.Down, 1), rng)
+            elseif angle == 2 then
+                explode(player, spell:get_tile(spell:facing(), 1), rng)
+                explode(player, spell:get_tile(spell:facing_away(), 1), rng)
+            elseif angle == 3 then
+                explode(player, spell:get_tile(Direction.Up, 1):get_tile(spell:facing(), 1), rng)
+                explode(player, spell:get_tile(Direction.Down, 1):get_tile(spell:facing_away(), 1), rng)
+            else
+                explode(player, spell:get_tile(Direction.Up, 1):get_tile(spell:facing_away(), 1), rng)
+                explode(player, spell:get_tile(Direction.Down, 1):get_tile(spell:facing(), 1), rng)
+            end
+            spell:delete()
+        end)
+
+        spell.on_update_func = function(self, other)
+		    self:attack_tile()
+
+        end
+
+        spell.on_collision_func = function(self, other)
+            explode(player, spell:current_tile(), rng)
+            if angle == 1 then
+                explode(player, spell:get_tile(Direction.Up, 1), rng)
+                explode(player, spell:get_tile(Direction.Down, 1), rng)
+            elseif angle == 2 then
+                explode(player, spell:get_tile(spell:facing(), 1), rng)
+                explode(player, spell:get_tile(spell:facing_away(), 1), rng)
+            elseif angle == 3 then
+                explode(player, spell:get_tile(Direction.Up, 1):get_tile(spell:facing(), 1), rng)
+                explode(player, spell:get_tile(Direction.Down, 1):get_tile(spell:facing_away(), 1), rng)
+            else
+                explode(player, spell:get_tile(Direction.Up, 1):get_tile(spell:facing_away(), 1), rng)
+                explode(player, spell:get_tile(Direction.Down, 1):get_tile(spell:facing(), 1), rng)
+            end
+            spell:delete()
+        end
+
+        Field.spawn(spell, tile)
+
+    end
+
+    player.charged_attack_func = function(player)
+        local setup_action = Action.new(player)
+
+        setup_action.on_execute_func = function()
+            local angle = 1
+            local locked = false
+            -- component to read input and update the angle
+            local component = player:create_component(Lifetime.ActiveBattle)
+            
+            component.on_update_func = function()
+                if not locked then
+                    if player:input_has(Input.Held.Right) then
+                        angle = 1
+                        locked = true
+                    elseif player:input_has(Input.Held.Left) then
+                        angle = 2
+                        locked = true
+                    elseif player:input_has(Input.Held.Up) then
+                        angle = 3
+                        locked = true
+                    elseif player:input_has(Input.Held.Down) then
+                        angle = 4
+                        locked = true
+                    end
+                end
+            end
+
+            local bomb_action = bomb:create_action(player, function(tile)
+                if not tile or not tile:is_walkable() then
+                    return
+                end
+
+                -- spawn pill
+                pill_attack(player, tile, angle)
+            end)
+
+            bomb_action:on_end(function()
+                component:eject()
+            end)
+
+            player:queue_action(bomb_action)
+        end
+
+        return setup_action
+    end
+
+    -- Special Once per turn shoot Bad Medicine
+    player.special_attack_func = function()
+        if special then
+            local card_props = CardProperties.from_package("LDR100.card.stnd.14.BadMedcn")
+            card_props.damage = player:attack_level() * 10
+            -- Needed so it doesnt inherit the usual properties
+            card_props.hit_flags = card_props.hit_flags | Hit.NoCounter
+            special = false
+            return Action.from_card(player, card_props)
+        end
     end
 
     local pill_component = player:create_component(Lifetime.CardSelectOpen)
@@ -43,6 +240,8 @@ function player_init(player)
     end
 
     pill_component.on_update_func = function(self)
+        -- This first variable handles the reset of her special button
+        special = true
         local is_wounded = false
         if player:health() <= math.floor(player:max_health() / 2) then is_wounded = true end
 
