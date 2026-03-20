@@ -1,8 +1,7 @@
 local idle
-local shared_folder_path = "../shared/"
 
-local BOUNCE_SFX = Resources.load_audio(shared_folder_path .. "cactikil_bounce.ogg")
-local THROW_SFX = Resources.load_audio(shared_folder_path .. "cactikil_launch.ogg")
+local BOUNCE_SFX = Resources.load_audio("cactikil_bounce.ogg")
+local THROW_SFX = Resources.load_audio("cactikil_launch.ogg")
 
 ---@param character Entity
 local function create_substitute(character)
@@ -40,7 +39,6 @@ end
 local function create_hit_spell(character)
   local spell = Spell.new(character:team())
   spell:set_facing(character:facing())
-  spell:set_shadow(Shadow.Small)
   spell:sprite():set_layer(5)
 
   spell:set_hit_props(
@@ -69,9 +67,9 @@ end
 local function spawn_teleport_out_artifact(character)
   local artifact = Artifact.new()
   artifact:set_facing(character:facing())
-  artifact:set_texture(Resources.load_texture(shared_folder_path .. "teleport.png"))
+  artifact:set_texture(Resources.load_texture("teleport.png"))
 
-  artifact:load_animation(shared_folder_path .. "teleport.animation")
+  artifact:load_animation("teleport.animation")
   local anim = artifact:animation()
   anim:set_state("SMALL_TELEPORT_FROM")
   anim:on_complete(function()
@@ -89,7 +87,7 @@ local function return_to_body(character, substitute)
   local elevation = 250
   local velocity = 1
 
-  character:set_offset(0, -elevation * 0.5)
+  character:set_elevation(elevation * 0.5)
   character:get_tile():remove_entity_by_id(character:id())
   substitute:get_tile():add_entity(character)
   character._attacking = false
@@ -102,11 +100,11 @@ local function return_to_body(character, substitute)
   character.on_update_func = function()
     elevation = elevation - velocity
     velocity = velocity + 1
-    character:set_offset(0, -elevation * 0.5)
+    character:set_elevation(elevation * 0.5)
 
     if elevation < 25 then
       character:enable_hitbox(true)
-      character:set_offset(0, 0)
+      character:set_elevation(0)
       idle(character)
       substitute:erase()
     end
@@ -116,20 +114,18 @@ end
 ---@param character Entity
 local function begin_rolling(character)
   local animation = character:animation()
-  animation:set_state("ROLLIN")
-  animation:set_playback(Playback.Loop)
-  character:hide()
   character._attacking = true
 
   local substitute = create_substitute(character)
+  local substitute_id = substitute:id()
   local spell = create_hit_spell(character)
   local counter = 0
 
-  local start_tile = character:get_tile(character:facing(), 1)
-  Field.spawn(spell, start_tile)
-  character:teleport(start_tile, function()
-    character:enable_sharing_tile(true)
-  end)
+  substitute.on_spawn_func = function()
+    animation:set_state("ROLLIN")
+    animation:set_playback(Playback.Loop)
+    character:show_shadow(true)
+  end
 
   local function complete()
     -- swapping the update_func to delay by one frame as
@@ -140,9 +136,23 @@ local function begin_rolling(character)
       character:set_offset(0, 0)
       spell:erase()
       character:enable_sharing_tile(false)
+      character:show_shadow(false)
 
       return_to_body(character, substitute)
     end
+  end
+
+  local start_tile = character:get_tile(character:facing(), 1)
+
+  if not start_tile then
+    complete()
+    return
+  end
+
+  Field.spawn(spell, start_tile)
+  spell.on_spawn_func = function()
+    start_tile:add_entity(character)
+    character:enable_sharing_tile(true)
   end
 
   character.on_update_func = function()
@@ -159,16 +169,13 @@ local function begin_rolling(character)
     local wrapped_counter = (counter) % 20
     local current_tile = character:current_tile()
 
-    character:set_offset(0, -40 * math.sin(math.pi * wrapped_counter / 20) * 0.5)
+    character:set_elevation(40 * math.sin(math.pi * wrapped_counter / 20) * 0.5)
     current_tile:attack_entities(spell)
 
-    local offset = character:movement_offset()
-    spell:set_offset(offset.x, offset.y)
-
-    spell:get_tile():remove_entity_by_id(spell:id())
+    spell:get_tile():remove_entity(spell)
     current_tile:add_entity(spell)
 
-    if #current_tile:find_obstacles(function() return true end) > 0 then
+    if #current_tile:find_obstacles(function(o) return o:id() ~= substitute_id and not o:sharing_tile() end) > 0 then
       complete()
       return
     end
@@ -239,15 +246,18 @@ idle = function(character)
   end)
 end
 
+---@param character Entity
 local function character_init(character)
   character:set_height(45)
   character:set_element(Element.Wood)
 
   character._attacking = false
   character._damage = 20
-  character:set_texture(Resources.load_texture(shared_folder_path .. "battle.greyscaled.png"))
-  character:load_animation(shared_folder_path .. "battle.animation")
+  character:set_texture(Resources.load_texture("battle.greyscaled.png"))
+  character:load_animation("battle.animation")
   character:animation():set_state("INIT")
+  character:set_shadow(Shadow.Small)
+  character:show_shadow(false)
 
   character:add_aux_prop(StandardEnemyAux.new())
 
