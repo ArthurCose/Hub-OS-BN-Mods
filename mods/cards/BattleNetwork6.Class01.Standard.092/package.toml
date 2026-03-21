@@ -2,6 +2,7 @@
 category = "card"
 id = "BattleNetwork6.Class01.Standard.092"
 name = "Rflectr2"
+long_name = "Reflector2"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["B", "G", "Y", "*"]

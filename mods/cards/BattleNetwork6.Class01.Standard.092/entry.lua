@@ -19,8 +19,6 @@ shield_reflect:set_attack_animation_state("CHARGED_SHOT")
 
 ---@param user Entity
 function card_init(user, props)
-	local hit = false
-
 	local shield_hit = false
 	local action_ended = false
 
@@ -39,11 +37,11 @@ function card_init(user, props)
 	local action = shield:create_action(user, function()
 		Resources.play_audio(shield_impact_sfx)
 
-		if hit then
+		if shield_hit then
 			return
 		end
 
-		hit = true
+		shield_hit = true
 	end)
 
 	action:on_end(function()
