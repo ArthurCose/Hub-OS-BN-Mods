@@ -9,7 +9,20 @@ local function create_substitute(character)
   substitute:set_facing(character:facing())
   substitute:set_texture(character:texture())
   substitute:set_palette(character:palette() --[[@as string]])
-  substitute:set_height(45)
+  substitute:set_height(23)
+  substitute:set_health(999)
+
+  substitute:add_aux_prop(AuxProp.new():declare_immunity(~0))
+
+  local defense_rule = DefenseRule.new(DefensePriority.Last, DefenseOrder.CollisionOnly)
+
+  defense_rule.filter_func = function(hit_props)
+    hit_props.damage = 0
+    hit_props.flags = Hit.Drain
+    return hit_props
+  end
+
+  substitute:add_defense_rule(defense_rule)
 
   substitute.can_move_to_func = function()
     return false
@@ -17,14 +30,12 @@ local function create_substitute(character)
 
   substitute.on_update_func = function()
     if character:deleted() then
-      substitute:delete()
+      Field.spawn(Explosion.new(), substitute:current_tile())
+      substitute:erase()
     end
   end
 
-  substitute.on_delete_func = function()
-    Field.spawn(Explosion.new(), substitute:current_tile())
-    substitute:erase()
-  end
+  substitute.on_delete_func = function() end
 
   local anim = substitute:animation()
   anim:copy_from(character:animation())
@@ -83,13 +94,19 @@ local function spawn_teleport_out_artifact(character)
   Field.spawn(artifact, character:get_tile())
 end
 
-local function return_to_body(character, substitute)
+local function return_to_body(character, substitute, original_tile)
   local elevation = 250
   local velocity = 1
 
   character:set_elevation(elevation * 0.5)
-  character:get_tile():remove_entity_by_id(character:id())
-  substitute:get_tile():add_entity(character)
+  character:current_tile():remove_entity(character)
+
+  if substitute:deleted() then
+    original_tile:add_entity(character)
+  else
+    substitute:current_tile():add_entity(character)
+  end
+
   character._attacking = false
   character:enable_hitbox(false)
 
@@ -106,6 +123,7 @@ local function return_to_body(character, substitute)
       character:enable_hitbox(true)
       character:set_elevation(0)
       idle(character)
+      substitute:hide()
       substitute:erase()
     end
   end
@@ -127,6 +145,8 @@ local function begin_rolling(character)
     character:show_shadow(true)
   end
 
+  local original_tile = character:current_tile()
+
   local function complete()
     -- swapping the update_func to delay by one frame as
     -- the head is still moving and needs a frame to stop
@@ -138,7 +158,7 @@ local function begin_rolling(character)
       character:enable_sharing_tile(false)
       character:show_shadow(false)
 
-      return_to_body(character, substitute)
+      return_to_body(character, substitute, original_tile)
     end
   end
 
@@ -248,7 +268,7 @@ end
 
 ---@param character Entity
 local function character_init(character)
-  character:set_height(45)
+  character:set_height(42)
   character:set_element(Element.Wood)
 
   character._attacking = false
