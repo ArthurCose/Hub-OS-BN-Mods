@@ -1,20 +1,34 @@
+imagePath="C:/Users/seven/OneDrive/Documents/My Games/Hub OS/mods/libraries/BattleNetwork.Assets/Animations & Images/bomb.png"
+
+animation state="ENERGY"
+frame duration="0.083" x="19" y="25" w="15" h="15" originx="7" originy="8" flipx="0" flipy="0"
+frame duration="0.067" x="25" y="1" w="16" h="15" originx="9" originy="8" flipx="0" flipy="0"
+frame duration="0.067" x="43" y="1" w="15" h="15" originx="7" originy="8" flipx="0" flipy="0"
+frame duration="0.067" x="1" y="25" w="16" h="15" originx="9" originy="8" flipx="0" flipy="0"
+frame duration="0.067" x="43" y="18" w="15" h="15" originx="7" originy="8" flipx="0" flipy="0"
+frame duration="0.067" x="25" y="1" w="16" h="15" originx="9" originy="8" flipx="0" flipy="0"
+frame duration="0.067" x="1" y="42" w="15" h="15" originx="8" originy="9" flipx="0" flipy="0"
+
+animation state="BUG"
+frame duration="0.017" x="1" y="1" w="22" h="22" originx="11" originy="21" flipx="0" flipy="0"
+
 animation state="DEFAULT"
-frame x="1" y="1" w="11" h="11" originx="7" originy="6"
+frame duration="0" x="60" y="14" w="11" h="11" originx="7" originy="6" flipx="0" flipy="0"
 
 animation state="BIGBOMB"
-frame x="13" y="1" w="11" h="11" originx="7" originy="6"
+frame duration="0" x="60" y="27" w="11" h="11" originx="7" originy="6" flipx="0" flipy="0"
 
 animation state="DARK"
-frame x="25" y="1" w="11" h="11" originx="7" originy="6"
+frame duration="0" x="60" y="40" w="11" h="11" originx="7" originy="6" flipx="0" flipy="0"
 
 animation state="FIRE"
-frame x="37" y="1" w="11" h="11" originx="7" originy="6"
+frame duration="0" x="1" y="59" w="11" h="11" originx="7" originy="6" flipx="0" flipy="0"
 
 animation state="BEETANK"
-frame x="1" y="13" w="15" h="13" originx="8" originy="7" duration="0.05"
-frame x="17" y="14" w="12" h="11" originx="7" originy="6" duration="0.05"
-frame x="30" y="14" w="13" h="12" originx="7" originy="6" duration="0.05"
-frame x="44" y="14" w="11" h="11" originx="7" originy="6" duration="0.05"
+frame duration="0.05" x="18" y="42" w="15" h="13" originx="8" originy="7" flipx="0" flipy="0"
+frame duration="0.05" x="60" y="1" w="12" h="11" originx="7" originy="6" flipx="0" flipy="0"
+frame duration="0.05" x="35" y="42" w="13" h="12" originx="7" originy="6" flipx="0" flipy="0"
+frame duration="0.05" x="14" y="59" w="11" h="11" originx="7" originy="6" flipx="0" flipy="0"
 
 animation state="BEETANK_HELD"
-frame x="44" y="14" w="11" h="11" originx="7" originy="6"
+frame duration="0" x="14" y="59" w="11" h="11" originx="7" originy="6" flipx="0" flipy="0"

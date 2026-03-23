@@ -1,0 +1,9 @@
+[package]
+category = "augment"
+id = "BattleNetwork4.Bugs.BattleHPBug"
+name = "BattleHPBug"
+description = "Takes 1 HP with faster rates at higher levels."
+tags = ["BUG"]
+
+[dependencies]
+augments = ["BattleNetwork.Bugs.EmotionFlicker"]

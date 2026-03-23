@@ -51,6 +51,7 @@ function status_init(status)
   anim:set_playback(Playback.Loop)
 
   local time = 32
+  local volcCD = 0
   component.on_update_func = function()
     if entity:remaining_status_time(Hit.Flash) <= 0 then
       local progress = math.abs(time % 64 - 32) / 32
@@ -66,8 +67,8 @@ function status_init(status)
     if entity:current_tile():state() == TileState.Grass or entity:current_tile():state() == TileState.Brambles then
       spawn_fire(entity, entity:current_tile())
       entity:current_tile():set_state(TileState.Normal)
-
     end
+    if volcCD > 0 then volcCD = volcCD - 1 end
   end
 
   -- spawn_alert(entity) just so i have it incase I need it
@@ -79,8 +80,18 @@ function status_init(status)
       return hit_props
     end
 
+    if hit_props.damage >= 100 and entity:current_tile():state() == TileState.Volcano then
+      spawn_fire(entity, entity:current_tile())
+      entity:current_tile():set_state(TileState.Normal)
+    end
+
     if hit_props.element == Element.Fire or hit_props.secondary_element == Element.Fire then
-      hit_props.flags = hit_props.flags | Hit.PierceGuard
+      if volcCD <= 0 then
+        if entity:current_tile():is_walkable() then
+          entity:current_tile():set_state(TileState.Volcano)
+        end
+        volcCD = 180
+      end
       status:set_remaining_time(480)
     end
 
@@ -130,7 +141,7 @@ function spawn_fire(user, spawn_tile)
       local vuln_prop = AuxProp.new()
         :require_hit_damage(Compare.GE, 100)
         :require_hit_flags_absent(Hit.Drain)
-        :increase_hit_damage("DAMAGE / 3")
+        :increase_hit_damage("DAMAGE / 4")
         :with_callback(function()
           spawn_pop(user)
         end)

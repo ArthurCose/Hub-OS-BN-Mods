@@ -6,7 +6,6 @@ local TEXTURE = Resources.load_texture("torn.png")
 
 local function spawn_attack(user, hit_props, spawn_tile)
 	local spell = Spell.new(user:team())
-	local hits = 4
 	spell:set_facing(user:facing())
 	spell:set_tile_highlight(Highlight.Solid)
 	spell:set_texture(TEXTURE)
@@ -21,8 +20,13 @@ local function spawn_attack(user, hit_props, spawn_tile)
 	hit_props.flags = hit_props.flags & ~Hit.Flash
 	spell:set_hit_props(hit_props)
 
+	spell.on_spawn_func = function(self)
+		self:current_tile():set_state(TileState.Normal)
+	end
+
 	local time = 0
 	spell.on_update_func = function(self)
+		if TurnGauge.frozen() == true then return end
 		if time % 5 == 0 then
 			self:attack_tile()
 		end
@@ -60,7 +64,7 @@ function tile_state_init(custom_state)
 		tile:find_spells(function(spell)
 			local hit_props = spell:copy_hit_props()
 
-			if hit_props.element == Element.Wind then
+			if hit_props.element == Element.Wind or hit_props.secondary_element == Element.Wind then
 				spawn_attack(spell, hit_props, tile)
 				Resources.play_audio(AUDIO, AudioBehavior.NoOverlap)
 				tile:set_state(TileState.Normal)

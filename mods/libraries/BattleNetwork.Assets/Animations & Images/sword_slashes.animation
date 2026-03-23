@@ -61,7 +61,7 @@ animation state="SONIC_AQUA"
 frame duration="0.05" x="1" y="320" w="47" h="75" originx="24" originy="52" flipx="0" flipy="0"
 
 animation state="SONIC_WOOD"
-frame duration="0.05" x="300" y="196" w="47" h="75" originx="24" originy="52" flipx="0" flipy="0"
+frame duration="0.05" x="99" y="320" w="47" h="75" originx="24" originy="52" flipx="0" flipy="0"
 
 animation state="DARK_WIDE"
 frame duration="0.05" x="50" y="320" w="47" h="75" originx="24" originy="52" flipx="0" flipy="0"
