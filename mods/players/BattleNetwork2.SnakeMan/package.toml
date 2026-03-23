@@ -9,7 +9,8 @@ Charged Attack = SnakeBite
 
 Charge Pure Wood = Add Wind
 
-Wood +30
+Wood <= 30: x2
+Wood  > 30: +30
 AirShoes
 """
 preview_texture_path = "preview.png"

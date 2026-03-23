@@ -31,9 +31,22 @@ function player_init(player)
   -- emotions
   EmotionsLib.implement_supported_full(player)
 
-  -- +30 wood chips
+  -- card boosts
+  local card_boost = 30
+
+  -- Wood <= 30: x2
   player:add_aux_prop(
-    AuxProp.new():require_card_element(Element.Wood):increase_card_damage(30)
+    AuxProp.new()
+    :require_card_damage(Compare.LE, card_boost)
+    :require_card_element(Element.Wood)
+    :increase_card_multiplier(1)
+  )
+  -- Wood  > 30: +30
+  player:add_aux_prop(
+    AuxProp.new()
+    :require_card_damage(Compare.GT, card_boost)
+    :require_card_element(Element.Wood)
+    :increase_card_damage(card_boost)
   )
 
   -- vase
