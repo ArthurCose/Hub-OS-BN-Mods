@@ -316,7 +316,11 @@ local function create_snowball(blizzardman, damage)
     Drag.None
   ))
 
+  local requested_movement = false
+
   snowball.on_update_func = function()
+    requested_movement = false
+
     local current_tile = snowball:current_tile()
     current_tile:attack_entities(snowball)
 
@@ -329,6 +333,7 @@ local function create_snowball(blizzardman, damage)
       return
     end
 
+    requested_movement = true
     snowball:slide(snowball:get_tile(snowball:facing(), 1), (10))
   end
 
@@ -342,7 +347,7 @@ local function create_snowball(blizzardman, damage)
   end
 
   snowball.can_move_to_func = function()
-    return true
+    return requested_movement or snowball:is_moving()
   end
 
   return snowball

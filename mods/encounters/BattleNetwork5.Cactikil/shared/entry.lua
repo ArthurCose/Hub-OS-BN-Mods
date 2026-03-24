@@ -1,7 +1,14 @@
+--- this is old code, don't use as a reference - konst
+
 local idle
 
 local BOUNCE_SFX = Resources.load_audio("cactikil_bounce.ogg")
 local THROW_SFX = Resources.load_audio("cactikil_launch.ogg")
+
+---@class _BattleNetwork5.Cactikil : Entity
+---@field _damage number
+---@field _requested_movement boolean
+---@field _attacking boolean
 
 ---@param character Entity
 local function create_substitute(character)
@@ -46,7 +53,7 @@ local function create_substitute(character)
   return substitute
 end
 
----@param character Entity
+---@param character _BattleNetwork5.Cactikil
 local function create_hit_spell(character)
   local spell = Spell.new(character:team())
   spell:set_facing(character:facing())
@@ -89,16 +96,16 @@ local function spawn_teleport_out_artifact(character)
 
   local char_offset = character:offset()
   local char_movement_offset = character:movement_offset()
-  artifact:set_offset(char_offset.x + char_movement_offset.x * 0.5, char_offset.y + char_movement_offset.y * 0.5)
+  artifact:set_offset(char_offset.x + char_movement_offset.x, char_offset.y + char_movement_offset.y)
 
   Field.spawn(artifact, character:get_tile())
 end
 
 local function return_to_body(character, substitute, original_tile)
-  local elevation = 250
+  local elevation = 125
   local velocity = 1
 
-  character:set_elevation(elevation * 0.5)
+  character:set_elevation(elevation)
   character:current_tile():remove_entity(character)
 
   if substitute:deleted() then
@@ -117,7 +124,7 @@ local function return_to_body(character, substitute, original_tile)
   character.on_update_func = function()
     elevation = elevation - velocity
     velocity = velocity + 1
-    character:set_elevation(elevation * 0.5)
+    character:set_elevation(elevation)
 
     if elevation < 25 then
       character:enable_hitbox(true)
@@ -129,10 +136,11 @@ local function return_to_body(character, substitute, original_tile)
   end
 end
 
----@param character Entity
+---@param character _BattleNetwork5.Cactikil
 local function begin_rolling(character)
   local animation = character:animation()
   character._attacking = true
+  character._requested_movement = false
 
   local substitute = create_substitute(character)
   local substitute_id = substitute:id()
@@ -176,6 +184,8 @@ local function begin_rolling(character)
   end
 
   character.on_update_func = function()
+    character._requested_movement = false
+
     if counter == 1 then
       character:reveal()
     end
@@ -216,13 +226,14 @@ local function begin_rolling(character)
       return
     end
 
+    character._requested_movement = true
     character:slide(dest_tile, 20, function()
       Resources.play_audio(BOUNCE_SFX)
     end)
   end
 end
 
----@param character Entity
+---@param character _BattleNetwork5.Cactikil
 local function begin_attack(character)
   local action = Action.new(character, "ATTACK")
 
@@ -266,7 +277,7 @@ idle = function(character)
   end)
 end
 
----@param character Entity
+---@param character _BattleNetwork5.Cactikil
 local function character_init(character)
   character:set_height(42)
   character:set_element(Element.Wood)
@@ -283,7 +294,7 @@ local function character_init(character)
 
   character.can_move_to_func = function(tile)
     if character._attacking then
-      return true
+      return character._requested_movement or character:is_moving()
     end
 
     if not tile:is_walkable() or tile:team() ~= character:team() then

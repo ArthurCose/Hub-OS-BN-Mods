@@ -7,10 +7,10 @@ function character_init(character)
   if character:rank() == Rank.EX then
     character:set_health(270)
     character._damage = 200
-    character:set_palette(Resources.load_texture("" .. "cacterEX.palette.png"))
+    character:set_palette(Resources.load_texture("cacterEX.palette.png"))
   else
     character:set_health(230)
     character._damage = 150
-    character:set_palette(Resources.load_texture("" .. "cacter.palette.png"))
+    character:set_palette(Resources.load_texture("cacter.palette.png"))
   end
 end
