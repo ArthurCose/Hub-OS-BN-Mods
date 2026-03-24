@@ -39,6 +39,10 @@ local WHITE = Color.new(255, 255, 255, 255)
 
 ---@param user Entity
 function card_init(user)
+  if not Player.from(user) or user:emotion() == "EVIL" then
+    return
+  end
+
   local action = Action.new(user, "CHARACTER_IDLE")
   action:set_lockout(ActionLockout.new_sequence())
 
