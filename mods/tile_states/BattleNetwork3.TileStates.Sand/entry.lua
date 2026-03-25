@@ -4,6 +4,8 @@ local bn_assets = require("BattleNetwork.Assets")
 local AUDIO = bn_assets.load_audio("wind_burst.ogg")
 local TEXTURE = Resources.load_texture("torn.png")
 
+local tornado_spells = {}
+
 local function spawn_attack(user, hit_props, spawn_tile)
 	local spell = Spell.new(user:team())
 	spell:set_facing(user:facing())
@@ -37,6 +39,13 @@ local function spawn_attack(user, hit_props, spawn_tile)
 	end
 
 	Field.spawn(spell, spawn_tile)
+
+	tornado_spells[spawn_tile] = spell
+end
+
+local function has_tornado(tile)
+	local spell = tornado_spells[tile]
+	return spell and not spell:deleted()
 end
 
 ---@param custom_state CustomTileState
@@ -61,7 +70,15 @@ function tile_state_init(custom_state)
 	end
 
 	custom_state.on_update_func = function(self, tile)
+		if has_tornado(tile) then
+			return
+		end
+
 		tile:find_spells(function(spell)
+			if has_tornado(tile) then
+				return false
+			end
+
 			local hit_props = spell:copy_hit_props()
 
 			if hit_props.element == Element.Wind or hit_props.secondary_element == Element.Wind then
