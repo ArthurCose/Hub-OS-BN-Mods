@@ -163,9 +163,26 @@ end
 ---@param user Entity
 ---@param response_callback? fun()
 function Shield:create_action(user, response_callback)
-  local action = Action.new(user, "CHARACTER_IDLE")
-  action:set_lockout(ActionLockout.new_animation())
-  action:override_animation_frames({ { 1, self._duration } })
+  local action
+
+  if user:animation():has_state("CHARACTER_SHIELD_UP") then
+    action = Action.new(user, "CHARACTER_SHIELD_UP")
+    action:set_lockout(ActionLockout.new_sequence())
+
+    local step = action:create_step()
+    local remaining_time = self._duration
+    step.on_update_func = function()
+      if remaining_time > 0 then
+        remaining_time = remaining_time - 1
+      else
+        step:complete_step()
+      end
+    end
+  else
+    action = Action.new(user, "CHARACTER_IDLE")
+    action:set_lockout(ActionLockout.new_animation())
+    action:override_animation_frames({ { 1, self._duration } })
+  end
 
   local defense_rule
 
