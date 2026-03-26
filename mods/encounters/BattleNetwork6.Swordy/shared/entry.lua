@@ -639,6 +639,7 @@ return function(character, props)
   character:set_texture(TEXTURE)
   character:load_animation(ANIMATION_PATH)
   character:set_element(props.element)
+  character:ignore_negative_tile_effects()
 
   local animation = character:animation()
 
