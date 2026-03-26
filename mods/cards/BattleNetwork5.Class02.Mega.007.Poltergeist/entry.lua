@@ -22,7 +22,6 @@ function card_init(user, props)
 
 	local obstacle_list;
 
-	local index = 1
 	local timer = 0
 
 	action.on_execute_func = function(self, user)
@@ -32,67 +31,68 @@ function card_init(user, props)
 	end
 
 	---@param entity Entity
-	local function create_elevation_component(entity)
-		local component = entity:create_component(Lifetime.Battle)
-		local slide_started = false
+	local function throw_obstacle(entity)
+		local spell = Spell.new(user:team())
+		spell:set_hit_props(
+			HitProps.from_card(
+				props,
+				user:context(),
+				Drag.None
+			)
+		)
+
+		spell:set_texture(entity:texture())
+		spell:animation():copy_from(entity:animation())
+		spell:animation():set_state(entity:animation():state())
+		spell:set_facing(entity:facing())
+		spell:set_elevation(entity:elevation())
+		spell:set_height(entity:height())
+
 		local shake_wait = 40
 
-		component.on_update_func = function(self)
-			if entity:elevation() < entity:height() then
-				entity:set_elevation(entity:elevation() + 4)
-			else
-				while shake_wait > 0 do
-					shake_wait = shake_wait - 1
-					entity:hit(HitProps.new(0, Hit.Drain | Hit.Shake, Element.None))
+		spell.on_update_func = function()
+			if spell:elevation() < spell:height() then
+				spell:set_elevation(spell:elevation() + 4)
+				return
+			end
+
+			if shake_wait > 0 then
+				shake_wait = shake_wait - 1
+				spell:set_movement_offset(math.random(-1, 1), math.random(-1, 1))
+				return
+			end
+
+			local list = Field.find_nearest_characters(spell, function(ent)
+				if Living.from(ent) == nil then return false end
+				if ent:is_team(user:team()) then return false end
+				return ent:hittable()
+			end)
+
+			if #list < 1 then
+				return spell:delete()
+			end
+
+			local target_tile = list[1]:current_tile()
+
+			local elevation_change = math.max(0, spell:elevation() / 6)
+
+			spell:slide(target_tile, 6)
+
+			spell.on_update_func = function()
+				spell:set_elevation(math.floor(spell:elevation() - elevation_change))
+
+				if not spell:is_moving() then
+					spell:attack_tile()
+					spell:erase()
 				end
-
-
-				local list = Field.find_nearest_characters(entity, function(ent)
-					if Living.from(ent) == nil then return false end
-					if ent:is_team(user:team()) then return false end
-					return ent:hittable()
-				end)
-
-				if #list < 1 then return entity:delete() end
-
-				local target_tile = list[1]:current_tile()
-				local replacement_spell = Spell.new(user:team())
-				replacement_spell:set_hit_props(
-					HitProps.from_card(
-						props,
-						user:context(),
-						Drag.None
-					)
-				)
-
-				replacement_spell:set_texture(entity:texture())
-				replacement_spell:animation():copy_from(entity:animation())
-				replacement_spell:animation():set_state(entity:animation():state())
-				replacement_spell:set_facing(entity:facing())
-				replacement_spell:set_elevation(entity:elevation())
-
-				local target_tile = target_tile
-				local elevation_change = math.min(1, math.ceil(entity:height() / 6))
-
-				replacement_spell.on_spawn_func = function(self)
-					entity:erase()
-					self:slide(target_tile, 6, function()
-						slide_started = true
-					end)
-				end
-
-				replacement_spell.on_update_func = function(self)
-					if self:is_sliding() == true then
-						self:set_elevation(self:elevation() - elevation_change)
-					elseif self:is_sliding() == false and slide_started == true then
-						self:attack_tile()
-						self:erase()
-					end
-				end
-
-				Field.spawn(replacement_spell, entity:current_tile())
 			end
 		end
+
+		spell.on_spawn_func = function()
+			entity:erase()
+		end
+
+		Field.spawn(spell, entity:current_tile())
 	end
 
 	local end_wait_delay = 3
@@ -102,17 +102,21 @@ function card_init(user, props)
 
 		if timer % 20 ~= 0 then return end
 
-		if index > #obstacle_list then
+		if #obstacle_list == 0 then
 			end_wait_delay = end_wait_delay - 1
-			if end_wait_delay <= 0 then self:end_action() end
+
+			if end_wait_delay <= 0 then
+				self:end_action()
+			end
+
 			return
 		end
 
-		local obstacle = table.remove(obstacle_list, index)
+		local obstacle = table.remove(obstacle_list, 1)
 
 		obstacle:cancel_actions()
 
-		create_elevation_component(obstacle)
+		throw_obstacle(obstacle)
 	end
 
 	return action
