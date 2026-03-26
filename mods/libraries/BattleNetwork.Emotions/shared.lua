@@ -2,7 +2,7 @@ local shared = {}
 
 ---@param color Color
 local function is_black(color)
-  return color.r == 0 and color.g == 0 and color.b == 0
+  return color.r == 0 and color.g == 0 and color.b == 0 and color.a == 255
 end
 
 ---@param sprite Sprite
