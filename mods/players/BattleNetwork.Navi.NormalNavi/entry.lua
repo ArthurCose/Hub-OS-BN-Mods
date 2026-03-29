@@ -14,7 +14,7 @@ function player_init(player)
 
     local MINI_TEXTURE = Resources.load_texture("mini.png")
     local rng = 0
-    local special = true
+    local special = 0
 
     local function create_projectile(player, tile)
         local spell = Spell.new(player:team())
@@ -75,7 +75,7 @@ function player_init(player)
         :increase_card_multiplier(0.25)
 	player:add_aux_prop(stab_aux_prop)
 
-    -- 20% chance to shoot a small blast with your buster shot for 1.5x attack. Speed scales with speed
+    -- 25% chance to shoot a small blast with your buster shot for 1.5x attack. Speed scales with speed
     player.normal_attack_func = function()
         rng = math.random(1,4)
         if rng == 4 then
@@ -86,20 +86,20 @@ function player_init(player)
 
     player.charged_attack_func = function()
         local card_props = CardProperties.from_package("LDR100.card.plyr.23.NormCann")
-        card_props.damage = 25 + math.min(5, player:attack_level()) * 25
+        card_props.damage = 40 + math.min(5, player:attack_level()) * 20
 
         return Action.from_card(player, card_props)
     end
 
     -- Special Once per turn summon a random support
     player:create_component(Lifetime.CardSelectOpen).on_update_func = function()
-        special = true
+        if special > 0 then special = special - 1 end
     end
 
     player.special_attack_func = function()
-        if special then
+        if special == 0 then
             local card_props = CardProperties.from_package("LDR100.card.plyr.24.NormSupp")
-            special = false
+            special = 2
             return Action.from_card(player, card_props)
         end
     end

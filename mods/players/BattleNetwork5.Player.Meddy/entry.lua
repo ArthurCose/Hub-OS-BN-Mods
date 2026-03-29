@@ -157,6 +157,9 @@ function player_init(player)
 
     end
 
+    -- Charge time 90f - 70f
+    player.calculate_charge_time_func = function(player) return 95 - player:charge_level() * 5 end
+
     player.charged_attack_func = function(player)
         local setup_action = Action.new(player)
 

@@ -199,6 +199,8 @@ function augment_init(augment)
         end
     end
 
+    owner:on_delete(cleanup)
+
     local search_component = owner:create_component(Lifetime.ActiveBattle)
     local aug_timer = 0
     search_component.on_update_func = function(self)

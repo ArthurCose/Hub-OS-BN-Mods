@@ -78,8 +78,9 @@ function card_init(player, props)
   local action = Action.new(player)
 
   action:set_lockout(ActionLockout.new_async(20))
-
+  
   action.on_execute_func = function(self, user)
+    player:boost_augment("BattleNetwork6.Bugs.CustomHPBug", 1)
     create_meteor_component(player, props)
   end
 

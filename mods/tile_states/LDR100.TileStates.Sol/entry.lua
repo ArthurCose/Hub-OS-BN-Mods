@@ -26,7 +26,7 @@ function tile_state_init(custom_state)
       if hit_props.flags & Hit.Drain ~= 0 then
         return hit_props
       end
-      local statuses = Hit.Paralyze | Hit.Freeze | Hit.Blind | Hit.Confuse | Hit.Bubble | Hit.PoisonLDR | Hit.BurnLDR | Hit.FrostLDR | Hit.ShockLDR | Hit.SleepLDR | Hit.InfestLDR
+      local statuses = Hit.Paralyze | Hit.Freeze | Hit.Root | Hit.Blind | Hit.Confuse | Hit.Bubble | Hit.PoisonLDR | Hit.BurnLDR | Hit.FrostLDR | Hit.ShockLDR | Hit.SleepLDR | Hit.InfestLDR
 
       if hit_props.flags & statuses ~= 0 then
         hit_props.flags = Hit.NoCounter

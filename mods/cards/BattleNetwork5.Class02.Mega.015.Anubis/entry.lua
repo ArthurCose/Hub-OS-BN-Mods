@@ -216,8 +216,9 @@ function card_init(actor, props)
 			end
 		end
 
-		anubis.on_delete_func = function(self)
+		anubis:on_erase(function()
 			local non_hole_delete = true
+
 			for _, poison in ipairs(enemy_poisoned) do
 				if not poison then
 					non_hole_delete = false
@@ -232,7 +233,9 @@ function card_init(actor, props)
 					end
 				end
 			end
+		end)
 
+		anubis.on_delete_func = function(self)
 			local fx = Explosion.new()
 
 			local fx_anim = fx:animation()
