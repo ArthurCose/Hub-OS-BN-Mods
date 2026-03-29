@@ -6,6 +6,9 @@ description = "Every chip in the BattleNetwork4 namespace"
 
 [dependencies]
 cards = [
+  "BattleNetwork4.5.RealOperation.Class01.Standard.076.WhiteWeb1",
+  "BattleNetwork4.5.RealOperation.Class01.Standard.077.WhiteWeb2",
+  "BattleNetwork4.5.RealOperation.Class01.Standard.078.WhiteWeb3",
   "BattleNetwork4.Class01.Standard.027",
   "BattleNetwork4.Class01.Standard.028",
   "BattleNetwork4.Class01.Standard.029",
