@@ -1,0 +1,9 @@
+animation state="SPAWN"
+frame duration="0.1" x="15" y="42" w="7" h="6" originx="3" originy="2"
+frame duration="0.1" x="0" y="42" w="15" h="11" originx="7" originy="4"
+frame duration="0.1" x="0" y="0" w="29" h="21" originx="14" originy="9"
+
+animation state="LOOP"
+frame duration="0.1" x="0" y="21" w="29" h="21" originx="13" originy="9"
+frame duration="0.1" x="0" y="0" w="29" h="21" originx="14" originy="9"
+

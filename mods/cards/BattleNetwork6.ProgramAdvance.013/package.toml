@@ -1,0 +1,35 @@
+[package]
+category = "card"
+id = "BattleNetwork6.ProgramAdvance.013"
+name = "CornFsta"
+icon_texture_path = "icon.png"
+codes = [ "*" ]
+damage = 40
+time_freeze = true
+element = "wood"
+description = "3x3 Corn Party 2sq fwd!"
+hit_flags = ["Flinch"]
+limit = 1
+card_class = "recipe"
+tags = [
+    "PROGRAM_ADVANCE",
+    "BN6",
+    "EXE6"
+]
+
+recipes = [
+  { id = "BattleNetwork6.Class01.Standard.036.CornShot1", codes = ["J", "K", "L"] },
+  { id = "BattleNetwork6.Class01.Standard.037.CornShot2", codes = ["C", "D", "E"] },
+  { id = "BattleNetwork6.Class01.Standard.038.CornShot3", codes = ["P", "Q", "R"] }
+]
+
+[dependencies]
+cards = [
+  "BattleNetwork6.Class01.Standard.036.CornShot1",
+  "BattleNetwork6.Class01.Standard.037.CornShot2",
+  "BattleNetwork6.Class01.Standard.038.CornShot3"
+]
+
+libraries = [
+  "BattleNetwork.Assets"
+]

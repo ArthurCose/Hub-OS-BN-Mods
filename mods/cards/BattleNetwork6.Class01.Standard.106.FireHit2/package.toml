@@ -1,0 +1,17 @@
+[package]
+category = "card"
+id = "BattleNetwork6.Class01.Standard.106.FireHit2"
+name = "FireHit2"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["R", "S", "T"]
+damage = 120
+time_freeze = false
+element = "fire"
+description = "Slams closest enemy"
+card_class = "standard"
+hit_flags = ["Flinch", "Flash"]
+limit = 4
+
+[dependencies]
+cards = ["BattleNetwork.FireHitBase"]

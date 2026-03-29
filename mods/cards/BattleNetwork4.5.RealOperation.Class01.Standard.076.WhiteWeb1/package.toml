@@ -1,0 +1,30 @@
+[package]
+category = "card"
+id = "BattleNetwork4.5.RealOperation.Class01.Standard.076.WhiteWeb1"
+name = "WhiWeb1"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["*"]
+time_freeze = false
+element = "wood"
+secondary_element = "Summon"
+limit = 3
+damage = 60
+card_class = "standard"
+can_boost = true
+description = "Rooting webs spawn on enemy tiles"
+long_description = """Spawn up to 4 webs on enemy tiles! Max of 4 webs possible to be spawned.
+Using the chip again when webs are already on your opponents field will cause the chip
+to spawn less webs making the total webs on the enemy field up to 4. Will not spawn on holes.
+
+Webs last 360f and root enemies that step on them.
+
+Webs on grass are harder to see..."""
+regular_allowed = true
+
+hit_flags = ["Flinch"]
+
+
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]

@@ -1,0 +1,18 @@
+[package]
+category = "card"
+id = "BattleNetwork6.Class01.Standard.102.SummonBlack3"
+name = "SumnBlk3"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["W", "Y", "Z"]
+damage = 260
+time_freeze = true
+element = "none"
+description = "Summon a Nghtmare attack!"
+long_description = "Use with an empty panel in front. Attacks nearest foe. Sword damage."
+card_class = "standard"
+limit = 2
+hit_flags = ["Flinch", "Flash"]
+
+[dependencies]
+cards = [ "BattleNetwork6.Class01.Standard.100.SummonBlack1" ]
