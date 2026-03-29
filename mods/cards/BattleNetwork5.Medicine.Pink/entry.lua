@@ -22,48 +22,50 @@ local function create_recov(user)
     Field.spawn(artifact, user:current_tile())
 end
 
+local boosted_tag = "BattleNetwork5.Medicine.Pink boosted"
+local has_component = {}
+
+---@param player Entity
+---@param index number
 function card_mutate(player, index)
     local left_card = player:field_card(index - 1)
 
-    if left_card and left_card.damage > 0 then
-        local recover = math.floor(player:max_health() / 10)
-        local pill_effect_component = player:create_component(Lifetime.Battle)
-
-        pill_effect_component._stored_id = left_card.package_id
-        pill_effect_component._activate_aux_prop = false
-        pill_effect_component._recover_amount = recover
-
-        left_card.recover = recover
-
-        player:set_field_card(index - 1, left_card)
-
-        -- remove this card
-        player:remove_field_card(index)
-
-        pill_effect_component.on_update_func = function(self)
-            if self._activate_aux_prop == true and player:input_has(Input.Pressed.Use) then
-                local aux_prop = AuxProp.new()
-                    :recover_health(self._recover_amount)
-                    :with_callback(create_recov(player))
-                    :once()
-
-                player:add_aux_prop(aux_prop)
-
-                self:eject()
-                return
-            end
-
-            local card = player:field_card(1)
-
-            if card and card.package_id ~= self._stored_id then
-                return
-            end
-
-            if card.recover == self._recover_amount then
-                self._activate_aux_prop = true
-            end
-        end
+    if not left_card or left_card.damage == 0 or left_card.recover > 0 then
+        return
     end
+
+    -- set recover value for AntiRecov and later reading
+    left_card.recover = math.floor(player:max_health() / 10)
+    -- tag for detection
+    left_card.tags[#left_card.tags + 1] = boosted_tag
+    player:set_field_card(index - 1, left_card)
+
+    -- remove this card
+    player:remove_field_card(index)
+
+    if has_component[player:id()] then
+        return
+    end
+
+    has_component[player:id()] = true
+
+    -- detect tagged cards
+    local detection_aux_prop = AuxProp.new()
+        :require_card_tag(boosted_tag)
+        :intercept_card(function(card_props)
+            -- recover for the stored amount
+            local aux_prop = AuxProp.new()
+                :recover_health(card_props.recover)
+                :with_callback(function()
+                    create_recov(player)
+                end)
+                :once()
+            player:add_aux_prop(aux_prop)
+
+            return card_props
+        end)
+
+    player:add_aux_prop(detection_aux_prop)
 end
 
 function card_init()
