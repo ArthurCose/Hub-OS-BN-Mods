@@ -32,7 +32,6 @@ function augment_init(augment)
 
     if hit then
       shield_reflect:spawn_spell(entity, 50)
-      hit = false
     end
   end
 
@@ -45,15 +44,16 @@ function augment_init(augment)
 
     shield_cooldown = 40 + shield:duration()
 
-    return shield:create_action(entity, function()
+    local action = shield:create_action(entity, function()
       Resources.play_audio(shield_impact_sfx)
-
-      if hit then
-        return
-      end
-
       hit = true
     end)
+
+    action:on_end(function()
+      hit = false
+    end)
+
+    return action
   end
 
   augment.on_delete_func = function()

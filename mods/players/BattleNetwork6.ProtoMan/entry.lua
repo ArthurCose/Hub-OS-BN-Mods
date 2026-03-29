@@ -55,7 +55,6 @@ function player_init(player)
 
     if shield_hit then
       shield_reflect:spawn_spell(player, 50)
-      shield_hit = false
     end
   end
 
@@ -68,15 +67,16 @@ function player_init(player)
 
     shield_cooldown = 40 + shield:duration()
 
-    return shield:create_action(player, function()
+    local action = shield:create_action(player, function()
       Resources.play_audio(shield_impact_sfx)
-
-      if shield_hit then
-        return
-      end
-
       shield_hit = true
     end)
+
+    action:on_end(function()
+      shield_hit = false
+    end)
+
+    return action
   end
 
   -- 2x sword chips

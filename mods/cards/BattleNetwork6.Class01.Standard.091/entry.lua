@@ -26,10 +26,8 @@ function card_init(user, props)
 	component.on_update_func = function()
 		if shield_hit then
 			shield_reflect:spawn_spell(user, props.damage)
-			shield_hit = false
-		end
-
-		if action_ended then
+			component:eject()
+		elseif action_ended then
 			component:eject()
 		end
 	end
