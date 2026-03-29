@@ -147,6 +147,8 @@ function augment_init(augment)
     local aux_prop_list = {}
 
     local function cleanup()
+        owner:remove_on_delete(cleanup)
+
         for key, value in pairs(aux_prop_list) do
             local remove_target = Field.get_entity(key)
 
@@ -156,9 +158,7 @@ function augment_init(augment)
         end
     end
 
-    owner:on_delete(function()
-        cleanup()
-    end)
+    owner:on_delete(cleanup)
 
     local search_component = owner:create_component(Lifetime.ActiveBattle)
     local aug_timer = 0
