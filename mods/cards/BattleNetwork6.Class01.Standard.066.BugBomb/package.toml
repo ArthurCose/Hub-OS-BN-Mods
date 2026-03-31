@@ -1,0 +1,24 @@
+[package]
+category = "card"
+id = "BattleNetwork6.Class01.Standard.066.BugBomb"
+name = "BugBomb"
+long_name = "BugBomb"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["G", "S", "V"]
+damage = 120
+hit_flags = ["Flinch", "Confuse"]
+status_durations = [{ flag_name = "Confuse", level = 1 }]
+description = "Throws a BugBomb 3sq ahead"
+limit = 4
+tags = ["Bug"]
+
+[dependencies]
+augments = [
+    "BattleNetwork6.Bugs.BattleHPBug",
+    "BattleNetwork6.Bugs.CustomBug",
+    "BattleNetwork6.Bugs.PanelBug",
+    "BattleNetwork6.Bugs.BusterBug"
+
+]
+libraries = ["BattleNetwork.Assets", "dev.konstinople.library.bomb"]

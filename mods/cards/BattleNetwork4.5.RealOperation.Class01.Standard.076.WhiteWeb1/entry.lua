@@ -30,7 +30,6 @@ function card_init(user, props)
 		if #previous_webs > 0 then
 			amount_of_webs = amount_of_webs - #previous_webs
 		end
-		print(amount_of_webs)
 		--for loop to add a random enemy tile to spawn spell
 		--as well as removed it from the enemy_tiles table to avoid duplicates
 		for i = 1, amount_of_webs do

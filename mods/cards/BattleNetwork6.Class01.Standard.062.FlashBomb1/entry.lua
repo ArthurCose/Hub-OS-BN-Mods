@@ -91,8 +91,6 @@ bomb.swap_bomb_func = function(action)
 
 	field_bomb:set_health(flashbomb_hp)
 
-	field_bomb:set_owner(user)
-
 	field_bomb:enable_hitbox(false)
 
 	field_bomb:add_aux_prop(AuxProp.new():declare_immunity(~Hit.None))
