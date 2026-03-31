@@ -11,9 +11,15 @@ overworld_animation_path = "overworld.animation"
 overworld_texture_path = "overworld.png"
 mugshot_texture_path = "mug.png"
 mugshot_animation_path = "mug.animation"
+emotions_texture_path = "emotions.png"
+emotions_animation_path = "emotions.animation"
 
 [dependencies]
-libraries = ["BattleNetwork.Assets", "dev.konstinople.library.bomb"]
+libraries = [
+    "BattleNetwork.Assets",
+    "dev.konstinople.library.bomb",
+    "BattleNetwork.Emotions"
+]
 cards = [
     "LDR100.card.stnd.14.BadMedcn",
     "BattleNetwork6.Class01.Standard.192",

@@ -1,4 +1,6 @@
 local bn_assets = require("BattleNetwork.Assets")
+---@type BattleNetwork.Emotions
+local EmotionsLib = require("BattleNetwork.Emotions")
 
 ---@type BombLib
 local BombLib = require("dev.konstinople.library.bomb")
@@ -30,6 +32,8 @@ function player_init(player)
 
     player:set_charge_position(0, -20)
 
+    -- implement emotions
+    EmotionsLib.implement_supported_full(player)
 
     player.normal_attack_func = function()
         return Buster.new(player, false, player:attack_level())
@@ -37,10 +41,11 @@ function player_init(player)
 
     local function explode(player, spawn_tile, rng)
         if not spawn_tile or spawn_tile:is_edge() then return end
-        
+
         local boom = Spell.new(player:team())
         boom:set_facing(player:facing())
-        local hit_props = HitProps.new(math.min(5, player:attack_level()) * 20, Hit.Flinch | Hit.Flash, Element.None, player:context())
+        local hit_props = HitProps.new(math.min(5, player:attack_level()) * 20, Hit.Flinch | Hit.Flash, Element.None,
+            player:context())
         -- 50% chance of an effect
         --local rng = math.random(1, 42)
         if rng >= 37 then
@@ -60,11 +65,11 @@ function player_init(player)
         end
         boom:set_hit_props(hit_props)
         boom:set_texture(BOOM_TEXTURE)
-        
+
         local boom_anim = boom:animation()
         boom_anim:load(BOOM_ANIM_PATH)
         boom_anim:set_state("DEFAULT")
-        
+
         boom_anim:on_complete(function()
             boom:delete()
             boom:erase()
@@ -81,7 +86,7 @@ function player_init(player)
         end
 
         Resources.play_audio(BOOM_SOUND, AudioBehavior.NoOverlap)
-        
+
         -- spawn the boom
         Field.spawn(boom, spawn_tile)
     end
@@ -90,7 +95,7 @@ function player_init(player)
         if not tile or not tile:is_walkable() then return end
 
         -- 50% chance of an effect
-        local rng = math.random(1, 42)        
+        local rng = math.random(1, 42)
 
         -- create spell
         local spell = Spell.new(player:team())
@@ -131,8 +136,7 @@ function player_init(player)
         end)
 
         spell.on_update_func = function(self, other)
-		    self:attack_tile()
-
+            self:attack_tile()
         end
 
         spell.on_collision_func = function(self, other)
@@ -154,7 +158,6 @@ function player_init(player)
         end
 
         Field.spawn(spell, tile)
-
     end
 
     -- Charge time 90f - 70f
@@ -168,7 +171,7 @@ function player_init(player)
             local locked = false
             -- component to read input and update the angle
             local component = player:create_component(Lifetime.ActiveBattle)
-            
+
             component.on_update_func = function()
                 if not locked then
                     if player:input_has(Input.Held.Right) then
@@ -252,15 +255,4 @@ function player_init(player)
             player:set_fixed_card(CardProperties.from_package(get_random_pill(is_wounded), "*"), i)
         end
     end
-
-    -- Example of a form that makes the player very tall.
-    -- local tall_meddy = player:create_form()
-
-    -- tall_meddy.on_activate_func = function(self, player)
-    --     player:sprite():set_height(130)
-    -- end
-
-    -- tall_meddy.on_deactivate_func = function(self, player)
-    --     player:sprite():set_height(52)
-    -- end
 end
