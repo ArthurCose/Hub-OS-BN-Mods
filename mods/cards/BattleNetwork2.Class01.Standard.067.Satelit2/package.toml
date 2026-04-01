@@ -4,6 +4,7 @@ id = "BattleNetwork2.Class01.Standard.067.Satelit2"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 name = "Satelit2"
+long_name = "Satellite2"
 description = "A floating & spinning satellite"
 long_description = "Throws a waving Sparkler. Currently works exactly like an elec BubbleStar2."
 codes = ["H", "J", "K", "P", "R"]

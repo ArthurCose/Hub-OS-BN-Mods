@@ -143,6 +143,18 @@ local function create_satellite(user, hit_props)
   satellite:set_health(hit_props.damage // 2)
   satellite:set_tile_highlight(Highlight.Solid)
 
+  satellite:add_aux_prop(
+    AuxProp.new():declare_immunity(~0)
+  )
+
+  satellite:add_aux_prop(
+    AuxProp.new()
+    :require_hit_flags(Hit.PierceGuard)
+    :with_callback(function()
+      satellite:delete()
+    end)
+  )
+
   satellite.can_move_to_func = function()
     return true
   end
