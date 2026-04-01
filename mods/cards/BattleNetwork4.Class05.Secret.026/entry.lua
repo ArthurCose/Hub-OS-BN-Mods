@@ -1,7 +1,7 @@
 local bn_assets = require("BattleNetwork.Assets")
 
-local bomb_texture = bn_assets.load_texture("MetlGer.png")
-local bomb_anim_path = bn_assets.fetch_animation_path("MetlGer.animation")
+local gear_texture = bn_assets.load_texture("MetlGer.png")
+local gear_anim_path = bn_assets.fetch_animation_path("MetlGer.animation")
 
 local spawn_audio = bn_assets.load_audio("obstacle_spawn.ogg")
 local guard_audio = bn_assets.load_audio("guard.ogg")
@@ -92,40 +92,42 @@ function card_init(user, props)
 			return
 		end
 
-		local bomb = Obstacle.new(Team.Other)
+		local gear = Obstacle.new(Team.Other)
 
-		bomb:set_owner(user)
-		bomb:ignore_negative_tile_effects(true)
+		local hit_props = HitProps.from_card(props, user:context())
+		gear:set_hit_props(hit_props)
+		gear:set_owner(user)
+		gear:ignore_negative_tile_effects(true)
 
-		bomb:add_aux_prop(AuxProp.new():declare_immunity(~Hit.Drag))
-		bomb.can_move_to_func = function(tile)
+		gear:add_aux_prop(AuxProp.new():declare_immunity(~Hit.Drag))
+		gear.can_move_to_func = function(tile)
 			return tile:is_walkable()
 		end
 
-		bomb:set_health(props.damage)
-		bomb:set_height(80)
+		gear:set_health(props.damage)
+		gear:set_height(22)
 
-		local bomb_sprite = bomb:sprite()
-		bomb_sprite:set_texture(bomb_texture)
-		bomb_sprite:set_never_flip(true)
+		local gear_sprite = gear:sprite()
+		gear_sprite:set_texture(gear_texture)
+		gear_sprite:set_never_flip(true)
 
 		-- Bladiaのように手動更新するためAnimation.new()を使用
-		local bomb_animation = Animation.new()
-		bomb_animation:load(bomb_anim_path)
+		local gear_animation = Animation.new()
+		gear_animation:load(gear_anim_path)
 		-- 初動のアニメーション状態（青チームは逆）
 		if user:team() == Team.Blue then
-			bomb_animation:set_state("DEFAULT_REVERSE")
+			gear_animation:set_state("DEFAULT_REVERSE")
 		else
-			bomb_animation:set_state("DEFAULT")
+			gear_animation:set_state("DEFAULT")
 		end
-		bomb_animation:set_playback(Playback.Loop)
-		bomb_animation:apply(bomb_sprite)
+		gear_animation:set_playback(Playback.Loop)
+		gear_animation:apply(gear_sprite)
 		-- 召喚時はアニメーションを更新しない（手動更新）
 
 		step:complete_step()
 		action:set_lockout(ActionLockout.new_async(30))
 
-		bomb:enable_hitbox(true)
+		gear:enable_hitbox(true)
 		-- ガード機能の実装（Break属性とPierceGuard以外の攻撃をガード）
 		local guard_defense = DefenseRule.new(DefensePriority.Body, DefenseOrder.CollisionOnly)
 		guard_defense.defense_func = function(defense, attacker, defender, hit_props)
@@ -145,12 +147,12 @@ function card_init(user, props)
 
 			local guard_effect = Artifact.new()
 			guard_effect:set_texture(guard_impact_texture)
-			guard_effect:set_facing(bomb:facing())
+			guard_effect:set_facing(gear:facing())
 
 			local effect_sprite = guard_effect:sprite()
 			effect_sprite:set_layer(-2)
-			local width = bomb_sprite:width()
-			local height = bomb:height()
+			local width = gear_sprite:width()
+			local height = gear:height()
 
 			effect_sprite:set_offset(
 				math.random(-width * 0.25, width * 0.25),
@@ -164,100 +166,86 @@ function card_init(user, props)
 				guard_effect:delete()
 			end)
 
-			Field.spawn(guard_effect, bomb:current_tile())
+			Field.spawn(guard_effect, gear:current_tile())
 
 			-- ダメージをブロック
 			defense:block_damage()
 		end
-		bomb:add_defense_rule(guard_defense)
+		gear:add_defense_rule(guard_defense)
 
 		-- 30秒タイマー (60fps * 30 = 1800フレーム)
 		local timer = 0
-		local max_time = 1800 -- 30秒
+		local max_time = 1800       -- 30秒
 		local blink_start_time = 1740 -- 29秒
 		local blink_counter = 0
-		
-		-- 移動制御用の変数
-		local move_counter = 30 -- 設置後すぐに動き出すように初期値を設定
-		local move_delay = 60 -- 移動速度（フレーム数、大きいほど遅い）
-		local is_forward = true -- true: プレイヤーの向きに進む, false: 逆方向に進む
-		local user_facing = user:facing() -- プレイヤーの向き
-		local user_team = user:team() -- プレイヤーのチーム
-		local current_direction = user_facing -- 現在の進行方向
-		local prev_tile = nil -- 前回いたタイル（クラック→穴の判定用）
 
-		bomb.on_spawn_func = function()
+		-- 移動制御用の変数
+		local move_counter = 30             -- 設置後すぐに動き出すように初期値を設定
+		local move_delay = 60               -- 移動速度（フレーム数、大きいほど遅い）
+		local is_forward = true             -- true: プレイヤーの向きに進む, false: 逆方向に進む
+		local user_facing = user:facing()   -- プレイヤーの向き
+		local user_team = user:team()       -- プレイヤーのチーム
+		local current_direction = user_facing -- 現在の進行方向
+		local prev_tile = nil               -- 前回いたタイル（クラック→穴の判定用）
+
+		gear.on_spawn_func = function()
 			Resources.play_audio(spawn_audio)
 			-- タイルにハイライト表示
-			local current_tile = bomb:current_tile()
+			local current_tile = gear:current_tile()
 			if current_tile then
 				current_tile:set_highlight(Highlight.Solid)
 			end
 		end
 
-		bomb.on_update_func = function()
+		gear.on_update_func = function()
 			if TurnGauge.frozen() == true then return end
 
 			-- タイムフリーズが明けたらアニメーションを更新
-			bomb_animation:update()
-			bomb_animation:apply(bomb_sprite)
+			gear_animation:update()
+			gear_animation:apply(gear_sprite)
 
 			-- タイルのハイライトを維持
-			local current_tile = bomb:current_tile()
+			local current_tile = gear:current_tile()
 			if current_tile then
 				current_tile:set_highlight(Highlight.Solid)
-				
-				-- 現在のタイルでキャラクターとの衝突判定
-				local characters = current_tile:find_characters(function(character)
-					return character:id() ~= bomb:id() and character:hittable()
-				end)
-				
-				if #characters > 0 then
-					-- プレイヤーやキャラクターと衝突：ダメージを与えて破壊
-					for _, character in ipairs(characters) do
-						local hit_props = HitProps.from_card(props, bomb:context())
-						character:hit(hit_props)
-					end
-					bomb:delete()
-					return
-				end
+				gear:attack_tile()
 			end
 
 			timer = timer + 1
-			
+
 			-- 移動処理
 			move_counter = move_counter + 1
 			if move_counter >= move_delay then
 				move_counter = 0
-				
+
 				-- 前回いたタイルがクラックなら穴にする
 				if prev_tile and prev_tile:state() == TileState.Cracked then
 					if prev_tile:can_set_state(TileState.Broken) then
 						prev_tile:set_state(TileState.Broken)
 					end
 				end
-				
+
 				-- 次のタイルを取得
 				local next_tile = current_tile:get_tile(current_direction, 1)
-				
+
 				-- 移動可能かチェック
 				local can_move = false
 				local should_reverse = false
-				
+
 				if next_tile then
 					-- エッジタイルかチェック
 					if next_tile:is_edge() then
 						should_reverse = true
-					-- 穴タイルかチェック
+						-- 穴タイルかチェック
 					elseif not next_tile:is_walkable() then
 						should_reverse = true
-					-- 逆方向の時：自分のエリアに入る前に反転（置物チェックより優先）
+						-- 逆方向の時：自分のエリアに入る前に反転（置物チェックより優先）
 					elseif not is_forward and next_tile:team() == user_team then
 						should_reverse = true
-					-- 置物がいるかチェック（移動前は置物のみチェック）
+						-- 置物がいるかチェック（移動前は置物のみチェック）
 					elseif next_tile:is_reserved() then
 						local obstacles = next_tile:find_obstacles(function(obstacle)
-							return obstacle:id() ~= bomb:id()
+							return obstacle:id() ~= gear:id()
 						end)
 						if #obstacles > 0 then
 							should_reverse = true
@@ -270,7 +258,7 @@ function card_init(user, props)
 				else
 					should_reverse = true
 				end
-				
+
 				-- 方向転換
 				if should_reverse then
 					is_forward = not is_forward
@@ -292,24 +280,24 @@ function card_init(user, props)
 							new_state = "DEFAULT_REVERSE"
 						end
 					end
-					
+
 					-- 現在の状態と異なる場合のみ変更
-					if bomb_animation:state() ~= new_state then
-						bomb_animation:set_state(new_state)
-						bomb_animation:set_playback(Playback.Loop)
-						bomb_animation:apply(bomb_sprite)
+					if gear_animation:state() ~= new_state then
+						gear_animation:set_state(new_state)
+						gear_animation:set_playback(Playback.Loop)
+						gear_animation:apply(gear_sprite)
 					end
-					
+
 					-- 方向転換後、即座に移動開始
 					local reverse_tile = current_tile:get_tile(current_direction, 1)
 					if reverse_tile and reverse_tile:is_walkable() and not reverse_tile:is_edge() then
 						prev_tile = current_tile
-						bomb:slide(reverse_tile, move_delay - 2)
+						gear:slide(reverse_tile, move_delay - 2)
 					end
-				-- 移動実行
+					-- 移動実行
 				elseif can_move and next_tile then
 					prev_tile = current_tile
-					bomb:slide(next_tile, move_delay - 2)
+					gear:slide(next_tile, move_delay - 2)
 				end
 			end
 
@@ -318,36 +306,40 @@ function card_init(user, props)
 				blink_counter = blink_counter + 1
 				if blink_counter >= 2 then
 					blink_counter = 0
-					if bomb_sprite:visible() then
-						bomb_sprite:hide()
+					if gear_sprite:visible() then
+						gear_sprite:hide()
 					else
-						bomb_sprite:reveal()
+						gear_sprite:reveal()
 					end
 				end
 			end
 
 			-- 30秒になったら消える
 			if timer >= max_time then
-				bomb:erase()
+				gear:erase()
 			end
 		end
 
-		bomb.on_delete_func = function()
+		gear.on_collision_func = function()
+			gear:delete()
+		end
+
+		gear.on_delete_func = function()
 			-- ハイライトを解除
-			local current_tile = bomb:current_tile()
+			local current_tile = gear:current_tile()
 			if current_tile then
 				current_tile:set_highlight(Highlight.None)
 			end
-			
+
 			-- Bladiaのように爆発エフェクトを表示
 			Resources.play_audio(explosion_audio, AudioBehavior.NoOverlap)
 			local explosion = Explosion.new()
-			local offset = bomb:movement_offset()
+			local offset = gear:movement_offset()
 			explosion:set_offset(offset.x, offset.y)
 			Field.spawn(explosion, current_tile)
-			bomb:erase()
+			gear:erase()
 		end
-		Field.spawn(bomb, spawn_tile)
+		Field.spawn(gear, spawn_tile)
 	end
 
 	return action

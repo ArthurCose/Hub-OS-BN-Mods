@@ -2,12 +2,13 @@
 category = "card"
 id = "BattleNetwork4.Class05.Secret.027"
 name = "MetlGer3"
+long_name = "MetalGear3"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["I", "L", "Q", "*"]
 damage = 160
 time_freeze = true
-hit_flags = ["Flash", "Flinch"]
+hit_flags = ["Flash", "Flinch", "PierceGuard"]
 element = "break"
 description = "Gear crushes enmy area"
 can_boost = true
