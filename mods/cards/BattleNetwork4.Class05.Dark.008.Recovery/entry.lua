@@ -1,13 +1,7 @@
 function card_mutate(user, index)
     if Player.from(user) == nil then return end
 
-    user:boost_augment("BattleNetwork6.Bugs.BattleHPBug", 2)
-
-    local damage_increase_prop = AuxProp.new()
-        :require_hit_damage(Compare.GT, 0)
-        :increase_hit_damage("DAMAGE / 2")
-
-    user:add_aux_prop(damage_increase_prop)
+    user:boost_augment("BattleNetwork4.Bugs.BattleHPBug", 3)
 end
 
 function card_init(user, props)

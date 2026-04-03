@@ -279,6 +279,7 @@ function card_init(user, props)
 				-- stop chaining if this tile is broken or a hole
 				local cur_tile = self:current_tile()
 				if cur_tile and (cur_tile:state() == TileState.Broken or cur_tile:state() == TileState.PermaHole) then
+					start_ending = true
 					return
 				end
 

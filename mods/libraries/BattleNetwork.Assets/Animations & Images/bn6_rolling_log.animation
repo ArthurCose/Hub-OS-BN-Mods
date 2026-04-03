@@ -1,4 +1,4 @@
-imagePath="C:/Users/seven/OneDrive/Documents/My Games/Hub OS/mods/libraries/BattleNetwork.Assets/Animations & Images/bn6_rolling_log.png"
+imagePath="C:\Users\seven\OneDrive\Documents\My Games\Hub OS\mods\libraries\BattleNetwork.Assets\Animations & Images\bn6_rolling_log.png"
 
 animation state="SPAWN_SMALL"
 frame duration="0.05" x="22" y="59" w="16" h="31" originx="8" originy="19" flipx="0" flipy="0"
@@ -9,11 +9,20 @@ frame duration="0.05" x="62" y="59" w="16" h="31" originx="8" originy="21" flipx
 frame duration="0.05" x="2" y="115" w="16" h="31" originx="8" originy="19" flipx="0" flipy="0"
 frame duration="0.05" x="22" y="115" w="16" h="31" originx="8" originy="19" flipx="0" flipy="0"
 
-animation state="SPAWN_BIG"
+animation state="SPAWN_BIG_UP"
 frame duration="0.05" x="22" y="2" w="16" h="52" originx="8" originy="40" flipx="0" flipy="0"
 
-animation state="ROLL_BIG"
+animation state="ROLL_BIG_UP"
 frame duration="0.05" x="42" y="2" w="16" h="52" originx="8" originy="40" flipx="0" flipy="0"
 frame duration="0.05" x="62" y="2" w="16" h="52" originx="8" originy="42" flipx="0" flipy="0"
 frame duration="0.05" x="2" y="2" w="16" h="53" originx="8" originy="41" flipx="0" flipy="0"
 frame duration="0.05" x="2" y="59" w="16" h="52" originx="8" originy="40" flipx="0" flipy="0"
+
+animation state="SPAWN_BIG_DOWN"
+frame duration="0.05" x="22" y="2" w="16" h="52" originx="8" originy="12" flipx="0" flipy="0"
+
+animation state="ROLL_BIG_DOWN"
+frame duration="0.05" x="42" y="2" w="16" h="52" originx="8" originy="12" flipx="0" flipy="0"
+frame duration="0.05" x="62" y="2" w="16" h="52" originx="8" originy="14" flipx="0" flipy="0"
+frame duration="0.05" x="2" y="2" w="16" h="53" originx="8" originy="13" flipx="0" flipy="0"
+frame duration="0.05" x="2" y="59" w="16" h="52" originx="8" originy="12" flipx="0" flipy="0"

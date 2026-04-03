@@ -1,10 +1,7 @@
-imagePath="C:/Users/seven/OneDrive/Documents/My Games/Hub OS/mods/libraries/BattleNetwork.Assets/Animations & Images/bn6_rolling_log_buster.png"
+imagePath="C:\Users\seven\OneDrive\Documents\My Games\Hub OS\mods\libraries\BattleNetwork.Assets\Animations & Images\bn6_rolling_log_buster.png"
 
 animation state="DEFAULT"
-frame duration="0.017" x="44" y="39" w="32" h="27" originx="16" originy="14" flipx="0" flipy="0"
-
-animation state="ATTACK"
-frame duration="0.017" x="44" y="2" w="32" h="27" originx="16" originy="14" flipx="0" flipy="0"
-frame duration="0.033" x="2" y="39" w="38" h="31" originx="18" originy="18" flipx="0" flipy="0"
+frame duration="0.083" x="44" y="2" w="32" h="27" originx="16" originy="14" flipx="0" flipy="0"
+frame duration="0.017" x="2" y="39" w="38" h="31" originx="18" originy="18" flipx="0" flipy="0"
 frame duration="0.067" x="2" y="2" w="38" h="33" originx="17" originy="15" flipx="0" flipy="0"
 frame duration="0.017" x="2" y="74" w="32" h="27" originx="16" originy="14" flipx="0" flipy="0"

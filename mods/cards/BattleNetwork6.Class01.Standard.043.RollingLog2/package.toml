@@ -1,0 +1,15 @@
+[package]
+category = "card"
+id = "BattleNetwork6.Class01.Standard.043.RollingLog2"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+name = "RolnLog2"
+description = "Send out 2 logs 2panl fwd"
+codes = ["E", "Q", "Z"]
+element = "wood"
+hit_flags = ["Flinch"]
+damage = 90
+limit = 4
+
+[dependencies]
+cards = ["BattleNetwork6.Class01.Standard.042.RollingLog1"]

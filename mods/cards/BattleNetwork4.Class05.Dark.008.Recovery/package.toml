@@ -16,5 +16,5 @@ can_boost = false
 can_charge = false
 
 [dependencies]
-augments = ["BattleNetwork6.Bugs.BattleHPBug"]
+augments = ["BattleNetwork4.Bugs.BattleHPBug"]
 cards = ["BattleNetwork6.RecoveryBase"]
