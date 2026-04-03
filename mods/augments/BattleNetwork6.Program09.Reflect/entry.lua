@@ -23,15 +23,10 @@ function augment_init(augment)
 
   local shield_cooldown = 0
   local component = entity:create_component(Lifetime.ActiveBattle)
-  local hit = false
 
   component.on_update_func = function()
     if shield_cooldown > 0 then
       shield_cooldown = shield_cooldown - 1
-    end
-
-    if hit then
-      shield_reflect:spawn_spell(entity, 50)
     end
   end
 
@@ -44,13 +39,14 @@ function augment_init(augment)
 
     shield_cooldown = 40 + shield:duration()
 
+    local shield_hit = false
     local action = shield:create_action(entity, function()
       Resources.play_audio(shield_impact_sfx)
-      hit = true
-    end)
 
-    action:on_end(function()
-      hit = false
+      if not shield_hit then
+        shield_reflect:spawn_spell(entity, 50)
+        shield_hit = true
+      end
     end)
 
     return action

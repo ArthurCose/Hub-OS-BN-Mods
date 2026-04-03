@@ -45,16 +45,11 @@ function player_init(player)
 
   -- shield
   local shield_cooldown = 0
-  local shield_hit = false
 
   local component = player:create_component(Lifetime.ActiveBattle)
   component.on_update_func = function()
     if shield_cooldown > 0 then
       shield_cooldown = shield_cooldown - 1
-    end
-
-    if shield_hit then
-      shield_reflect:spawn_spell(player, 50)
     end
   end
 
@@ -67,9 +62,14 @@ function player_init(player)
 
     shield_cooldown = 40 + shield:duration()
 
+    local shield_hit = false
     local action = shield:create_action(player, function()
       Resources.play_audio(shield_impact_sfx)
-      shield_hit = true
+
+      if not shield_hit then
+        shield_hit = true
+        shield_reflect:spawn_spell(player, 50)
+      end
     end)
 
     action:on_end(function()

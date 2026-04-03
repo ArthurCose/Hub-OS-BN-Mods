@@ -77,6 +77,14 @@ function Shield:duration()
   return self._duration
 end
 
+function Shield:set_endlag(duration)
+  self._endlag = duration
+end
+
+function Shield:endlag()
+  return self._endlag
+end
+
 ---@param self Shield
 ---@param user Entity
 local function spawn_shield_artifact(self, user)
@@ -167,22 +175,12 @@ function Shield:create_action(user, response_callback)
 
   if user:animation():has_state("CHARACTER_SHIELD_UP") then
     action = Action.new(user, "CHARACTER_SHIELD_UP")
-    action:set_lockout(ActionLockout.new_sequence())
-
-    local step = action:create_step()
-    local remaining_time = self._duration
-    step.on_update_func = function()
-      if remaining_time > 0 then
-        remaining_time = remaining_time - 1
-      else
-        step:complete_step()
-      end
-    end
   else
     action = Action.new(user, "CHARACTER_IDLE")
-    action:set_lockout(ActionLockout.new_animation())
-    action:override_animation_frames({ { 1, self._duration } })
+    action:override_animation_frames({ { 1, 1 } })
   end
+
+  action:set_lockout(ActionLockout.new_sequence())
 
   local defense_rule
 
@@ -221,6 +219,33 @@ function Shield:create_action(user, response_callback)
     user:add_defense_rule(defense_rule)
 
     spawn_shield_artifact(self, user)
+  end
+
+  local step = action:create_step()
+  local remaining_time = self._duration
+  step.on_update_func = function()
+    if remaining_time > 0 then
+      remaining_time = remaining_time - 1
+    else
+      step:complete_step()
+    end
+  end
+
+  if self._endlag > 0 then
+    local end_step = action:create_step()
+    local remaining_time = self._endlag - 1
+    end_step.on_update_func = function()
+      if defense_rule then
+        user:remove_defense_rule(defense_rule)
+        defense_rule = nil
+      end
+
+      if remaining_time > 0 then
+        remaining_time = remaining_time - 1
+      else
+        end_step:complete_step()
+      end
+    end
   end
 
   action.on_action_end_func = function()
@@ -271,6 +296,7 @@ function ShieldReflect:spawn_spell(user, damage)
 
   local spell = Spell.new(user:team())
   spell:set_facing(direction)
+  spell:set_frozen(TurnGauge.frozen())
   spell:set_hit_props(
     HitProps.new(
       damage,
@@ -318,6 +344,7 @@ function ShieldLib.new_shield()
   setmetatable(shield, Shield)
 
   shield:set_duration(1)
+  shield:set_endlag(8)
 
   return shield
 end

@@ -20,30 +20,14 @@ shield_reflect:set_attack_animation_state("CHARGED_SHOT")
 ---@param user Entity
 function card_init(user, props)
 	local shield_hit = false
-	local action_ended = false
-
-	local component = user:create_component(Lifetime.ActiveBattle)
-	component.on_update_func = function()
-		if shield_hit then
-			shield_reflect:spawn_spell(user, props.damage)
-			component:eject()
-		elseif action_ended then
-			component:eject()
-		end
-	end
 
 	local action = shield:create_action(user, function()
 		Resources.play_audio(shield_impact_sfx)
 
-		if shield_hit then
-			return
+		if not shield_hit then
+			shield_reflect:spawn_spell(user, props.damage)
+			shield_hit = true
 		end
-
-		shield_hit = true
-	end)
-
-	action:on_end(function()
-		action_ended = true
 	end)
 
 	return action
