@@ -9,6 +9,8 @@ local THROW_SFX = Resources.load_audio("cactikil_launch.ogg")
 ---@field _damage number
 ---@field _requested_movement boolean
 ---@field _attacking boolean
+---@field _random_idle_duration number
+---@field _slide_duration number
 
 ---@param character Entity
 local function create_substitute(character)
@@ -62,7 +64,7 @@ local function create_hit_spell(character)
   spell:set_hit_props(
     HitProps.new(
       character._damage,
-      Hit.Flinch | Hit.Flash,
+      Hit.Flinch | Hit.Flash | Hit.PierceGuard,
       Element.Wood,
       character:context(),
       Drag.None
@@ -196,10 +198,12 @@ local function begin_rolling(character)
       return
     end
 
-    local wrapped_counter = (counter) % 20
+    local slide_time = character._slide_duration
+
+    local wrapped_counter = (counter) % slide_time
     local current_tile = character:current_tile()
 
-    character:set_elevation(40 * math.sin(math.pi * wrapped_counter / 20) * 0.5)
+    character:set_elevation(40 * math.sin(math.pi * wrapped_counter / slide_time) * 0.5)
     current_tile:attack_entities(spell)
 
     spell:get_tile():remove_entity(spell)
@@ -227,7 +231,7 @@ local function begin_rolling(character)
     end
 
     character._requested_movement = true
-    character:slide(dest_tile, 20, function()
+    character:slide(dest_tile, slide_time, function()
       Resources.play_audio(BOUNCE_SFX)
     end)
   end
@@ -252,29 +256,23 @@ local function begin_attack(character)
   character:queue_action(action)
 end
 
+---@param character _BattleNetwork5.Cactikil
 idle = function(character)
-  character.on_update_func = function()
-  end
-
   local animation = character:animation()
 
   animation:set_state("IDLE")
   animation:set_playback(Playback.Loop)
-  animation:on_complete(function()
-    -- reset complete function
-    animation:on_complete(function()
-    end)
 
-    local remaining_ticks = math.random(72 * 2)
 
-    character.on_update_func = function()
-      remaining_ticks = remaining_ticks - 1
+  local remaining_ticks = 32 + math.random(character._random_idle_duration)
 
-      if remaining_ticks == 0 then
-        begin_attack(character)
-      end
+  character.on_update_func = function()
+    remaining_ticks = remaining_ticks - 1
+
+    if remaining_ticks == 0 then
+      begin_attack(character)
     end
-  end)
+  end
 end
 
 ---@param character _BattleNetwork5.Cactikil

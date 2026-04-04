@@ -12,6 +12,3 @@ characters = [
   { id = "BattleNetwork5.Cactroll.Enemy", path = "cactroll" },
   { id = "BattleNetwork5.Cacter.Enemy", path = "cacter" },
 ]
-
-[dependencies]
-tile_states = ["BattleNetwork6.TileStates.Ice"]
