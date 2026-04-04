@@ -338,6 +338,7 @@ local function create_bat_factory(character)
     bat:ignore_negative_tile_effects()
     bat:enable_sharing_tile()
     bat:set_health(RANK_TO_BAT_HP[character:rank()]())
+    bat:set_height(36)
 
     bat:set_hit_props(
       HitProps.new(
