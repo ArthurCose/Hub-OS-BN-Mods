@@ -1,0 +1,14 @@
+[package]
+category = "encounter"
+id = "BattleNetwork5.ShadeMan"
+name = "ShadeMan.EXE"
+description = ""
+preview_texture_path = "preview.png"
+
+[[defines.characters]]
+id = "BattleNetwork5.ShadeMan.Enemy"
+path = "character"
+
+[dependencies]
+libraries = ["dev.konstinople.library.ai", "BattleNetwork.Assets"]
+statuses = ["BattleNetwork6.Statuses.Cage"]
