@@ -10,5 +10,5 @@ id = "BattleNetwork5.BlizzardMan.Enemy"
 path = "character"
 
 [dependencies]
-libraries = ["dev.konstinople.library.ai"]
+libraries = ["dev.konstinople.library.ai", "BattleNetwork.Assets"]
 tile_states = ["BattleNetwork6.TileStates.Ice"]

@@ -1,0 +1,21 @@
+animation state="SNOWBALL"
+frame x="44" y="43" w="30" h="32" originx="15" originy="26" flipx="1" duration="0.033"
+frame x="45" y="1" w="37" h="36" originx="16" originy="30" flipx="1" duration="0.033"
+frame x="84" y="1" w="37" h="33" originx="16" originy="27" flipx="1" duration="0.033"
+
+animation state="FALLING_SNOW"
+frame x="1" y="77" w="29" h="31" originx="15" originy="26" flipx="1" duration="0.1"
+
+animation state="LANDING_SNOW"
+frame x="1" y="43" w="41" h="32" originx="22" originy="26" flipx="1" duration="0.1"
+
+animation state="LANDED_SNOW"
+frame x="32" y="77" w="36" h="24" originx="18" originy="13" flipx="1" duration="10"
+
+animation state="MELTING_SNOW"
+frame x="70" y="77" w="29" h="16" originx="16" originy="5" flipx="1" duration="0.167"
+frame x="1" y="110" w="21" h="11" originx="10" originy="3" flipx="1" duration="0.167"
+
+animation state="SNOWBALL_BREAKING"
+frame x="84" y="36" w="31" h="34" originx="15" originy="28" flipx="1" duration="0.05"
+frame x="1" y="1" w="42" h="40" originx="21" originy="32" flipx="1" duration="0.067"

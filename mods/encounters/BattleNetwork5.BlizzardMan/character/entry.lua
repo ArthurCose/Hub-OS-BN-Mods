@@ -1,8 +1,16 @@
+---@type BattleNetwork.Assets
+local bn_assets = require("BattleNetwork.Assets")
 ---@type dev.konstinople.library.ai
 local Ai = require("dev.konstinople.library.ai")
 
-local BREATH_SFX = Resources.load_audio("wind.ogg")
-local THUD_SFX = Resources.load_audio("thud.ogg")
+local TEXTURE = Resources.load_texture("blizzardman.png")
+local ANIM_PATH = "blizzardman.animation"
+
+local SNOW_TEXTURE = Resources.load_texture("snow.png")
+local SNOW_ANIM_PATH = "snow.animation"
+
+local BREATH_SFX = bn_assets.load_audio("wind_burst.ogg")
+local THUD_SFX = bn_assets.load_audio("golmhit_low.ogg")
 
 ---@generic T
 ---@param t table<Rank, T>
@@ -269,19 +277,7 @@ end
 
 ---@param character Entity
 local function spawn_snow_hit_artifact(character)
-  local artifact = Artifact.new()
-  artifact:set_facing(Direction.Right)
-  artifact:set_texture(Resources.load_texture("snow_artifact.png"))
-
-  artifact:load_animation("snow_artifact.animation")
-  local anim = artifact:animation()
-  anim:set_state("DEFAULT")
-  anim:apply(artifact:sprite())
-
-  anim:on_complete(function()
-    artifact:erase()
-  end)
-
+  local artifact = bn_assets.HitParticle.new("AQUA")
   local char_offset = character:offset()
   local char_tile_offset = character:movement_offset()
   artifact:set_offset(
@@ -296,13 +292,13 @@ end
 local function create_snowball(blizzardman, damage)
   local snowball = Obstacle.new(blizzardman:team())
   snowball:set_facing(blizzardman:facing())
-  snowball:set_texture(blizzardman:texture())
+  snowball:set_texture(SNOW_TEXTURE)
   snowball:set_health(50)
-  snowball:set_height(36)
+  snowball:set_height(30)
   snowball:enable_sharing_tile(true)
 
   local anim = snowball:animation()
-  anim:copy_from(blizzardman:animation())
+  anim:load(SNOW_ANIM_PATH)
   anim:set_state("SNOWBALL")
   anim:set_playback(Playback.Loop)
 
@@ -557,11 +553,11 @@ local function spawn_falling_snow(blizzardman)
   snow:set_health(RANK_TO_FALLING_SNOW_HP[blizzardman:rank()])
   snow:enable_hitbox(false)
   snow:set_shadow(Shadow.Small)
-  snow:set_texture(blizzardman:texture())
-  snow:set_height(18)
+  snow:set_texture(SNOW_TEXTURE)
+  snow:set_height(13)
 
   local anim = snow:animation()
-  anim:copy_from(blizzardman:animation())
+  anim:load(SNOW_ANIM_PATH)
   anim:set_state("FALLING_SNOW")
   anim:apply(snow:sprite())
 
@@ -741,11 +737,11 @@ end
 function character_init(blizzardman)
   blizzardman:set_name("BlizMan")
   blizzardman:set_element(Element.Aqua)
-  blizzardman:set_height(60)
-  blizzardman:set_texture(Resources.load_texture("blizzardman.png"))
+  blizzardman:set_height(55)
+  blizzardman:set_texture(TEXTURE)
 
   local anim = blizzardman:animation()
-  anim:load("blizzardman.animation")
+  anim:load(ANIM_PATH)
   anim:set_state("IDLE")
 
   blizzardman.on_idle_func = function()
