@@ -2,6 +2,7 @@
 category = "card"
 id = "BattleNetwork6.Class01.Standard.024.TrainArrow2"
 name = "TrnArrw2"
+long_name = "TrainArrow2"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["G", "M", "Z"]
