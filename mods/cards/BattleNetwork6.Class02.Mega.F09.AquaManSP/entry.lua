@@ -388,7 +388,7 @@ function card_init(user, props)
   ---@type Entity
   local navi
 
-  local hit_props = HitProps.from_card(props)
+  local hit_props = HitProps.from_card(props, user:context())
 
   action.on_execute_func = function()
     previously_visible = user:sprite():visible()

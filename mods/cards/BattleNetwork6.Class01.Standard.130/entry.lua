@@ -54,7 +54,7 @@ function card_init(user, props)
 
     local spell = Spell.new(team)
     spell:set_facing(user:facing())
-    spell:set_hit_props(HitProps.from_card(props))
+    spell:set_hit_props(HitProps.from_card(props, user:context()))
     spell:set_texture(FIST_TEXTURE)
 
     local animation = spell:animation()

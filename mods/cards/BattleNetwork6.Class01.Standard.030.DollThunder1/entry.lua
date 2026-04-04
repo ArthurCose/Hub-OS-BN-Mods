@@ -15,7 +15,7 @@ local function create_thunderbolt(user, props)
 
 	spell:set_facing(facing)
 
-	spell:set_hit_props(HitProps.from_card(props))
+	spell:set_hit_props(HitProps.from_card(props, user:context()))
 
 	spell:set_texture(SPELL_TEXTURE)
 

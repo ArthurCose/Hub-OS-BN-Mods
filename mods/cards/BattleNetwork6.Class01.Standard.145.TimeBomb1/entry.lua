@@ -212,7 +212,7 @@ function card_init(user, props)
 			Resources.play_audio(spawn_audio)
 		end
 
-		local hit_props = HitProps.from_card(props)
+		local hit_props = HitProps.from_card(props, user:context())
 
 		---@param tile Tile
 		local function create_explosion_and_visual(tile)
