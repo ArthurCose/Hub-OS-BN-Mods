@@ -1,0 +1,16 @@
+[package]
+category = "encounter"
+id = "BattleNetwork5.Bugtank"
+name = "Bugtank"
+preview_texture_path = "preview.png"
+
+[defines]
+characters = [
+  { id = "BattleNetwork5.Bugtank.Enemy", path = "bugtank" },
+  { id = "BattleNetwork5.Bugtank2.Enemy", path = "bugtank2" },
+  { id = "BattleNetwork5.Bugtank3.Enemy", path = "bugtank3" },
+]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]
+statuses = ["BattleNetwork6.Statuses.Uninstall"]
