@@ -1,0 +1,15 @@
+[package]
+category = "encounter"
+id = "BattleNetwork5.Batty"
+name = "Batty"
+preview_texture_path = "preview.png"
+
+[defines]
+characters = [
+  { id = "BattleNetwork5.Batty.Enemy", path = "batty" },
+  { id = "BattleNetwork5.Fatty.Enemy", path = "fatty" },
+  { id = "BattleNetwork5.Gnarly.Enemy", path = "gnarly" },
+]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]
