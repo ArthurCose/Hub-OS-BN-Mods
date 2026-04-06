@@ -644,10 +644,12 @@ return function(character, props)
   local animation = character:animation()
 
   character.on_idle_func = function()
-    if animation:state() ~= "CHARACTER_IDLE" then
-      animation:set_state("CHARACTER_IDLE")
+    if not character:deleted() then
+      if animation:state() ~= "CHARACTER_IDLE" then
+        animation:set_state("CHARACTER_IDLE")
+      end
+      animation:set_playback(Playback.Loop)
     end
-    animation:set_playback(Playback.Loop)
   end
 
   -- create blade

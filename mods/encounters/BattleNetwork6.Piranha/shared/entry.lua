@@ -258,8 +258,10 @@ return function(character, props)
   character:set_height(42)
 
   character.on_idle_func = function()
-    animation:set_state("CHARACTER_IDLE")
-    animation:set_playback(Playback.Loop)
+    if not character:deleted() then
+      animation:set_state("CHARACTER_IDLE")
+      animation:set_playback(Playback.Loop)
+    end
   end
 
   character:set_idle()

@@ -228,8 +228,10 @@ return function(character, data)
   local animation = character:animation()
 
   character.on_idle_func = function()
-    animation:set_state("DEFAULT")
-    animation:set_playback(Playback.Loop)
+    if not character:deleted() then
+      animation:set_state("DEFAULT")
+      animation:set_playback(Playback.Loop)
+    end
   end
   character:set_idle()
 

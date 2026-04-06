@@ -29,7 +29,7 @@ local RANK_TO_HP = apply_additional_ranks({
     [Rank.V3] = 220,
     [Rank.V4] = 250,
     [Rank.V5] = 300,
-    -- [Rank.V6] = 360,
+    [Rank.V6] = 360,
 })
 
 local RANK_TO_MOVE_DELAY = apply_additional_ranks({
@@ -39,7 +39,7 @@ local RANK_TO_MOVE_DELAY = apply_additional_ranks({
     -- this is part is made up:
     [Rank.V4] = 24,
     [Rank.V5] = 20,
-    -- [Rank.V6] = 16,
+    [Rank.V6] = 16,
 })
 
 local RANK_TO_DAMAGE = apply_additional_ranks({
@@ -48,7 +48,7 @@ local RANK_TO_DAMAGE = apply_additional_ranks({
     [Rank.V3] = 90,
     [Rank.V4] = 120,
     [Rank.V5] = 160,
-    -- [Rank.V6] = 200,
+    [Rank.V6] = 200,
 })
 
 
@@ -274,8 +274,10 @@ function character_init(character)
     animation:set_playback(Playback.Loop)
 
     character.on_idle_func = function()
-        animation:set_state("CHARACTER_IDLE")
-        animation:set_playback(Playback.Loop)
+        if not character:deleted() then
+            animation:set_state("CHARACTER_IDLE")
+            animation:set_playback(Playback.Loop)
+        end
     end
 
     -- defenses

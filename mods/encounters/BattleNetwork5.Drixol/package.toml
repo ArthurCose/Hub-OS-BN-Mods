@@ -1,0 +1,15 @@
+[package]
+category = "encounter"
+id = "BattleNetwork5.Drixol"
+name = "Drixol"
+preview_texture_path = "preview.png"
+
+[defines]
+characters = [
+  { id = "BattleNetwork5.Drixol.Enemy", path = "drixol" },
+  { id = "BattleNetwork5.Drixor.Enemy", path = "drixor" },
+  { id = "BattleNetwork5.Drixa.Enemy", path = "drixa" },
+]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]
