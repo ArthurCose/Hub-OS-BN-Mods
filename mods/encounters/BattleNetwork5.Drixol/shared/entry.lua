@@ -4,10 +4,6 @@ local bn_assets = require("BattleNetwork.Assets")
 local TEXTURE = Resources.load_texture("battle.grayscale.png")
 local ANIM_PATH = "battle.animation"
 
-local BOMB_TEXTURE = bn_assets.load_texture("bomb.png")
-local BOMB_SHADOW_TEXTURE = bn_assets.load_texture("bomb_shadow.png")
-local BOMB_ANIM_PATH = bn_assets.fetch_animation_path("bomb.animation")
-
 local ATTACK_SFX = bn_assets.load_audio("drillarm1.ogg")
 local PORTAL_ATTACK_SFX = bn_assets.load_audio("drillarm2.ogg")
 
@@ -84,6 +80,8 @@ local function create_attack_action(character, data)
 
       animation:set_state("FORWARD")
       animation:set_playback(Playback.Loop)
+      character:ignore_hole_tiles(true)
+      character:ignore_negative_tile_effects(true)
     end
   end
 
@@ -192,6 +190,8 @@ local function create_attack_action(character, data)
       return
     end
 
+    previous_tile = tile
+
     tile:find_characters(function(o)
       if o:is_team(character:team()) and o:id() ~= character:id() and o:hittable() then
         action:end_action()
@@ -207,6 +207,9 @@ local function create_attack_action(character, data)
     if character:deleted() then
       return
     end
+
+    character:ignore_hole_tiles(false)
+    character:ignore_negative_tile_effects(false)
 
     -- reveal and enable hitbox in case we ended the action early
     character:reveal()
