@@ -1,8 +1,6 @@
 local bn_assets = require("BattleNetwork.Assets")
 local TEXT = Resources.load_texture("pois.png")
 
-local DRAIN_INTERVAL = 60
-
 local function spawn_poi(parent)
   local artifact = Artifact.new()
   artifact:set_texture(TEXT)
@@ -36,12 +34,10 @@ function status_init(status)
   local component = entity:create_component(Lifetime.ActiveBattle)
   local sprite = entity:sprite()
   local time = 32
-  local on_pois = false
 
   component.on_update_func = function()
     if entity:remaining_status_time(Hit.Flash) <= 0 then
       local progress = math.abs(time % 64 - 32) / 32
-      time = time + 1
 
       sprite:set_color_mode(ColorMode.Add)
 
@@ -50,20 +46,27 @@ function status_init(status)
       sprite:set_color(new_color)
     end
     
-    if entity:current_tile():state() == TileState.Poison then
-      on_pois = true
-    else
-      on_pois = false
-    end
-
     if popcd >= 1 then
       popcd = popcd - 1
     end
     
-    if bigburst >= 3 then
-      burst = entity:health()//40
-      entity:set_health(math.min(entity:health() - 20, entity:health() - burst))
-      bigburst = 0
+    if time % 60 == 0 then
+      if bigburst >= 3 then
+        burst = entity:health()//40
+        if entity:health() > math.min(20, burst) then
+          entity:set_health(math.min(entity:health() - 20, entity:health() - burst))
+        else
+          entity:set_health(1)
+        end
+        bigburst = 0
+      else
+        if entity:health() > 5 then
+          entity:set_health(entity:health() - 5)
+        else
+          entity:set_health(1)
+        end
+        bigburst = bigburst + 1
+      end
     end
 
     if entity:remaining_status_time(Hit.PoisonLDR) > 900 and popcd <= 0 then 
@@ -73,6 +76,8 @@ function status_init(status)
       status:set_remaining_time(900)
       popcd = 45
     end
+    -- For the colours and also handling the DOT
+    time = time + 1
   end
 
   -- spawn_alert(entity) just so i have it incase I need it
@@ -83,9 +88,9 @@ function status_init(status)
     if hit_props.flags & Hit.Drain ~= 0 then
       return hit_props
     end
+    local remain = entity:remaining_status_time(Hit.PoisonLDR)
 
     if hit_props.element == Element.Cursor or hit_props.secondary_element == Element.Cursor then
-      local remain = entity:remaining_status_time(Hit.PoisonLDR)
       status:set_remaining_time(remain + 120)
     end
 
@@ -93,13 +98,13 @@ function status_init(status)
       burst = entity:health()//20
       entity:set_health(math.min(entity:health() - 30, entity:health() - burst))
       spawn_poi(entity)
-      if entity:remaining_status_time(Hit.PoisonLDR) < 360 then
+      if remain < 360 then
         status:set_remaining_time(360)
       end
       popcd = 75
     end
 
-    if on_pois then
+    if entity:current_tile():state() == TileState.Poison then
       hit_props.damage = math.floor(hit_props.damage * 1.25)
     end
 
@@ -108,18 +113,8 @@ function status_init(status)
   
   entity:add_defense_rule(defense_rule)
 
-  local drain_aux_prop = AuxProp.new()
-        :require_interval(DRAIN_INTERVAL)
-        :require_health(Compare.GT, 5)
-        :drain_health(5)
-        :with_callback(function() 
-        bigburst = bigburst + 1
-        end)
-    entity:add_aux_prop(drain_aux_prop)
-
   status.on_delete_func = function()
     component:eject()
     entity:remove_defense_rule(defense_rule)
-    entity:remove_aux_prop(drain_aux_prop)
   end
 end

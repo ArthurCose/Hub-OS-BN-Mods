@@ -92,7 +92,11 @@ function status_init(status)
         end
         volcCD = 180
       end
-      status:set_remaining_time(480)
+      if hit_props.damage >= 100 then
+        status:set_remaining_time(480)
+      else
+        status:set_remaining_time(math.min(480, entity:remaining_status_time(Hit.OverheatLDR) + 75))
+      end
     end
 
     return hit_props

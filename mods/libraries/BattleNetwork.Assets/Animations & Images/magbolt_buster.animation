@@ -1,0 +1,10 @@
+animation state="START"
+frame duration="0.05" x="1" y="6" w="25" h="18" originx="0" originy="9"
+frame duration="0.05" x="37" y="6" w="25" h="18" originx="0" originy="9"
+
+animation state="DEFAULT"
+frame duration="0.05" x="73" y="6" w="25" h="18" originx="0" originy="9"
+
+animation state="SPARK"
+frame duration="0.05" x="109" y="4" w="34" h="22" originx="0" originy="11"
+frame duration="0.05" x="153" y="1" w="38" h="28" originx="0" originy="14"

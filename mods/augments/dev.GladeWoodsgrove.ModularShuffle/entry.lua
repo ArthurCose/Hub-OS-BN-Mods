@@ -80,9 +80,7 @@ function augment_init(augment)
   end
 
   button.use_func = function()
-    if used_count > augment:level() then
-      return false
-    end
+    if used_count >= augment:level() then return false end
 
     used_count = used_count + 1
 

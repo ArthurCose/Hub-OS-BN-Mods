@@ -344,7 +344,7 @@ function ShieldLib.new_shield()
   setmetatable(shield, Shield)
 
   shield:set_duration(1)
-  shield:set_endlag(8)
+  shield:set_endlag(16)
 
   return shield
 end
