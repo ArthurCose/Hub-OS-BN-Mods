@@ -285,7 +285,7 @@ end
 return function(character, data)
   character:set_texture(TEXTURE)
   character:load_animation(ANIM_PATH)
-  character:set_height(40) -- intentionally smaller than idle, fits the better
+  character:set_height(40) -- intentionally smaller than idle, fits more animation states
 
   character:add_aux_prop(StandardEnemyAux.new())
 
@@ -350,7 +350,7 @@ return function(character, data)
       next_tile = character:get_tile(move_direction, 1)
     end
 
-    -- prepare to idle data whether we move or not
+    -- prepare to idle whether we move or not
     attacked = false
     move_direction = Direction.reverse(move_direction)
     idle_delay = data.idle_time

@@ -1,0 +1,13 @@
+[package]
+category = "encounter"
+id = "BattleNetwork5.TinHawk"
+name = "TinHawk"
+description = ""
+preview_texture_path = "preview.png"
+
+[[defines.characters]]
+id = "BattleNetwork5.TinHawk.Enemy"
+path = "character"
+
+[dependencies]
+libraries = ["BattleNetwork.Assets", "dev.konstinople.library.field_math"]

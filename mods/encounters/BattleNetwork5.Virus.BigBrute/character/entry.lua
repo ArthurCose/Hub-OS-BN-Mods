@@ -58,7 +58,7 @@ local RANK_TO_PALETTE = apply_additional_ranks({
     [Rank.V3] = Resources.load_texture("v3.palette.png"),
     [Rank.V4] = Resources.load_texture("v4.palette.png"),
     [Rank.V5] = Resources.load_texture("v5.palette.png"),
-    -- [Rank.V6] = Resources.load_texture("v6.palette.png"),
+    [Rank.V6] = Resources.load_texture("v6.palette.png"),
 })
 
 ---@param entity Entity
@@ -262,7 +262,7 @@ function character_init(character)
     local rank = character:rank()
 
     character:set_name("BigBrute")
-    character:set_height(60)
+    character:set_height(48)
     character:set_health(RANK_TO_HP[rank] or RANK_TO_HP[Rank.V1])
 
     character:set_texture(TEXTURE)
