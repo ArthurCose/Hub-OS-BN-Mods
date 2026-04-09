@@ -24,6 +24,8 @@ local function track(entity, aug_owner, cleanup)
         :intercept_action(function(action)
             if TurnGauge.frozen() == true then return action end
 
+            cleanup()
+
             local action_owner = action:owner()
             local rush_action = Action.new(aug_owner)
 
@@ -45,8 +47,6 @@ local function track(entity, aug_owner, cleanup)
             end
 
             rush_action.on_execute_func = function()
-                cleanup()
-
                 ChipNaviLib.exit(aug_owner, function()
                     ChipNaviLib.delay_for_swap(function()
                         local rush_artifact = Artifact.new()

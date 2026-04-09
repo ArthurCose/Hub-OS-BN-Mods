@@ -1,3 +1,4 @@
+---@type BattleNetwork6.Libraries.ChipNavi
 local ChipNaviLib = require("BattleNetwork6.Libraries.ChipNavi")
 
 function debug_print(...)
@@ -22,152 +23,142 @@ local function track(entity, aug_owner, cleanup)
         :require_card_not_class(CardClass.Standard)
         :require_card_not_class(CardClass.Recipe)
         :require_card_not_class(CardClass.Dark)
-        :intercept_action(function(action)
-            if TurnGauge.frozen() then return action end
-
-            local action_owner = action:owner()
-            local beat_action = Action.new(aug_owner)
-
-            local beat_card_props = CardProperties.new()
-
-            beat_card_props.time_freeze = true
-            beat_card_props.short_name = "Beat"
-            beat_card_props.prevent_time_freeze_counter = true
-
-            beat_action:set_card_properties(beat_card_props)
-
-            beat_action:set_lockout(ActionLockout.new_sequence())
-
-            local step = beat_action:create_step()
-
-            local time = 0
-            step.on_update_func = function()
-                time = time + 1
-            end
+        :intercept_action(function(stolen_action)
+            if TurnGauge.frozen() then return stolen_action end
 
             cleanup()
 
-            beat_action.on_execute_func = function()
-                ChipNaviLib.exit(aug_owner, function()
-                    ChipNaviLib.delay_for_swap(function()
-                        local beat_artifact = Artifact.new()
-                        local beat_sprite = beat_artifact:sprite()
-                        local beat_anim = beat_artifact:animation()
+            local action_owner = stolen_action:owner()
+            local beat_action = Action.new(aug_owner)
+            beat_action:set_lockout(ActionLockout.new_sequence())
 
-                        beat_artifact:set_facing(action_owner:facing_away())
+            local beat_card_props = CardProperties.new()
+            beat_card_props.time_freeze = true
+            beat_card_props.short_name = "Beat"
+            beat_card_props.prevent_time_freeze_counter = true
+            beat_action:set_card_properties(beat_card_props)
 
-                        beat_artifact:show_shadow(false)
+            -- create beat
+            local beat = Artifact.new()
+            beat:set_shadow(SHADOW_TEXTURE)
+            beat:set_texture(TEXTURE)
 
-                        beat_artifact.on_spawn_func = function()
-                            Resources.play_audio(DIVE_AUDIO)
-                        end
+            local beat_anim = beat:animation()
+            beat_anim:load(ANIM_PATH)
 
-                        local loop_timer = 0
-                        local spawn_loops = 8
-                        local escape_elevation = 256
-                        local goal_elevation = action_owner:height() + 12
+            -- beat target data
+            local target_tile = action_owner:current_tile()
+            local initial_elevation = 128
+            local goal_elevation = action_owner:height() + 12
+            local initial_offset_x = -Tile:width() * Field.width()
 
-                        beat_artifact:set_elevation(128)
+            beat:set_elevation(initial_elevation)
 
-                        local hovering = false
-                        local begin_dive = false
-                        local begin_hover = false
-                        local begin_ascent = false
-                        local start_loop_timer = false
+            beat.on_spawn_func = function()
+                beat:set_facing(action_owner:facing_away())
+                Resources.play_audio(DIVE_AUDIO)
 
-                        local target_tile = action_owner:current_tile()
-                        local beat_spawn_tile = Field.tile_at(0, target_tile:y())
-                        if aug_owner:current_tile():x() > target_tile:x() then
-                            beat_spawn_tile = Field.tile_at(Field.width() - 1, target_tile:y())
-                        end
+                if beat:facing() == Direction.Left then
+                    initial_offset_x = -initial_offset_x
+                end
 
-                        beat_sprite:set_texture(TEXTURE)
-                        beat_artifact:set_shadow(SHADOW_TEXTURE)
+                beat:set_offset(initial_offset_x, 0)
+            end
 
-                        beat_anim:load(ANIM_PATH)
-                        beat_anim:set_state("SPAWN")
-                        beat_anim:set_playback(Playback.Loop)
-                        beat_anim:on_complete(function()
-                            if spawn_loops == 0 then
-                                beat_anim:set_state("DIVE")
-                                beat_anim:set_playback(Playback.Once)
-                                beat_artifact:teleport(beat_spawn_tile)
-                                beat_artifact:set_elevation(128)
-                                begin_dive = true
-                                beat_artifact:show_shadow(true)
-                            else
-                                spawn_loops = spawn_loops - 1
-                            end
-                        end)
+            -- building action steps
+            ChipNaviLib.create_exit_step(beat_action, aug_owner)
+            ChipNaviLib.create_delay_step(beat_action, 30)
 
-                        beat_artifact.on_update_func = function(self)
-                            if start_loop_timer == true then loop_timer = loop_timer + 1 end
+            local spawn_step = beat_action:create_step()
+            local spawn_loops = 8
+            spawn_step.on_update_func = function()
+                if action_owner:deleted() then
+                    beat_action:end_action()
+                    return
+                end
 
-                            if begin_dive == false then return end
+                target_tile = action_owner:current_tile()
 
-                            if self:elevation() > goal_elevation then
-                                self:set_elevation(math.max(goal_elevation, self:elevation() - 4))
-                            end
-
-                            if begin_ascent == true then
-                                if beat_anim:state() ~= "ESCAPE" then return end
-                                if self:elevation() < escape_elevation then
-                                    self:set_elevation(self:elevation() + 8)
-                                else
-                                    self:erase()
-                                    beat_action:end_action()
-                                end
-                                return
-                            end
-
-                            if hovering == true then
-                                if loop_timer < 60 then return end
-
-                                hovering = false
-                                begin_ascent = true
-
-                                beat_anim:set_state("TAKEOFF")
-                                beat_anim:on_complete(function()
-                                    beat_anim:set_state("ESCAPE")
-                                    beat_anim:set_playback(Playback.Loop)
-                                end)
-                                return
-                            end
-
-                            if self:current_tile() ~= target_tile then
-                                if not self:is_sliding() then self:slide(self:get_tile(self:facing(), 1), 4) end
-                                return
-                            else
-                                if hovering == false and begin_hover == false then
-                                    begin_hover = true
-                                end
-                            end
-
-                            if begin_hover == false then return end
-
-                            begin_hover = false
-                            hovering = true
-
-                            Resources.play_audio(GRAB_AUDIO)
-
-                            beat_anim:set_state("HOVER")
-                            beat_anim:set_playback(Playback.Loop)
-                            beat_anim:on_complete(function()
-                                start_loop_timer = true
-                            end)
-                        end
-
-                        beat_artifact.can_move_to_func = function()
-                            return true
-                        end
-
-                        beat_action.on_action_end_func = function()
-                            ChipNaviLib.enter(aug_owner, function() end)
-                        end
-
-                        Field.spawn(beat_artifact, aug_owner:current_tile())
-                    end)
+                beat_anim:set_state("SPAWN")
+                beat_anim:set_playback(Playback.Loop)
+                beat_anim:on_complete(function()
+                    if spawn_loops == 0 then
+                        beat_anim:set_state("DIVE")
+                        beat_anim:set_playback(Playback.Once)
+                    else
+                        spawn_loops = spawn_loops - 1
+                    end
                 end)
+
+                Field.spawn(beat, target_tile)
+
+                spawn_step:complete_step()
+            end
+
+            local dive_step = beat_action:create_step()
+            local dive_time = 0
+            dive_step.on_update_func = function()
+                dive_time = dive_time + 1
+                local progress = dive_time / 32
+                beat:set_offset(initial_offset_x * (1 - progress), 0)
+                beat:set_elevation(
+                    initial_elevation +
+                    (goal_elevation - initial_elevation) * math.sin(progress * math.pi * 0.5)
+                )
+
+                if progress < 1 then
+                    return
+                end
+
+                dive_step:complete_step()
+
+                Resources.play_audio(GRAB_AUDIO)
+
+                beat_anim:set_state("HOVER")
+                beat_anim:set_playback(Playback.Loop)
+            end
+
+            local hover_step = beat_action:create_step()
+            local hover_time = 0
+            hover_step.on_update_func = function()
+                hover_time = hover_time + 1
+
+                if hover_time < 60 then
+                    return
+                end
+
+                hover_step.on_update_func = nil
+
+                beat_anim:set_state("TAKEOFF")
+                beat_anim:on_complete(function()
+                    beat_anim:set_state("ESCAPE")
+                    beat_anim:set_playback(Playback.Loop)
+                    hover_step:complete_step()
+                end)
+            end
+
+            local escape_step = beat_action:create_step()
+            local escape_time = 0
+            escape_step.on_update_func = function()
+                escape_time = escape_time + 1
+                local progress = escape_time / 32
+                beat:set_offset(-initial_offset_x * progress, 0)
+                beat:set_elevation(
+                    goal_elevation +
+                    (initial_elevation - goal_elevation) * math.sin(progress * math.pi * 0.5)
+                )
+
+                if progress < 1 then
+                    return
+                end
+
+                escape_step:complete_step()
+            end
+
+            ChipNaviLib.create_enter_step(beat_action, aug_owner)
+
+            beat_action.on_action_end_func = function()
+                beat:delete()
             end
 
             aug_owner:queue_action(beat_action)
