@@ -133,7 +133,7 @@ function Lib.sync_enemy_health(entity, encounter, data)
     entity:set_health(data.health)
   end
 
-  encounter:on_battle_end(function()
+  local function send_health_update()
     local health = 0
 
     if not entity:deleted() then
@@ -141,7 +141,13 @@ function Lib.sync_enemy_health(entity, encounter, data)
     end
 
     encounter:send_to_server({ health = health })
-  end)
+  end
+
+  local artifact = Artifact.new()
+  local component = artifact:create_component(Lifetime.CardSelectOpen)
+  component.on_update_func = send_health_update
+
+  encounter:on_battle_end(send_health_update)
 end
 
 ---@param encounter Encounter
