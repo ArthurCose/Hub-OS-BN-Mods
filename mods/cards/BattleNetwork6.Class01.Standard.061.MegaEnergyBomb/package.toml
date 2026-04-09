@@ -1,0 +1,14 @@
+[package]
+category = "card"
+id = "BattleNetwork6.Class01.Standard.061.MegaEnergyBomb"
+name = "MgEnBom"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["G", "M", "O", "*"]
+damage = 60
+hit_flags = ["Flinch", "PierceGround"]
+description = "Bomb hits 3 times 3sq ahead"
+limit = 4
+
+[dependencies]
+cards = ["BattleNetwork6.Class01.Standard.060.EnergyBomb"]

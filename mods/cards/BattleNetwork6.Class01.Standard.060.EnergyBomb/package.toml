@@ -1,0 +1,14 @@
+[package]
+category = "card"
+id = "BattleNetwork6.Class01.Standard.060.EnergyBomb"
+name = "EnergBom"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["C", "K", "V", "*"]
+damage = 40
+hit_flags = ["Flinch", "PierceGround"]
+description = "Bomb hits 3 times 3sq ahead"
+limit = 5
+
+[dependencies]
+libraries = ["BattleNetwork.Assets", "dev.konstinople.library.bomb"]

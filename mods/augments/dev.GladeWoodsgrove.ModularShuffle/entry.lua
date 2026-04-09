@@ -128,7 +128,7 @@ function augment_init(augment)
       -- complete
       player:set_card_selection_blocked(false)
 
-      if used_count > augment:level() then
+      if used_count >= augment:level() then
         animation:set_state("DISABLED")
       else
         animation:set_state("DEFAULT")
