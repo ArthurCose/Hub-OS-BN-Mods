@@ -25,6 +25,7 @@ function card_init(actor, props)
 		local anubis = Obstacle.new(Team.Other)
 		anubis:set_facing(user:facing())
 		anubis:set_texture(ANUBIS_TEXTURE)
+		anubis:set_height(45)
 		anubis:sprite():set_layer(-1)
 
 		local anim = anubis:animation()
@@ -84,7 +85,7 @@ function card_init(actor, props)
 		local enemy_poisoned = {}
 
 		local enemies = Field.find_characters(function(entity)
-			if entity:team() ~= user:team() then
+			if entity:team() ~= user:team() or entity:team() == Team.Other then
 				auxprop_array[#auxprop_array + 1] = AuxProp.new()
 						:drain_health(1)
 						:require_interval(DRAIN_RATE)
@@ -96,6 +97,7 @@ function card_init(actor, props)
 
 		local timer = 3000
 		local smoke_spawned = false
+		local team = user:team()
 
 		anubis.on_update_func = function(self)
 			timer = timer - 1
@@ -130,14 +132,14 @@ function card_init(actor, props)
 				for j = 0, Field.height() - 1, 1 do
 					local tile = Field.tile_at(i, j)
 
-					if tile and tile:team() ~= user:team() and tile:is_edge() == false then
+					if tile and (tile:team() ~= team or tile:team() == Team.Other) and not tile:is_edge() then
 						poisoned_tiles[#poisoned_tiles + 1] = tile
 					end
 				end
 			end
 
 			Field.find_characters(function(entity)
-				if entity:team() ~= user:team() then
+				if not entity:is_team(team) then
 					for _, enemy in ipairs(enemies) do
 						if entity:id() == enemy:id() then
 							return false
@@ -163,21 +165,22 @@ function card_init(actor, props)
 					goto continue
 				end
 
-				if enemy:current_tile():team() ~= user:team() and not enemy_poisoned[i] then
+				local tile_team = enemy:current_tile():team()
+				local enemy_tile_is_enemy_team = tile_team ~= team or tile_team == Team.Other
+
+				if enemy_tile_is_enemy_team and not enemy_poisoned[i] then
 					enemy:add_aux_prop(auxprop_array[i])
 					enemy_poisoned[i] = true
-				else
-					if enemy_poisoned[i] and enemy:current_tile():team() == user:team() then
-						enemy_poisoned[i] = false
-						enemy:remove_aux_prop(auxprop_array[i])
-					end
+				elseif enemy_poisoned[i] and not enemy_tile_is_enemy_team then
+					enemy_poisoned[i] = false
+					enemy:remove_aux_prop(auxprop_array[i])
 				end
 
 				::continue::
 			end
 
 			if smoke_spawned == false then
-				local smoke = Poof.new(user:team())
+				local smoke = Poof.new()
 				local smoke_sprite = smoke:sprite()
 				local smoke_animation = smoke:animation()
 				smoke_sprite:set_texture(SMOKE_TEXTURE)
@@ -196,16 +199,22 @@ function card_init(actor, props)
 					for y = 0, Field.height() - 1, 1 do
 						local tile = Field.tile_at(x, y)
 
-						if tile and tile:team() ~= user:team() and not tile:is_edge() and
-								tile ~= self:current_tile() then
+						if
+								tile and
+								(tile:team() ~= team or tile:team() == Team.Other) and
+								not tile:is_edge() and
+								tile ~= self:current_tile()
+						then
 							enemy_tiles[#enemy_tiles + 1] = tile
 						end
 					end
 				end
 
-				local random_index = math.random(1, #enemy_tiles)
-				Field.spawn(smoke, enemy_tiles[random_index])
-				smoke_spawned = true
+				if #enemy_tiles > 0 then
+					local random_index = math.random(1, #enemy_tiles)
+					Field.spawn(smoke, enemy_tiles[random_index])
+					smoke_spawned = true
+				end
 			end
 
 			if shake then
