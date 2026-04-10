@@ -5,11 +5,12 @@ local TurnBasedLib = require("dev.konstinople.library.turn_based")
 
 local battle_helpers = require("battle_helpers.lua")
 
-local wave_texture = Resources.load_texture("shockwave.png")
-local wave_sfx = bn_assets.load_audio("shockwave.ogg")
-local guard_hit_effect_texture = bn_assets.load_texture("shield_impact.png")
-local guard_hit_effect_animation_path = bn_assets.fetch_animation_path("shield_impact.animation")
-local tink_sfx = bn_assets.load_audio("guard.ogg")
+local WAVE_TEXTURE = Resources.load_texture("shockwave.png")
+local WAVE_ANIM_PATH = "shockwave.animation"
+local WAVE_SFX = bn_assets.load_audio("shockwave.ogg")
+local GUARD_HIT_TEXTURE = bn_assets.load_texture("shield_impact.png")
+local GUARD_HIT_ANIM_PATH = bn_assets.fetch_animation_path("shield_impact.animation")
+local TINK_SFX = bn_assets.load_audio("guard.ogg")
 
 local function debug_print(text)
     --print("[mettaur] " .. text)
@@ -44,8 +45,8 @@ function character_init(self, character_info)
     animation:set_state("IDLE")
     animation:set_playback(Playback.Loop)
     self.frames_between_actions = character_info.move_delay
-    self.cascade_frame_index = character_info.cascade_frame --lower = faster shockwaves
-    self.shockwave_animation = character_info.shockwave_animation
+    self.cascade_delay = character_info.cascade_delay               --lower = faster shockwaves
+    self.shockwave_frame_time = character_info.shockwave_frame_time --lower = faster shockwaves
     self.shockwave_damage = character_info.damage
     self.can_guard = character_info.can_guard
     self.replacement_panel = character_info.replacement_panel
@@ -150,9 +151,9 @@ function begin_guard(character)
             defense:set_responded()
             defense:block_damage()
             if attacker_hit_props.damage > 0 then
-                Resources.play_audio(tink_sfx, AudioBehavior.Default)
-                battle_helpers.spawn_visual_artifact(character, character:current_tile(), guard_hit_effect_texture,
-                    guard_hit_effect_animation_path, "DEFAULT", 0, -30)
+                Resources.play_audio(TINK_SFX, AudioBehavior.Default)
+                battle_helpers.spawn_visual_artifact(character, character:current_tile(), GUARD_HIT_TEXTURE,
+                    GUARD_HIT_ANIM_PATH, "DEFAULT", 0, -30)
             end
         end
         character:add_defense_rule(character.guarding_defense_rule)
@@ -234,8 +235,7 @@ function action_shockwave(character)
         end)
         self:on_anim_frame(12, function()
             local tile = character:get_tile(facing, 1)
-            spawn_shockwave(character, tile, facing, character.shockwave_damage, wave_texture,
-                character.shockwave_animation, wave_sfx, character.cascade_frame_index, character.replacement_panel)
+            spawn_shockwave(character, tile, facing)
         end)
         self:on_anim_frame(13, function()
             character:set_counterable(false)
@@ -244,15 +244,36 @@ function action_shockwave(character)
     return action
 end
 
-function spawn_shockwave(owner, tile, direction, damage, wave_texture, wave_animation, wave_sfx, cascade_frame_index,
-                         new_tile_state)
+function spawn_shockwave(owner, tile, direction)
     local team = owner:team()
-    local cascade_frame = cascade_frame_index
-    local spawn_next
-    spawn_next = function()
-        if not tile:is_walkable() then return end
+    local damage = owner.shockwave_damage
+    local context = owner:context()
+    local cascade_delay = owner.cascade_delay
+    local new_tile_state = owner.replacement_panel
 
-        Resources.play_audio(wave_sfx, AudioBehavior.Default)
+    local frame_data = {}
+
+    for i = 1, 5 do
+        local frame_time = owner.shockwave_frame_time
+
+        if i >= 4 and frame_time < 5 then
+            frame_time = frame_time + 1
+        end
+
+        frame_data[i] = { i, frame_time }
+    end
+
+    local function spawn_next()
+        if not tile or not tile:is_walkable() then return end
+
+        if tile:state() == new_tile_state and new_tile_state == TileState.Cracked then
+            tile:set_state(TileState.Broken)
+            return
+        elseif new_tile_state then
+            tile:set_state(new_tile_state)
+        end
+
+        Resources.play_audio(WAVE_SFX, AudioBehavior.Default)
 
         local spell = Spell.new(team)
         spell:set_facing(direction)
@@ -261,30 +282,38 @@ function spawn_shockwave(owner, tile, direction, damage, wave_texture, wave_anim
             damage,
             Hit.Flinch | Hit.Flash,
             Element.None,
-            owner:context(),
+            context,
             Drag.new()
         ))
 
         local sprite = spell:sprite()
-        sprite:set_texture(wave_texture)
+        sprite:set_texture(WAVE_TEXTURE)
         sprite:set_layer(-1)
 
         local animation = spell:animation()
-        animation:load(wave_animation)
-        animation:set_state("DEFAULT")
+        animation:load(WAVE_ANIM_PATH)
+        animation:set_state("DEFAULT", frame_data)
         animation:apply(sprite)
+        animation:on_complete(function()
+            spell:erase()
+        end)
 
-        animation:on_frame(cascade_frame, function()
-            tile = tile:get_tile(direction, 1)
-            spawn_next()
-        end, true)
-        animation:on_complete(function() spell:erase() end)
-
+        local next_spawn_delay = cascade_delay
         spell.on_update_func = function()
-            spell:current_tile():attack_entities(spell)
-            if new_tile_state then
-                spell:current_tile():set_state(new_tile_state)
+            next_spawn_delay = next_spawn_delay - 1
+            if next_spawn_delay == 0 then
+                tile = spell:get_tile(spell:facing(), 1)
+                spawn_next()
             end
+
+            local current_tile = spell:current_tile()
+
+            if not current_tile:is_walkable() then
+                spell:delete()
+                return
+            end
+
+            spell:attack_tile()
         end
 
         Field.spawn(spell, tile)
