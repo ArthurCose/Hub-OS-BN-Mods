@@ -129,6 +129,10 @@ end
 ---@param encounter Encounter
 ---@param data Liberation.EncounterData
 function Lib.sync_enemy_health(entity, encounter, data)
+  if data.max_health then
+    entity:boost_max_health(data.max_health - entity:max_health())
+  end
+
   if data.health then
     entity:set_health(data.health)
   end
