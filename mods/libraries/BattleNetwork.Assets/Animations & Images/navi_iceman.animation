@@ -1,4 +1,4 @@
-imagePath="battle_compressed.png"
+imagePath="C:/Users/seven/OneDrive/Documents/My Games/Hub OS/mods/libraries/BattleNetwork.Assets/Animations & Images/navi_iceman.png"
 
 animation state="CHARACTER_IDLE"
 frame duration="0.05" x="120" y="92" w="25" h="33" originx="13" originy="30" flipx="0" flipy="0"

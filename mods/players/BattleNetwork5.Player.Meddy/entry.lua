@@ -44,7 +44,7 @@ function player_init(player)
 
         local boom = Spell.new(player:team())
         boom:set_facing(player:facing())
-        local hit_props = HitProps.new(math.min(5, player:attack_level()) * 20, Hit.Flinch | Hit.Flash, Element.None,
+        local hit_props = HitProps.new(45 + math.min(5, player:attack_level()) * 15, Hit.Flinch | Hit.Flash, Element.None,
             player:context())
         -- 50% chance of an effect
         --local rng = math.random(1, 42)
@@ -160,8 +160,8 @@ function player_init(player)
         Field.spawn(spell, tile)
     end
 
-    -- Charge time 90f - 70f
-    player.calculate_charge_time_func = function(player) return 95 - player:charge_level() * 5 end
+    -- Charge time 85f - 65f
+    player.calculate_charge_time_func = function(player) return 90 - player:charge_level() * 5 end
 
     player.charged_attack_func = function(player)
         local setup_action = Action.new(player)
@@ -213,9 +213,10 @@ function player_init(player)
     player.special_attack_func = function()
         if special then
             local card_props = CardProperties.from_package("LDR100.card.stnd.14.BadMedcn")
-            card_props.damage = player:attack_level() * 10
+            card_props.damage = 50 + player:attack_level() * 10
             -- Needed so it doesnt inherit the usual properties
-            card_props.hit_flags = card_props.hit_flags | Hit.NoCounter
+            card_props.hit_flags = card_props.hit_flags | Hit.NoCounter | Hit.VirusLDR
+            card_props.status_durations[Hit.VirusLDR] = 300
             special = false
             return Action.from_card(player, card_props)
         end

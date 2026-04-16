@@ -22,6 +22,8 @@ local CHAOS_STAGE_TILE_POOL = {
   TileState.Sol,
   TileState.Eclipse,
   TileState.Weak,
+  TileState.Conc,
+  TileState.GohanMagnet,
 }
 local GENERATION_SFX = require("BattleNetwork.Assets").load_audio("confirm_chime.ogg")
 

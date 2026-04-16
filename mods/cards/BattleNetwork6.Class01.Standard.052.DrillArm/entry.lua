@@ -26,6 +26,7 @@ local function attack(user, hit_props, spells)
 
     Field.spawn(hit_effect, other:current_tile())
   end
+  local time = 0
 
   spell.on_update_func = function(self)
     self:attack_tiles(
@@ -34,6 +35,10 @@ local function attack(user, hit_props, spells)
         self:get_tile(facing, 1)
       }
     )
+    time = time + 1
+    if time >= 10 then
+      self:erase()
+    end
   end
 
   table.insert(spells, spell)
@@ -102,12 +107,6 @@ function card_init(user, props)
     end
 
     Resources.play_audio(AUDIO)
-  end
-
-  action.on_action_end_func = function()
-    for i = 1, #spells, 1 do
-      spells[i]:erase()
-    end
   end
 
   return action

@@ -53,8 +53,32 @@ function Lib.apply_spawn_positions_for_terrain(encounter, terrain)
     }
   end
 
+  -- resolve valid positions
+  local valid_positions = {}
+
+  for i = 1, #spawn_positions do
+    local position = spawn_positions[i]
+    local tile = Field.tile_at(position[1], position[2])
+
+    if tile and not tile:is_reserved() and tile:state() == TileState.Normal then
+      valid_positions[#valid_positions + 1] = position
+    end
+  end
+
+  if #valid_positions == 0 then
+    -- loosen requirements
+    for i = 1, #spawn_positions do
+      local position = spawn_positions[i]
+      local tile = Field.tile_at(position[1], position[2])
+
+      if tile and not tile:is_reserved() then
+        valid_positions[#valid_positions + 1] = position
+      end
+    end
+  end
+
   for i = 0, encounter:player_count() - 1 do
-    local position = spawn_positions[i % #spawn_positions + 1]
+    local position = valid_positions[i % #valid_positions + 1]
     encounter:spawn_player(i, position[1], position[2])
   end
 end
@@ -155,8 +179,30 @@ function Lib.sync_enemy_health(entity, encounter, data)
 end
 
 ---@param encounter Encounter
+function Lib.pause_on_end(encounter)
+  encounter:on_battle_end(function()
+    -- pause everything at battle end
+    local dummy = Artifact.new()
+    local action = Action.new(dummy)
+    action:set_lockout(ActionLockout.new_sequence())
+
+    -- lock indefinitely
+    action:create_step()
+
+    local card_properties = CardProperties.new()
+    card_properties.time_freeze = true
+    card_properties.skip_time_freeze_intro = true
+    action:set_card_properties(card_properties)
+
+    dummy:queue_action(action)
+    Field.spawn(dummy, 0, 0)
+  end)
+end
+
+---@param encounter Encounter
 ---@param data Liberation.EncounterData
 function Lib.init(encounter, data)
+  Lib.pause_on_end(encounter)
   Lib.resolve_spectators(encounter, data)
   Lib.apply_spawn_positions_for_terrain(encounter, data.terrain)
   Lib.apply_terrain(data.terrain)

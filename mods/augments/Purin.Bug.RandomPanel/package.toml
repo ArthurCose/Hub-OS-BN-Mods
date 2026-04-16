@@ -29,5 +29,7 @@ tile_states = [
     "LDR100.TileStates.Sol",
     "LDR100.TileStates.Eclipse",
     "Purin.TileStates.Weak",
+    "Purin.TileStates.Conc",
+    "iSsjGohan.TileStates.Magnet",
 ]
 libraries = ["BattleNetwork.Assets"]

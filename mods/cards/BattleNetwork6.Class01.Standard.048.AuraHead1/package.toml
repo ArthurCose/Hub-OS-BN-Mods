@@ -1,0 +1,18 @@
+[package]
+category = "card"
+id = "BattleNetwork6.Class01.Standard.048.AuraHead1"
+name = "AuraHed1"
+long_name = "Aura Head 1"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["B", "C", "D"]
+damage = 130
+element = "break"
+description = "A flying head with 2spc tail"
+long_description = "Fires a Break-element projectile up to three squares ahead. Upon hitting a target, travels one tile further and stops. Having a Barrier or Aura will increase damage by +50, though this boost is not visible."
+limit = 4
+card_class = "standard"
+hit_flags = ["Flinch", "Flash", "PierceGuard"]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]

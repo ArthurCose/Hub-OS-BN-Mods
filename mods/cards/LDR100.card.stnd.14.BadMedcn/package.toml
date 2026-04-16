@@ -19,7 +19,7 @@ tags = ["LDR"]
 
 [dependencies]
 libraries = ["BattleNetwork.Assets"]
-statuses = ["BattleNetwork6.Statuses.Bubble"]
+statuses = ["BattleNetwork6.Statuses.Bubble", "LDR100.Statuses.Virus"]
 tile_states = ["LDR100.TileStates.Sword", "LDR100.TileStates.Shield", "LDR100.TileStates.Salve", "BattleNetwork6.TileStates.Holy",
 "LDR100.TileStates.Sol", "LDR100.TileStates.Eclipse", "BattleNetwork6.TileStates.Poison", "dev.GladeWoodsgrove.TileStates.SwordTrap"]
 cards = ["BattleNetwork5.Medicine.Pink", "LDR100.card.stnd.45.Upgrader"]

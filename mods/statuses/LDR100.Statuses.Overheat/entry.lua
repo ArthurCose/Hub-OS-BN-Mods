@@ -53,7 +53,7 @@ function status_init(status)
   local time = 32
   local volcCD = 0
   component.on_update_func = function()
-    if entity:remaining_status_time(Hit.Flash) <= 0 then
+    if entity:remaining_status_time(Hit.Flash) <= 0 and entity:remaining_status_time(Hit.Invincible) <= 0 then
       local progress = math.abs(time % 64 - 32) / 32
       time = time + 1
 

@@ -36,7 +36,7 @@ function status_init(status)
   local time = 32
 
   component.on_update_func = function()
-    if entity:remaining_status_time(Hit.Flash) <= 0 then
+    if entity:remaining_status_time(Hit.Flash) <= 0 and entity:remaining_status_time(Hit.Invincible) <= 0 then
       local progress = math.abs(time % 64 - 32) / 32
 
       sprite:set_color_mode(ColorMode.Add)
@@ -105,7 +105,10 @@ function status_init(status)
     end
 
     if entity:current_tile():state() == TileState.Poison then
-      hit_props.damage = math.floor(hit_props.damage * 1.25)
+      local toxic_prop = AuxProp.new()
+        :increase_hit_damage(hit_props.damage//4)
+        :once()
+      entity:add_aux_prop(toxic_prop)
     end
 
     return hit_props
