@@ -116,7 +116,7 @@ function Ai:_create_component()
   local plans_attempted = {}
 
   self._component.on_update_func = function()
-    if self._entity:has_actions() then
+    if self._entity:has_actions() or self._entity:is_inactionable() then
       return
     end
 

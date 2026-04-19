@@ -1,4 +1,4 @@
-imagePath="C:\Users\seven\OneDrive\Documents\My Games\Hub OS\mods\libraries\BattleNetwork.Assets\Animations & Images\AuraHead.png"
+imagePath="C:\Users\seven\OneDrive\Documents\My Games\Hub OS\mods\libraries\BattleNetwork.Assets\Animations & Images\AuraHead_greyscale.png"
 
 animation state="CHARACTER_IDLE_AURA"
 frame duration="0.05" x="92" y="2" w="32" h="40" originx="16" originy="35" flipx="0" flipy="0"
@@ -16,4 +16,4 @@ animation state="HEAD_ATTACK"
 frame duration="0.017" x="40" y="2" w="48" h="52" originx="32" originy="47" flipx="0" flipy="0"
 
 animation state="AURA_HEAD_CHIP"
-frame duration="0.017" x="40" y="2" w="48" h="52" originx="24" originy="16" flipx="0" flipy="0"
+frame duration="0.017" x="40" y="2" w="48" h="52" originx="16" originy="20" flipx="0" flipy="0"

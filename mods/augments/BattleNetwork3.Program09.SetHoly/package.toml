@@ -6,10 +6,10 @@ description = "Own pnls become Holy!"
 colors = [ "green" ]
 flat = true
 shape = [
+  [ 0, 0, 0, 0, 0 ],
+  [ 0, 1, 0, 1, 0 ],
   [ 0, 1, 1, 1, 0 ],
-  [ 0, 1, 1, 1, 0 ],
-  [ 0, 1, 1, 1, 0 ],
-  [ 0, 0, 1, 0, 0 ],
+  [ 0, 1, 0, 1, 0 ],
   [ 0, 0, 0, 0, 0 ]
 ]
 tags = [
@@ -22,9 +22,6 @@ byproducts = [
 ]
 
 [dependencies]
-tile_states = [
-    "BattleNetwork6.TileStates.Holy"
-]
-augments = [
-    "BattleNetwork3.Bugs.PanelBug"
-]
+tile_states = [ "BattleNetwork6.TileStates.Holy" ]
+augments = [ "BattleNetwork3.Bugs.PanelBug" ]
+libraries = ["dev.konstinople.library.stage_augment"]

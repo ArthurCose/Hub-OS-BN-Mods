@@ -1,38 +1,97 @@
 local bn_assets = require("BattleNetwork.Assets")
 
-local SHOT_TEXTURE = bn_assets.load_texture("AuraHead.png")
+local SHOT_TEXTURE = bn_assets.load_texture("AuraHead_greyscale.png")
 local SHOT_ANIM_PATH = bn_assets.fetch_animation_path("AuraHead.animation")
 
 local AUDIO = bn_assets.load_audio("dust_chute2.ogg")
+local palette1 = bn_assets.load_texture("palette_aurahead_1.png")
+local palette2 = bn_assets.load_texture("palette_aurahead_2.png")
+local palette3 = bn_assets.load_texture("palette_aurahead_3.png")
+local palette4 = bn_assets.load_texture("palette_aurahead_4.png")
+local palette5 = bn_assets.load_texture("palette_aurahead_5.png")
+local palette6 = bn_assets.load_texture("palette_aurahead_6.png")
+
+local function includes(list, value)
+	for _, v in ipairs(list) do
+		if v == value then
+			return true
+		end
+	end
+
+	return false
+end
 
 function card_init(user, props)
 	local action = Action.new(user, "CHARACTER_SHOOT")
 
-	local frame_times = { { 1, 2 }, { 1, 32 } }
+	local is_recipe = props.card_class == CardClass.Recipe
+
+	local palettes = { palette1, palette2, palette3, palette4, palette5, palette6 }
+	local palette_index = 1
+
+	local frame_times = { { 1, 1 }, { 2, 2 }, { 3, 2 }, { 4, 25 } }
+
+	local projectiles_spawned = 0
+
+	if is_recipe then
+		frame_times = {
+			{ 1, 1 }, { 2, 2 }, { 3, 2 }, { 4, 10 },
+			{ 1, 1 }, { 2, 2 }, { 3, 2 }, { 4, 10 },
+			{ 1, 1 }, { 2, 2 }, { 3, 2 }, { 4, 10 },
+			{ 1, 1 }, { 2, 2 }, { 3, 2 }, { 4, 10 },
+			{ 1, 1 }, { 2, 2 }, { 3, 2 }, { 4, 10 },
+			{ 4, 25 }
+		}
+	else
+		if includes(props.tags, "AURAHEAD_PALETTE_2") then
+			palette_index = 2
+		elseif includes(props.tags, "AURAHEAD_PALETTE_3") then
+			palette_index = 3
+		elseif includes(props.tags, "AURAHEAD_PALETTE_4") then
+			palette_index = 5
+		elseif includes(props.tags, "AURAHEAD_PALETTE_5") then
+			palette_index = 4
+		elseif includes(props.tags, "AURAHEAD_PALETTE_6") then
+			palette_index = 6
+		end
+	end
 
 	action:override_animation_frames(frame_times)
-	action:set_lockout(ActionLockout.new_animation())
+
+	if is_recipe then
+		action:create_step()
+		action:set_lockout(ActionLockout.new_sequence())
+	else
+		action:set_lockout(ActionLockout.new_animation())
+	end
+
 
 	local function create_projectile()
 		local spell = Spell.new(user:team())
-		spell:set_facing(user:facing())
-		spell:set_hit_props(
-			HitProps.from_card(
-				props,
-				user:context(),
-				Drag.None
-			)
-		)
 
-		local anim = spell:animation()
+		spell:set_facing(user:facing())
+
+		local hit_props = HitProps.from_card(props, user:context(), Drag.None)
+		if projectiles_spawned == 4 then hit_props.flags = hit_props.flags | Hit.Flash end
+
+		spell:set_hit_props(hit_props)
+
+		spell.on_spawn_func = function()
+			projectiles_spawned = projectiles_spawned + 1
+		end
+
 		spell:set_texture(SHOT_TEXTURE)
+
+		spell:set_palette(palettes[palette_index])
 
 		local buster_point = user:animation():get_point("BUSTER")
 		local origin = user:sprite():origin()
 		local fire_x = buster_point.x - origin.x + (21 - user:current_tile():width())
-		local fire_y = buster_point.y - origin.y
+		local fire_y = math.min(-25, buster_point.y - origin.y)
 
 		spell:set_offset(fire_x, fire_y)
+
+		local anim = spell:animation()
 
 		anim:load(SHOT_ANIM_PATH)
 		anim:set_state("AURA_HEAD_CHIP")
@@ -40,11 +99,23 @@ function card_init(user, props)
 		local move_index = 1
 		local flicker_rate = 3
 		local flicker_timer = 0
-		local move_speed_table = { 1, 3, 2 }
+		local move_speed_table = { 1, 4 }
 		local target_tile = user:get_tile(user:facing(), 3)
 
+		if is_recipe then
+			for x = 1, Field.width(), 1 do
+				local checktile = user:get_tile(user:facing(), x)
+				if not checktile then break end
+				if not checktile:is_edge() then goto continue end
+
+				target_tile = user:get_tile(user:facing(), x)
+
+				::continue::
+			end
+		end
+
 		spell.on_update_func = function(self)
-			self:attack_tile()
+			if flicker_timer == 0 then self:attack_tile() end
 
 			if self:is_moving() then return end
 
@@ -69,11 +140,13 @@ function card_init(user, props)
 			local dest = self:get_tile(spell:facing(), 1)
 
 			self:slide(dest, move_speed_table[move_index], function()
-				move_index = math.min(3, move_index + 1)
+				move_index = math.min(2, move_index + 1)
 			end)
 		end
 
 		spell.on_collision_func = function(self, other)
+			if flicker_timer > 0 then return end
+
 			local hit = bn_assets.HitParticle.new("BREAK", math.random(-4, 4), math.random(-8, 10))
 
 			Field.spawn(hit, other:current_tile())
@@ -97,15 +170,22 @@ function card_init(user, props)
 		if facing == Direction.Left then offset_sign = 1 end
 		-- [duration, offset_x][]
 		local offsets = {
-			{ 0,  offset_sign * 4 },
-			{ 0,  offset_sign * 5 },
-			{ 0,  offset_sign * 6 },
-			{ 31, offset_sign * 7 },
+			{ 2,  offset_sign * 4 },
+			{ 2,  offset_sign * 5 },
+			{ 2,  offset_sign * 6 },
+			{ 24, offset_sign * 7 },
 			{ 99, 0 }
 		}
 
+		if is_recipe then offsets[4][1] = 9 end
+
 		local offset_elapsed = 0
 		local offset_frame = 1
+
+		local function reset_values()
+			offset_frame = 1
+			offset_elapsed = 0
+		end
 
 		if user:has_defense(DefensePriority.Barrier) then props.damage = props.damage + 50 end
 
@@ -138,13 +218,35 @@ function card_init(user, props)
 
 		local buster_anim = buster:animation()
 		buster_anim:copy_from(user:animation())
-		buster_anim:set_state("BUSTER", { { 1, 2 }, { 1, 32 } })
+		buster_anim:set_state("BUSTER", frame_times)
 
-		buster_anim:on_frame(2, function()
-			Resources.play_audio(AUDIO)
+		action.on_animation_end_func = function()
+			action:end_action()
+		end
 
-			Field.spawn(create_projectile(), user:current_tile())
-		end)
+		if is_recipe then
+			for i = 2, 18, 4 do
+				self:on_anim_frame(i, function()
+					Resources.play_audio(AUDIO)
+
+					Field.spawn(create_projectile(), user:current_tile())
+				end)
+			end
+
+			for i = 5, 17, 4 do
+				self:on_anim_frame(i, function()
+					reset_values()
+
+					palette_index = math.min(#palettes, palette_index + 1)
+				end)
+			end
+		else
+			self:on_anim_frame(2, function()
+				Resources.play_audio(AUDIO)
+
+				Field.spawn(create_projectile(), user:current_tile())
+			end)
+		end
 	end
 	return action
 end

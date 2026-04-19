@@ -5,12 +5,21 @@ name = "SetMetal"
 description = "Panels become Metal!"
 flat = true
 colors = ["green"]
-shape = [
-    [0, 0, 0, 0, 0],
-    [0, 0, 0, 1, 0],
-    [0, 0, 1, 1, 0],
-    [0, 0, 1, 0, 0],
-    [0, 0, 0, 0, 0]
+shapes = [
+    [
+        [0, 0, 0, 0, 0],
+        [0, 0, 0, 1, 0],
+        [0, 1, 1, 1, 0],
+        [0, 0, 1, 0, 0],
+        [0, 0, 0, 0, 0]
+    ],
+    [
+        [0, 0, 0, 0, 0],
+        [0, 1, 0, 1, 0],
+        [0, 1, 1, 1, 0],
+        [0, 0, 0, 0, 0],
+        [0, 0, 0, 0, 0]
+    ]
 ]
 tags = ["BN3", "EXE3", "NCP"]
 byproducts = ["BattleNetwork3.Bugs.PanelBug"]

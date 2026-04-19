@@ -13,6 +13,7 @@ long_description = "Fires a Break-element projectile up to three squares ahead. 
 limit = 3
 card_class = "standard"
 hit_flags = ["Flinch", "Flash", "PierceGuard"]
+tags = ["AURAHEAD_PALETTE_2"]
 
 [dependencies]
 cards = ["BattleNetwork6.Class01.Standard.048.AuraHead1"]
