@@ -11,7 +11,7 @@ local ANIM_PATH = bn_assets.fetch_animation_path("bn6_rush.animation")
 
 local SHADOW_TEXTURE = bn_assets.load_texture("bomb_shadow.png")
 
-local APPEAR_AUDIO = bn_assets.load_audio("BlackWing_Appear.ogg")
+local APPEAR_AUDIO = bn_assets.load_audio("blackwing_appear.ogg")
 local BITE_AUDIO = bn_assets.load_audio("rush_bite.ogg")
 
 ---@param entity Entity

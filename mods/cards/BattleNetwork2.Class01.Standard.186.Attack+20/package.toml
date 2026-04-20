@@ -1,0 +1,17 @@
+[package]
+category = "card"
+id = "BattleNetwork2.Class01.Standard.186.Attack+20"
+past_ids = [
+  "BattleNetwork2.Class01.Standard.186.Attack+10",
+  "dev.konstinople.card.Atk+20"
+]
+name = "Atk+20"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["*"]
+damage = 0
+time_freeze = false
+element = "plus"
+description = "+20 for selected atk chip"
+can_boost = false
+limit = 1

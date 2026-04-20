@@ -1,15 +1,15 @@
 local bn_assets = require("BattleNetwork.Assets")
 
-local SHOT_TEXTURE = bn_assets.load_texture("AuraHead_greyscale.png")
-local SHOT_ANIM_PATH = bn_assets.fetch_animation_path("AuraHead.animation")
+local SHOT_TEXTURE = bn_assets.load_texture("aurahead.greyscale.png")
+local SHOT_ANIM_PATH = bn_assets.fetch_animation_path("aurahead.animation")
 
 local AUDIO = bn_assets.load_audio("dust_chute2.ogg")
-local palette1 = bn_assets.load_texture("palette_aurahead_1.png")
-local palette2 = bn_assets.load_texture("palette_aurahead_2.png")
-local palette3 = bn_assets.load_texture("palette_aurahead_3.png")
-local palette4 = bn_assets.load_texture("palette_aurahead_4.png")
-local palette5 = bn_assets.load_texture("palette_aurahead_5.png")
-local palette6 = bn_assets.load_texture("palette_aurahead_6.png")
+local palette1 = bn_assets.load_texture("aurahead.palette1.png")
+local palette2 = bn_assets.load_texture("aurahead.palette2.png")
+local palette3 = bn_assets.load_texture("aurahead.palette3.png")
+local palette4 = bn_assets.load_texture("aurahead.palette4.png")
+local palette5 = bn_assets.load_texture("aurahead.palette5.png")
+local palette6 = bn_assets.load_texture("aurahead.palette6.png")
 
 local function includes(list, value)
 	for _, v in ipairs(list) do
