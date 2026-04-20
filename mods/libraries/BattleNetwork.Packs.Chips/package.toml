@@ -5,7 +5,7 @@ name = "BN Chips"
 description = "Every chip in the BattleNetwork namespaces"
 
 [dependencies]
-cards = [
+libraries = [
   "BattleNetwork1.Packs.Chips",
   "BattleNetwork2.Packs.Chips",
   "BattleNetwork3.Packs.Chips",
