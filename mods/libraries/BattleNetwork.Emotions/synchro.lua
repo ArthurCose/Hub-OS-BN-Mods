@@ -31,6 +31,7 @@ local function animate_ring(self, player, ring_sprite, ring_anim)
 
   if ring_anim:state() ~= state then
     ring_anim:set_state(state)
+    ring_anim:set_playback(Playback.Loop)
   end
 
   if self.ring_offset then
