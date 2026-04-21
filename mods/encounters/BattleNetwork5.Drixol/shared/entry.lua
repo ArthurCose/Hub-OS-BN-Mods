@@ -85,6 +85,8 @@ local function create_attack_action(character, data)
     end
   end
 
+  local movement_target_tile
+
   local forward_step = action:create_step()
   local moved = false
   forward_step.on_update_func = function()
@@ -99,6 +101,7 @@ local function create_attack_action(character, data)
     moved = true
 
     local next_tile = character:get_tile(character:facing(), 1)
+    movement_target_tile = next_tile
 
     if next_tile then
       character:slide(next_tile, data.horizontal_time)
@@ -165,6 +168,8 @@ local function create_attack_action(character, data)
 
     local next_tile = character:get_tile(Direction.Down, 1)
 
+    movement_target_tile = next_tile
+
     if next_tile then
       character:slide(next_tile, data.vertical_time)
       return
@@ -173,8 +178,8 @@ local function create_attack_action(character, data)
     down_step:complete_step()
   end
 
-  action.can_move_to_func = function()
-    return true
+  action.can_move_to_func = function(tile)
+    return tile == movement_target_tile
   end
 
   action.on_execute_func = function()
@@ -201,6 +206,9 @@ local function create_attack_action(character, data)
     end)
   end
 
+  local drag_immunity = AuxProp.new():declare_immunity(Hit.Drag)
+  character:add_aux_prop(drag_immunity)
+
   action.on_action_end_func = function()
     character:set_counterable(false)
 
@@ -224,6 +232,7 @@ local function create_attack_action(character, data)
 
     character:cancel_movement()
     original_tile:add_entity(character)
+    character:remove_aux_prop(drag_immunity)
   end
 
   return action
