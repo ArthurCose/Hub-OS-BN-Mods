@@ -324,9 +324,22 @@ return function(character, data)
   local move_direction = Direction.Up
   local attacked = true
 
+  ---@type Tile?
+  local extra_reservation
+
   character.on_update_func = function()
+    if extra_reservation and character:current_tile() == extra_reservation then
+      extra_reservation:remove_reservation_for(character)
+      extra_reservation = nil
+    end
+
     if character:is_moving() or character:has_actions() then
       return
+    end
+
+    if extra_reservation then
+      extra_reservation:remove_reservation_for(character)
+      extra_reservation = nil
     end
 
     -- try attacking
@@ -369,5 +382,8 @@ return function(character, data)
     end
 
     character:slide(next_tile, data.vertical_time)
+
+    next_tile:reserve_for(character)
+    extra_reservation = next_tile
   end
 end
