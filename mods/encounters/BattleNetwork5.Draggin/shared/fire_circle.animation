@@ -1,0 +1,14 @@
+animation state="SPAWN"
+frame x="113" y="1" w="46" h="28" originx="23" originy="22" duration="0.033"
+frame x="113" y="68" w="35" h="28" originx="17" originy="20" duration="0.05"
+frame x="113" y="31" w="35" h="35" originx="17" originy="27" duration="0.05"
+
+animation state="LOOP"
+frame x="1" y="52" w="35" h="44" originx="17" originy="36" duration="0.05"
+frame x="75" y="1" w="36" h="46" originx="17" originy="38" duration="0.05"
+frame x="1" y="1" w="35" h="49" originx="17" originy="41" duration="0.05"
+
+animation state="DESPAWN"
+frame x="38" y="52" w="35" h="44" originx="17" originy="36" duration="0.05"
+frame x="38" y="1" w="35" h="48" originx="17" originy="40" duration="0.05"
+frame x="150" y="31" w="1" h="1" originx="192" originy="192" duration="0.05"
