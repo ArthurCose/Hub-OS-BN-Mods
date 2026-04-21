@@ -126,7 +126,7 @@ function create_scanner(owner)
 
     local sprite = spell:sprite()
     sprite:set_texture(scan_texture)
-    spell:set_offset(0 * 0.5, -20 * 0.5)
+    spell:set_offset(0, -10)
 
     local animation = spell:animation()
     animation:load("dot.animation")
@@ -159,10 +159,12 @@ function create_scanner(owner)
         spell:attack_tile()
     end
 
-    spell.on_collision_func = function(self)
-        spell:erase()
-        action_shock(owner)
-        owner.wait_time = 0
+    spell.on_collision_func = function(self, other)
+        if Character.from(other) then
+            spell:erase()
+            action_shock(owner)
+            owner.wait_time = 0
+        end
     end
 
     Field.spawn(spell, next_tile)
@@ -224,7 +226,7 @@ function spawn_laser(owner)
     local tile = owner:get_tile(direction, 1)
     local laser_hit_props = HitProps.new(
         owner.damage,
-        Hit.Paralyze | Hit.Flinch | Hit.PierceInvis,
+        Hit.Paralyze | Hit.Flinch | Hit.PierceInvis | Hit.PierceGuard,
         Element.Elec,
         owner:context(),
         Drag.new()
