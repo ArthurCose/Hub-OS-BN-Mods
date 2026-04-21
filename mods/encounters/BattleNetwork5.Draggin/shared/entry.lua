@@ -181,6 +181,7 @@ return function(character, data)
   character:set_texture(TEXTURE)
   character:load_animation(ANIM_PATH)
   character:set_height(53)
+  character:set_element(Element.Fire)
 
   character:ignore_negative_tile_effects()
   character:add_aux_prop(StandardEnemyAux.new())
