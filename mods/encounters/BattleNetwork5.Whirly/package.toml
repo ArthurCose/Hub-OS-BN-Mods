@@ -1,0 +1,15 @@
+[package]
+category = "encounter"
+id = "BattleNetwork5.Whirly"
+name = "Whirly"
+preview_texture_path = "preview.png"
+
+[defines]
+characters = [
+  { id = "BattleNetwork5.Whirly.Enemy", path = "whirly" },
+  { id = "BattleNetwork5.Swirly.Enemy", path = "swirly" },
+  { id = "BattleNetwork5.Spiraly.Enemy", path = "spiraly" },
+]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]
