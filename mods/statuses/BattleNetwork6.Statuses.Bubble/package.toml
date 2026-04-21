@@ -7,4 +7,5 @@ flag_name = "Bubble"
 mutual_exclusions = ["Paralyze", "Freeze", "Confuse", "Flash"]
 blocks_actions = true
 blocks_mobility = true
+ailment = true
 durations = [150]
