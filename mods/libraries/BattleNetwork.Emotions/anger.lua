@@ -35,6 +35,9 @@ local function handle_activated(self, player)
 
   player:add_aux_prop(increase_damage_aux_prop)
 
+  local super_armor = AuxProp.new():declare_immunity(Hit.Flinch)
+  player:add_aux_prop(super_armor)
+
   -- colors
   local player_sprite = player:sprite()
 
@@ -68,6 +71,7 @@ local function handle_activated(self, player)
     end)
 
     player:remove_aux_prop(increase_damage_aux_prop)
+    player:remove_aux_prop(super_armor)
     color_component:eject()
     timer_component:eject()
   end
