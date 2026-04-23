@@ -1,0 +1,13 @@
+[package]
+category = "encounter"
+id = "BattleNetwork5.Bladia"
+name = "Bladia"
+description = ""
+preview_texture_path = "preview.png"
+
+[[defines.characters]]
+id = "BattleNetwork5.Bladia.Enemy"
+path = "character"
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]
