@@ -397,7 +397,7 @@ return function(character, data)
       HitProps.new(
         data.attack,
         Hit.Flinch | Hit.Flash | Hit.PierceGuard,
-        Element.Break,
+        Element.Aqua,
         character:context()
       )
     )
@@ -409,8 +409,17 @@ return function(character, data)
 
   ---@type Tile?
   local extra_reservation
+  local last_tile
 
   character.on_update_func = function()
+    if last_tile and last_tile ~= character:current_tile() then
+      if last_tile:state() == TileState.Cracked then
+        last_tile:set_state(TileState.Broken)
+      end
+    end
+
+    last_tile = character:current_tile()
+
     if extra_reservation and character:current_tile() == extra_reservation then
       extra_reservation:remove_reservation_for(character)
       extra_reservation = nil
