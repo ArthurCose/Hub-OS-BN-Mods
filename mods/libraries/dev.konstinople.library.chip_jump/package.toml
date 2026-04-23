@@ -1,0 +1,10 @@
+[package]
+category = "library"
+id = "dev.konstinople.library.chip_jump"
+name = "Chip Jump Library"
+description = """
+Utils for creating character AI that understands where to jump to use a chip.
+
+Format: `JUMP:X0_X1_Y0_Y1`
+Ex: `JUMP:*_-1_0_0` means to the left of the opponent and on the same row when facing right
+"""

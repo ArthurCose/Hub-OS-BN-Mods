@@ -11,6 +11,7 @@ element = "wind"
 hit_flags = ["Flinch"]
 description = "8hit strm\n2 squares\nahead"
 limit = 5
+tags = ["JUMP:-2_-2_0_0"]
 
 [dependencies]
 libraries = ["BattleNetwork.Assets"]
