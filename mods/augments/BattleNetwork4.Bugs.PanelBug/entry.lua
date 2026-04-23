@@ -1,3 +1,5 @@
+local states = { TileState.Cracked, TileState.Dark, TileState.Poison }
+
 ---@param augment Augment
 function augment_init(augment)
   local player = augment:owner()
@@ -12,10 +14,15 @@ function augment_init(augment)
       return
     end
 
-    local state = { TileState.Cracked, TileState.Dark, TileState.Poison }
 
     if last_tile and last_tile:state() ~= TileState.Broken then
-      last_tile:set_state(state[math.min(3, augment:level())])
+      local state = states[math.min(3, augment:level())]
+
+      if state == TileState.Cracked and last_tile:state() == TileState.Cracked then
+        last_tile:set_state(TileState.Broken)
+      else
+        last_tile:set_state(state)
+      end
     end
 
     last_tile = current_tile

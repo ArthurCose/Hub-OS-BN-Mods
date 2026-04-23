@@ -17,7 +17,11 @@ function augment_init(augment)
       local roll = math.random(1, 8)
 
       if roll <= chance then
-        last_tile:set_state(TileState.Cracked)
+        if last_tile:state() == TileState.Cracked then
+          last_tile:set_state(TileState.Broken)
+        else
+          last_tile:set_state(TileState.Cracked)
+        end
       end
     end
 
