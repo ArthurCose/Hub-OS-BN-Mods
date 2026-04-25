@@ -44,7 +44,8 @@ function player_init(player)
 
         local boom = Spell.new(player:team())
         boom:set_facing(player:facing())
-        local hit_props = HitProps.new(45 + math.min(5, player:attack_level()) * 15, Hit.Flinch | Hit.Flash, Element.None,
+        local hit_props = HitProps.new(45 + math.min(5, player:attack_level()) * 15, Hit.Flinch | Hit.Flash, Element
+            .None,
             player:context())
         -- 50% chance of an effect
         --local rng = math.random(1, 42)
@@ -135,8 +136,8 @@ function player_init(player)
             spell:delete()
         end)
 
-        spell.on_update_func = function(self, other)
-            self:attack_tile()
+        spell.on_update_func = function()
+            spell:attack_tile()
         end
 
         spell.on_collision_func = function(self, other)
@@ -225,25 +226,30 @@ function player_init(player)
     local pill_component = player:create_component(Lifetime.CardSelectOpen)
 
     local pill_list = {
+        -- BN accurate chances for meddy soul:
+        -- { range = 4,  wound_range = 3,  id = "BattleNetwork5.Medicine.Yellow" },
+        -- { range = 8,  wound_range = 6,  id = "BattleNetwork5.Medicine.Black" },
+        -- { range = 13, wound_range = 9,  id = "BattleNetwork6.Class01.Standard.192" },
+        -- { range = 14, wound_range = 10, id = "BattleNetwork5.Medicine.Purple" },
+        -- { range = 16, wound_range = 16, id = "BattleNetwork5.Medicine.Pink" }
+
+        -- Custom chances:
         { range = 4,  wound_range = 3,  id = "BattleNetwork5.Medicine.Yellow" },
-        { range = 8,  wound_range = 6,  id = "BattleNetwork5.Medicine.Black" },
-        { range = 13, wound_range = 9,  id = "BattleNetwork6.Class01.Standard.192" },
-        { range = 14, wound_range = 10, id = "BattleNetwork5.Medicine.Purple" },
+        { range = 8,  wound_range = 8,  id = "BattleNetwork5.Medicine.Black" },
+        { range = 13, wound_range = 10, id = "BattleNetwork6.Class01.Standard.192" },
+        { range = 16, wound_range = 14, id = "BattleNetwork5.Medicine.Purple" },
         { range = 16, wound_range = 16, id = "BattleNetwork5.Medicine.Pink" }
     }
 
     local function get_random_pill(is_wounded)
         local number = math.random(1, 16)
-        local pill;
-        local range;
-        for index, value in ipairs(pill_list) do
+        for _, value in ipairs(pill_list) do
+            local range
             if is_wounded then range = value.wound_range else range = value.range end
             if number <= range then
-                pill = value.id
-                break
+                return value.id
             end
         end
-        return pill
     end
 
     pill_component.on_update_func = function(self)
@@ -253,7 +259,9 @@ function player_init(player)
         if player:health() <= math.floor(player:max_health() / 2) then is_wounded = true end
 
         for i = 1, 2 do
-            player:set_fixed_card(CardProperties.from_package(get_random_pill(is_wounded), "*"), i)
+            local id = get_random_pill(is_wounded)
+            local card_props = CardProperties.from_package(id, "*")
+            player:set_fixed_card(card_props, i)
         end
     end
 end

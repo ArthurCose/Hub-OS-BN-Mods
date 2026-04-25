@@ -25,6 +25,16 @@ end
 local boosted_tag = "BattleNetwork5.Medicine.Pink boosted"
 local has_component = {}
 
+local function includes(list, value)
+    for _, v in ipairs(list) do
+        if v == value then
+            return true
+        end
+    end
+
+    return false
+end
+
 ---@param player Entity
 ---@param index number
 function card_mutate(player, index)
@@ -34,8 +44,19 @@ function card_mutate(player, index)
         return
     end
 
+    local card = player:field_card(index)
+
+    if not card then
+        return
+    end
+
     -- set recover value for AntiRecov and later reading
     left_card.recover = math.floor(player:max_health() / 10)
+
+    if includes(card.tags, "LIMIT_RECOV") then
+        left_card.recover = math.min(left_card.recover, 150)
+    end
+
     -- tag for detection
     left_card.tags[#left_card.tags + 1] = boosted_tag
     player:set_field_card(index - 1, left_card)
