@@ -92,7 +92,7 @@ function Lib.rewrite_range(user_facing, target_or_tile, x0, x1, y0, y1)
 
   local target_tile
 
-  if Entity.id then
+  if target_or_tile.id then
     -- tiles don't have IDs
     target_tile = (target_or_tile --[[@as Entity]]):current_tile()
   else
