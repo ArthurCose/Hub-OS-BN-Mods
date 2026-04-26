@@ -1,0 +1,9 @@
+animation state="DEFAULT"
+frame x="58" y="1" w="53" h="53" originx="26" originy="45" duration="0.1"
+frame x="1" y="1" w="55" h="55" originx="27" originy="46" duration="0.1"
+frame x="58" y="1" w="53" h="53" originx="26" originy="45" duration="0.1"
+frame x="1" y="58" w="51" h="51" originx="25" originy="44" duration="0.1"
+
+animation state="LOCK_ON"
+frame x="54" y="58" w="45" h="45" originx="22" originy="41" duration="2f"
+frame x="113" y="1" w="37" h="37" originx="18" originy="37" duration="7f"
