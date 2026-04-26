@@ -416,12 +416,15 @@ local function create_snow_rolling_factory(blizzardman, damage)
 end
 
 ---@param blizzardman Entity
-local function create_continuous_hitbox(blizzardman, damage)
+---@param extra_flags? Hit
+local function create_continuous_hitbox(blizzardman, damage, extra_flags)
   local spell = Spell.new(blizzardman:team())
+
+  extra_flags = extra_flags or Hit.None
 
   spell:set_hit_props(HitProps.new(
     damage,
-    Hit.Flash | Hit.Flinch,
+    Hit.Flash | Hit.Flinch | extra_flags,
     Element.Aqua,
     blizzardman:context(),
     Drag.None
@@ -645,7 +648,7 @@ local function create_rolling_slider_factory(blizzardman, damage)
   return function()
     local anim = blizzardman:animation()
 
-    local hitbox = create_continuous_hitbox(blizzardman, damage)
+    local hitbox = create_continuous_hitbox(blizzardman, damage, Hit.PierceGuard)
 
     local action = Action.new(blizzardman, "CURLING_UP")
     action:set_lockout(ActionLockout.new_sequence())
