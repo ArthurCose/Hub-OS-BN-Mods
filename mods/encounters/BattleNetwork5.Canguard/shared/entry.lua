@@ -270,14 +270,24 @@ local function create_attack_action(character, data)
     end
   end
 
-  action.on_action_end_func = function()
-    cursor:delete()
-  end
-
   action.on_update_func = function()
     if not has_enemies_ahead(character) then
       retarget_allowed = false
     end
+  end
+
+  local component = character:create_component(Lifetime.Battle)
+  component.on_update_func = function()
+    if character:is_inactionable() then
+      cursor_anim:pause()
+    else
+      cursor_anim:resume()
+    end
+  end
+
+  action.on_action_end_func = function()
+    cursor:delete()
+    component:eject()
   end
 
   return action
