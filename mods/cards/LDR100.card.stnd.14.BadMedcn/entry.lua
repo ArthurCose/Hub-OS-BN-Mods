@@ -17,6 +17,7 @@ function card_init(actor, props)
 	
 	if props.hit_flags & Hit.NoCounter ~= 0 then
 		meddy = true
+		props.hit_flags = props.hit_flags & ~Hit.NoCounter
 	end
 
 	action:override_animation_frames(frame_sht)

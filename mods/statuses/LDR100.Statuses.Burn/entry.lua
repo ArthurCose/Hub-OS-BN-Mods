@@ -198,7 +198,7 @@ function spawn_fire(user, spawn_tile, tick)
   fire_anim:set_state("DEFAULT")
   fire_anim:set_playback(Playback.Loop)
 
-  local props = HitProps.new(4, Hit.Drain | Hit.PierceGround | Hit.PierceInvis | Hit.RetainIntangible, Element.None)
+  local props = HitProps.new(3, Hit.Drain | Hit.PierceGround | Hit.PierceInvis | Hit.RetainIntangible, Element.None)
 
   fire:set_facing(user:facing())
   fire:set_hit_props(props)

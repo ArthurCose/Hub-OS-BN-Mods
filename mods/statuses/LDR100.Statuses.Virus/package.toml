@@ -7,6 +7,6 @@ flag_name = "VirusLDR"
 description = "When you heal 10 or more drain 60% of that value over 1HP every 2 frames. Healing under 10 pops for 60% of the damage healed after 120f. Re-applying this status adds 20% dealt damage as drain. While the drain effect from the Virus you cannot be inflicted with flashing."
 blocks_actions = false
 blocks_mobility = false
-durations = [1024]
+durations = [768]
 
 [dependencies]

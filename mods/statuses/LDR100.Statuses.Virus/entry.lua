@@ -142,6 +142,7 @@ function status_init(status)
       if hit_props.damage > 0 then 
         diff = diff + math.max(5, hit_props.damage//5)
       end
+      -- Max duration of the status can still be 2 turns
       status:set_remaining_time(math.max(1024, entity:remaining_status_time(Hit.VirusLDR) + 256))
     end
 

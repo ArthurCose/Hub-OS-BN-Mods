@@ -13,25 +13,6 @@ local FRAME3 = { 3, 3 }
 local FRAMES = { FRAME1, FRAME3, FRAME2, FRAME3, FRAME2, FRAME3, FRAME2, FRAME3, FRAME2, FRAME3, FRAME2, FRAME1, FRAME3,
 	FRAME2, FRAME3, FRAME2 }
 
-function card_dynamic_damage(user)
-	local user_health = user:health()
-	local user_max = user:max_health()
-	local damage = 20
-	local boost = 0
-
-	if user_health <= user_max * 0.25 then
-		boost = 20
-	elseif user_health <= user_max * 0.45 then
-		boost = 15
-	elseif user_health <= user_max * 0.65 then
-		boost = 10
-	elseif user_health <= user_max * 0.85 then
-		boost = 5
-	end
-
-	return damage + boost
-end
-
 function card_init(actor, props)
 	local action = Action.new(actor, "CHARACTER_SHOOT")
 	action:override_animation_frames(FRAMES)
@@ -152,8 +133,6 @@ function create_attack(user, props, spawn_tile)
 
 	-- Tornado cannot move. It only spawns.
 	spell.can_move_to_func = function(tile) return false end
-
-
 
 	Field.spawn(spell, spawn_tile)
 end

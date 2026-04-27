@@ -8,19 +8,12 @@ preview_texture_path = "preview.png"
 codes = ["N", "S", "T"]
 damage = 20
 time_freeze = false
-dynamic_damage = true
 element = "wind"
 hit_flags = ["Flinch"]
 description = "A static blst 2sq ahead"
 long_description = """8 hit tornado starting 2 squares away.
 The more bugs the user has, the more tornadoes spawn. One torando, 2 tiles away, is always guaranteed.
 Additionally, the lower the User's health, the more damage will be dealt.
-
-Health-to-damage:
-85% HP: Damage +5, 25 per hit.
-65% HP: Damage +10, 30 per hit.
-45% HP: Damage +15, 35 per hit.
-25% HP: Damage +20, 40 per hit.
 
 User Bug Shapes:
 1 Bug: Adds a tornado directly in front of the user.
