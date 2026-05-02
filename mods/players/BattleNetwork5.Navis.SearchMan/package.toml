@@ -9,13 +9,10 @@ overworld_texture_path = "overworld.png"
 overworld_animation_path = "overworld.animation"
 mugshot_texture_path = "mug.png"
 mugshot_animation_path = "mug.animation"
+emotions_texture_path = "emotions.png"
+emotions_animation_path = "emotions.animation"
 health = 1000
 element = "Cursor"
 
-[defines]
-characters = []
-
 [dependencies]
-characters = []
-libraries = []
-cards = []
+libraries = ["BattleNetwork.Emotions"]

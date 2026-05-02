@@ -1,3 +1,6 @@
+---@type BattleNetwork.Emotions
+local EmotionsLib = require("BattleNetwork.Emotions")
+
 function player_init(player)
     player:set_name("Searchman")
     player:set_height(52.0)
@@ -9,6 +12,9 @@ function player_init(player)
     player:load_animation(base_animation_path)
     player:set_texture(base_texture)
     player:set_fully_charged_color(Color.new(0, 128, 0, 255))
+
+    -- emotions
+    EmotionsLib.implement_supported_full(player)
 
     local cursor = nil
 

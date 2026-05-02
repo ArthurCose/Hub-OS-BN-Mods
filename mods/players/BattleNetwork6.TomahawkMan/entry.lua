@@ -17,8 +17,7 @@ function player_init(player)
   player:set_texture(Resources.load_texture("battle.png"))
   player:set_charge_position(2, -18)
 
-  local immunities = Hit.Flinch | Hit.Freeze | Hit.Paralyze | Hit.Blind | Hit.Confuse | Hit.Root | Hit.Bubble
-  player:add_aux_prop(AuxProp.new():declare_immunity(immunities))
+  player:add_aux_prop(AuxProp.new():declare_immunity(Hit.ailments()))
 
   player.normal_attack_func = function(self)
     return Buster.new(self, false, player:attack_level())
