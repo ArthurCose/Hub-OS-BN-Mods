@@ -2,6 +2,7 @@
 category = "card"
 id = "BattleNetwork6.Class01.Standard.035"
 name = "ElcPuls3"
+long_name = "ElecPulse3"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["A", "J", "S"]
@@ -12,6 +13,7 @@ description = "Sprd elec puls. Hit w/HP bug."
 limit = 2
 hit_flags = ["PierceInvis", "Flinch", "Flash", "BattleHPBug"]
 status_durations = [{ flag_name = "Flash", level = 1 }]
+tags = ["JUMP:-2_-2_-1_1", "JUMP:-1_-1_0_0"]
 
 [dependencies]
 cards = ["BattleNetwork6.Class01.Standard.033"]

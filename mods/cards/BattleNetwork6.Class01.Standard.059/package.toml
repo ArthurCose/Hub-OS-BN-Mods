@@ -9,6 +9,7 @@ damage = 140
 hit_flags = ["Flinch", "Flash", "PierceGround"]
 description = "Throw a 9 panl bomb 3panl fwd"
 limit = 3
+tags = ["JUMP:-3_-3_0_0"]
 
 [dependencies]
 libraries = ["BattleNetwork.Assets", "dev.konstinople.library.bomb"]

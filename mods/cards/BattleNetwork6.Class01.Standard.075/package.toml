@@ -2,6 +2,7 @@
 category = "card"
 id = "BattleNetwork6.Class01.Standard.075"
 name = "FireSwrd"
+long_name = "FireSword"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["F", "O", "Z"]
@@ -11,6 +12,7 @@ element = "fire"
 secondary_element = "sword"
 description = "Cut enmy 3sq fwrd w/fire!"
 limit = 3
+tags = ["JUMP:-1_-1_-1_1"]
 
 [dependencies]
 libraries = ["BattleNetwork.Assets", "dev.konstinople.library.sword"]

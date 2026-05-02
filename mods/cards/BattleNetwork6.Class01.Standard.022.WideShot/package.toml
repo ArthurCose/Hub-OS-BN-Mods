@@ -14,6 +14,7 @@ long_description = "Hits panels above and below, travels, and stops on contact."
 limit = 3
 card_class = "standard"
 hit_flags = ["Flinch", "Flash"]
+tags = ["JUMP:*_-1_-1_1"]
 
 [dependencies]
 libraries = ["BattleNetwork.Assets"]

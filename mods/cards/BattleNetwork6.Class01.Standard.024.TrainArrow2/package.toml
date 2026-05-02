@@ -13,6 +13,15 @@ description = "Hits enmy w/arrow. Use dstnc"
 long_description = "Spawns extra arrows on empty tiles, plus your own. Max 6 arrows."
 limit = 3
 hit_flags = ["Flinch"]
+tags = [
+  "JUMP:-6_-6_0_0",
+  "JUMP:-5_-5_0_0",
+  "JUMP:-4_-4_0_0",
+  "JUMP:-3_-3_0_0",
+  "JUMP:-2_-2_0_0",
+  "JUMP:-1_-1_0_0",
+  "JUMP:*_-1_0_0"
+]
 
 [dependencies]
 cards = ["BattleNetwork6.Class01.Standard.023.TrainArrow1"]

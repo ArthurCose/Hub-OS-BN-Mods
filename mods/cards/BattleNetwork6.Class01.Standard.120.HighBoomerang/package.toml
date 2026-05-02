@@ -11,6 +11,7 @@ element = "wood"
 description = "Boomerang that circ btl field"
 limit = 4
 hit_flags = ["Flinch"]
+tags = ["JUMP:0_0_-1000_-1000"]
 
 [dependencies]
 cards = ["BattleNetwork6.Class01.Standard.119.Boomerang"]

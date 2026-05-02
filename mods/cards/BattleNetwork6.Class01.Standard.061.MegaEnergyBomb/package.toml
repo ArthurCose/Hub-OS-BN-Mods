@@ -9,6 +9,7 @@ damage = 60
 hit_flags = ["Flinch", "PierceGround"]
 description = "Bomb hits 3 times 3sq ahead"
 limit = 4
+tags = ["JUMP:-3_-3_0_0"]
 
 [dependencies]
 cards = ["BattleNetwork6.Class01.Standard.060.EnergyBomb"]

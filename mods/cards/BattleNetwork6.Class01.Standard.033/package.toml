@@ -2,6 +2,7 @@
 category = "card"
 id = "BattleNetwork6.Class01.Standard.033"
 name = "ElcPuls1"
+long_name = "ElecPulse1"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["J", "L", "S"]
@@ -12,6 +13,7 @@ description = "Paralyze w/ elec pulse"
 limit = 3
 hit_flags = ["Paralyze", "PierceInvis", "Flinch"]
 status_durations = [{ flag_name = "Paralyze", duration = 90 }]
+tags = ["JUMP:-2_-2_-1_1", "JUMP:-1_-1_0_0"]
 
 [dependencies]
 augments = [

@@ -2,6 +2,7 @@
 category = "card"
 id = "BattleNetwork6.Class01.Standard.034"
 name = "ElcPuls2"
+long_name = "ElecPulse2"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["A", "E", "J"]
@@ -12,6 +13,7 @@ description = "Pull in foes w/ elec puls"
 limit = 3
 hit_flags = ["PierceInvis", "Flinch", "Drag"]
 status_durations = []
+tags = ["JUMP:-2_-2_-1_1", "JUMP:-1_-1_0_0"]
 
 [dependencies]
 cards = ["BattleNetwork6.Class01.Standard.033"]

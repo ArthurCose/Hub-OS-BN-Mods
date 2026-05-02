@@ -9,6 +9,7 @@ damage = 50
 hit_flags = ["Flinch", "PierceGround"]
 description = "Throws a MiniBomb 3sq ahead"
 limit = 5
+tags = ["JUMP:-3_-3_0_0"]
 
 [dependencies]
 libraries = ["BattleNetwork.Assets", "dev.konstinople.library.bomb"]

@@ -12,6 +12,7 @@ description = "Ricochet attack to right"
 long_description = "Bounce the puck off the walls!"
 limit = 4
 hit_flags = ["Flinch", "PierceGuard"]
+tags = ["JUMP:-1_-1_0_0", "JUMP:-2_-2_1_1", "JUMP:-3_-3_2_2"]
 
 [dependencies]
 cards = ["BattleNetwork4.AirHockeyBase"]

@@ -13,7 +13,7 @@ description = "Atk power equal amt of lostHP"
 long_description = "Deals damage equal to Max HP minus Current HP. Strikes two tiles ahead."
 card_class = "standard"
 limit = 1
-tags = ["DAMAGE_EQUALS_POWER", "BN6", "EXE6"]
+tags = ["JUMP:-2_-2_0_0", "JUMP:-1_-1_0_0"]
 regular_allowed = false
 
 [dependencies]

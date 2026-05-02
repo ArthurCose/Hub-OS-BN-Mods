@@ -2,6 +2,7 @@
 category = "card"
 id = "BattleNetwork6.Class01.Standard.083"
 name = "MoonBld"
+long_name = "MoonBlade"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["A", "M", "T"]
@@ -11,6 +12,7 @@ element = "sword"
 hit_flags = ["Flinch", "Flash", "BattleHPBug"]
 description = "Slices enemies around"
 limit = 3
+tags = ["JUMP:-1_-1_-1_1"]
 
 [dependencies]
 augments = ["BattleNetwork6.Bugs.BattleHPBug"]

@@ -61,6 +61,15 @@ function Lib.iterate_ranges_from_tags(tags)
   end
 end
 
+---@param tags string[]
+function Lib.tags_have_ranges(tags)
+  for _ in Lib.iterate_ranges_from_tags(tags) do
+    return true
+  end
+
+  return false
+end
+
 ---Parses ranges for any tags starting with `JUMP:` and returns a list of packed results.
 ---
 ---Output is not clamped or contextualized.
@@ -74,6 +83,16 @@ function Lib.ranges_from_tags(tags)
   end
 
   return ranges
+end
+
+---@param target_or_tile Entity|Tile
+local function tile_from_target(target_or_tile)
+  if target_or_tile.id then
+    -- tiles don't have IDs
+    return (target_or_tile --[[@as Entity]]):current_tile()
+  else
+    return target_or_tile --[[@as Tile]]
+  end
 end
 
 ---Rewrites a range using the user's facing direction and a target tile.
@@ -90,14 +109,7 @@ function Lib.rewrite_range(user_facing, target_or_tile, x0, x1, y0, y1)
     x0, x1 = -x1, -x0
   end
 
-  local target_tile
-
-  if target_or_tile.id then
-    -- tiles don't have IDs
-    target_tile = (target_or_tile --[[@as Entity]]):current_tile()
-  else
-    target_tile = target_or_tile --[[@as Tile]]
-  end
+  local target_tile = tile_from_target(target_or_tile)
 
   local target_x = target_tile:x()
   local target_y = target_tile:y()
@@ -126,15 +138,15 @@ end
 ---
 ---The same tile may appear multiple times in the same or different pools.
 ---@param tags string[]
----@param facing Direction
----@param targets_or_tiles Entity[] | Tile[] | Entity
+---@param user_facing Direction
+---@param targets_or_tiles Entity[] | Tile[] | Entity | Tile
 ---@param validate fun(Tile): boolean
 ---@return Tile[][]
-function Lib.tile_pools_for_tags(tags, facing, targets_or_tiles, validate)
+function Lib.tile_pools_for_tags(tags, user_facing, targets_or_tiles, validate)
   local pools = {}
 
-  if targets_or_tiles.id then
-    targets_or_tiles = { targets_or_tiles --[[@as Entity]] }
+  if targets_or_tiles.id or targets_or_tiles.x then
+    targets_or_tiles = { targets_or_tiles --[[@as Entity | Tile]] }
   end
 
   for x0, x1, y0, y1 in Lib.iterate_ranges_from_tags(tags) do
@@ -142,7 +154,7 @@ function Lib.tile_pools_for_tags(tags, facing, targets_or_tiles, validate)
 
     for _, target_tile in ipairs(targets_or_tiles) do
       -- using local to avoid overwriting the range for the second iteration
-      local x0, x1, y0, y1 = Lib.rewrite_range(facing, target_tile, x0, x1, y0, y1)
+      local x0, x1, y0, y1 = Lib.rewrite_range(user_facing, target_tile, x0, x1, y0, y1)
       x0, x1, y0, y1 = Lib.clamp_range(x0, x1, y0, y1)
 
       for x = x0, x1 do
@@ -168,20 +180,20 @@ end
 ---
 ---The same tile may appear multiple times.
 ---@param tags string[]
----@param targets_or_tiles Entity[] | Tile[] | Entity
+---@param targets_or_tiles Entity[] | Tile[] | Entity | Tile
 ---@param validate fun(Tile): boolean
 ---@return Tile[]
-function Lib.single_pool_for_tags(tags, facing, targets_or_tiles, validate)
+function Lib.single_pool_for_tags(tags, user_facing, targets_or_tiles, validate)
   local pool = {}
 
-  if targets_or_tiles.id then
-    targets_or_tiles = { targets_or_tiles --[[@as Entity]] }
+  if targets_or_tiles.id or targets_or_tiles.x then
+    targets_or_tiles = { targets_or_tiles --[[@as Entity | Tile]] }
   end
 
   for x0, x1, y0, y1 in Lib.iterate_ranges_from_tags(tags) do
     for _, target in ipairs(targets_or_tiles) do
       -- using local to avoid overwriting the range for the second iteration
-      local x0, x1, y0, y1 = Lib.rewrite_range(facing, target, x0, x1, y0, y1)
+      local x0, x1, y0, y1 = Lib.rewrite_range(user_facing, target, x0, x1, y0, y1)
       x0, x1, y0, y1 = Lib.clamp_range(x0, x1, y0, y1)
 
       for x = x0, x1 do
@@ -198,5 +210,66 @@ function Lib.single_pool_for_tags(tags, facing, targets_or_tiles, validate)
 
   return pool
 end
+
+---@param target_or_tile Entity | Tile
+---@param x0 number
+---@param x1 number
+---@param y0 number
+---@param y1 number
+function Lib.target_in_range(target_or_tile, x0, x1, y0, y1)
+  local tile = tile_from_target(target_or_tile)
+  local x, y = tile:x(), tile:y()
+
+  return
+      x >= x0 and
+      x <= x1 and
+      y >= y0 and
+      y <= y1
+end
+
+Lib.Selectors = {
+  ---@param tags string[]
+  ---@param user_facing Direction
+  ---@param target_or_tile Entity | Tile
+  ---@param validate fun(Tile): boolean
+  ---@return Tile?
+  beast = function(tags, user_facing, target_or_tile, validate)
+    local target_tile = tile_from_target(target_or_tile)
+
+    if not Lib.tags_have_ranges(tags) then
+      -- fallback, get in the opponent's face
+      local tile_in_front = target_tile:get_tile(user_facing, 1)
+
+      if tile_in_front and validate(tile_in_front) then
+        return target_tile
+      end
+
+      return nil
+    end
+
+    local pools = Lib.tile_pools_for_tags(tags, user_facing, target_or_tile, validate)
+
+    if #pools == 0 then
+      return nil
+    end
+
+    local pool = pools[1]
+
+    -- prefer the center-most optimal tile, that's closest on the x-axis
+    local center_y = Field.height() // 2
+    local target_x = target_tile:x()
+    table.sort(pool, function(tile_a, tile_b)
+      local a_x, a_y = tile_a:x(), tile_a:y()
+      local b_x, b_y = tile_b:x(), tile_b:y()
+      if math.abs(a_y - center_y) < math.abs(b_y - center_y) then
+        return true
+      end
+
+      return math.abs(a_x - target_x) < math.abs(b_x - target_x)
+    end)
+
+    return pool[1]
+  end
+}
 
 return Lib

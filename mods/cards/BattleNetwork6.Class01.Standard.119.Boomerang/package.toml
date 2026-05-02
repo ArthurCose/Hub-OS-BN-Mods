@@ -11,6 +11,7 @@ element = "wood"
 description = "Boomerang that circ btl field"
 limit = 5
 hit_flags = ["Flinch"]
+tags = ["JUMP:0_0_-1000_-1000"]
 
 [dependencies]
 libraries = ["BattleNetwork.Assets"]

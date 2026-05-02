@@ -2,6 +2,7 @@
 category = "card"
 id = "BattleNetwork6.Class01.Standard.074"
 name = "LongBlde"
+long_name = "LongBlade"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["B", "M", "V"]
@@ -10,6 +11,7 @@ hit_flags = ["Flinch", "Flash"]
 element = "sword"
 description = "Cuts enmy in front! Depth: 2"
 limit = 3
+tags = ["JUMP:-2_-2_0_0", "JUMP:-1_-1_0_0"]
 
 [dependencies]
 libraries = ["BattleNetwork.Assets", "dev.konstinople.library.sword"]

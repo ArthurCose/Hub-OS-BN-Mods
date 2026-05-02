@@ -1,7 +1,8 @@
 [package]
 category = "card"
 id = "BattleNetwork6.Class01.Standard.085.MchnSwrd"
-name = "MechSwrd"
+name = "MchnSwrd"
+long_name = "MachineSword"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["H", "L", "Q"]
@@ -12,8 +13,7 @@ secondary_element = "sword"
 description = "Search & hit stund enemies."
 long_description = "Cut the closest Paralyzed enemy with a WideSword."
 limit = 3
-
-tags = ["BN6"]
+tags = ["JUMP:0_0_-1000_-1000"]
 
 [dependencies]
 libraries = ["BattleNetwork.Assets", "dev.konstinople.library.sword"]
