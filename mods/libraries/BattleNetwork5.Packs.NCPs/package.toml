@@ -6,5 +6,6 @@ description = "Every NCP in the BattleNetwork5 namespace"
 
 [dependencies]
 augments = [
+  "BattleNetwork5.BusterPack",
   "BattleNetwork5.NaviCustomizer.Program35.SoulTime1",
 ]
