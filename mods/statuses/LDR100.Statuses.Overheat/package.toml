@@ -9,6 +9,7 @@ blocks_flags = []
 blocked_by = []
 blocks_actions = false
 blocks_mobility = false
+ailment = true
 durations = [480]
 
 [dependencies]

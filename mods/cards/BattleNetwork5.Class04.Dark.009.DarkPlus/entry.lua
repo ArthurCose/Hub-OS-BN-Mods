@@ -37,10 +37,10 @@ function card_mutate(player, index)
   can_use = true
 end
 
-function card_init(actor, props)
-  if can_use == false then return Action.new(actor) end
+function card_init(user, props)
+  if can_use == false then return Action.new(user) end
 
-  local action = Action.new(actor);
+  local action = Action.new(user);
 
   local step = action:create_step()
 
@@ -75,6 +75,11 @@ function card_init(actor, props)
       sprite:set_color_mode(ColorMode.Add)
       sprite:set_color(Color.mix(lime, black, progress))
     end
+  end
+
+  action.on_action_end_func = function()
+    if Player.from(user) == nil then return end
+    user:boost_augment("BattleNetwork6.Bugs.BattleHPBug", 3)
   end
 
   return action;

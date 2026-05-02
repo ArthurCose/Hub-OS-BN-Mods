@@ -19,5 +19,4 @@ can_boost = false
 can_charge = false
 
 [dependencies]
-augments = ["BattleNetwork.Bugs.CustomDamageBug"]
 libraries = ["BattleNetwork.Assets"]

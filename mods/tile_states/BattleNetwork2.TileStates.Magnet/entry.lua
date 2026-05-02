@@ -11,7 +11,14 @@ function tile_state_init(custom_state)
 
     ---@param entity Entity
     local entity_update = function(entity)
+        -- Electric entities are immune to magnetism
+        if entity:element() == Element.Elec then return end
+
+        -- Do not do anything if ignoring negative tile effects
         if entity:ignoring_negative_tile_effects() then return end
+
+        -- Do not drag if barrier/aura is up
+        if entity:has_defense(DefensePriority.Barrier) then return end
 
         if entity:is_moving() then
             -- reset tracking

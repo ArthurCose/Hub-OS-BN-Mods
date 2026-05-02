@@ -26,9 +26,8 @@ function tile_state_init(custom_state)
       if hit_props.flags & Hit.Drain ~= 0 then
         return hit_props
       end
-      local statuses = Hit.Paralyze | Hit.Freeze | Hit.Root | Hit.Blind | Hit.Confuse | Hit.Bubble | Hit.PoisonLDR | Hit.BurnLDR | Hit.FrostLDR | Hit.ShockLDR | Hit.SleepLDR | Hit.InfestLDR
 
-      if hit_props.flags & statuses ~= 0 then
+      if hit_props.flags & Hit.ailments() ~= 0 then
         hit_props.flags = Hit.NoCounter
         local missing = (entity:max_health() - entity:health())//10
         entity:set_health(entity:health() + missing)

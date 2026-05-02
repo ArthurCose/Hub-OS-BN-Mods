@@ -1,8 +1,3 @@
-function card_mutate(user, card_index)
-  if Player.from(user) == nil then return end
-  user:boost_augment("BattleNetwork6.Bugs.WarpStep", 1)
-end
-
 ---@type BattleNetwork.Assets
 local bn_assets = require("BattleNetwork.Assets")
 
@@ -128,6 +123,8 @@ function card_init(user)
 
   action.on_execute_func = function()
     local tile = user:get_tile(user:facing(), 1)
+
+    if Player.from(user) ~= nil then user:boost_augment("BattleNetwork6.Bugs.WarpStep", 1) end
 
     if tile and not tile:is_reserved() and tile:is_walkable() then
       Field.spawn(create_trumpy(user), tile)

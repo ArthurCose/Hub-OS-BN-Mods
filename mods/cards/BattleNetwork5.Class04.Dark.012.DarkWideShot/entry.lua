@@ -8,11 +8,6 @@ local SHOT_ANIM_PATH = bn_assets.fetch_animation_path("WideShot.animation")
 
 local AUDIO = bn_assets.load_audio("panelshot2.ogg")
 
-function card_mutate(user, index)
-	if Player.from(user) == nil then return end
-	user:boost_augment("dev.GladeWoodsgrove.Bugs.PowerJam", 1)
-end
-
 function card_init(actor, props)
 	local action = Action.new(actor, "CHARACTER_SHOOT")
 
@@ -22,6 +17,11 @@ function card_init(actor, props)
 	action:set_lockout(ActionLockout.new_animation())
 
 	action.on_execute_func = function(self, user)
+		if Player.from(user) ~= nil then
+			user:boost_augment("dev.GladeWoodsgrove.Bugs.PowerJam", 1)
+		end
+
+
 		user:set_counterable(true)
 
 		local buster = self:create_attachment("BUSTER")

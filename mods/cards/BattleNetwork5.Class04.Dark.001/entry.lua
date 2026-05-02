@@ -11,15 +11,11 @@ local SLASH_TEXTURE = bn_assets.load_texture("sword_slashes.png")
 local SLASH_ANIM_PATH = bn_assets.fetch_animation_path("sword_slashes.animation")
 local AUDIO = bn_assets.load_audio("lifesword.ogg")
 
-function card_mutate(user, card_index)
-	if Player.from(user) then
-		user:boost_augment("BattleNetwork4.Bugs.ForwardMovement", 1)
-	end
-end
-
 ---@param user Entity
 function card_init(user, props)
 	return sword:create_action(user, function()
+		if Player.from(user) then user:boost_augment("BattleNetwork4.Bugs.ForwardMovement", 1) end
+
 		spawn_artifact(user, "DARK")
 
 		-- Attack in a two deep, three tall formation
