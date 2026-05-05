@@ -17,7 +17,6 @@ card_class = "dark"
 dynamic_damage = true
 conceal = true
 tags = ["EXE4", "BN4"]
-can_boost = false
 can_charge = false
 
 [dependencies]

@@ -14,7 +14,6 @@ card_class = "dark"
 limit = 0
 hit_flags = ["Flinch", "Drag"]
 tags = ["EXE4", "BN4"]
-can_boost = false
 can_charge = false
 
 [dependencies]

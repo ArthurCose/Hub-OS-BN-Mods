@@ -13,7 +13,6 @@ long_description = "9 PANEL EXPLOSION 3 SQUARES AHEAD"
 limit = 0
 hit_flags = ["Flinch", "Flash", "PierceGround"]
 card_class = "dark"
-can_boost = false
 can_charge = false
 
 [dependencies]

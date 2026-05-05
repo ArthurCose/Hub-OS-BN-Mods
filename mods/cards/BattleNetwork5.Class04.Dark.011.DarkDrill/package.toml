@@ -13,11 +13,7 @@ hit_flags = ["PierceGuard", "Drag"]
 damage = 100
 limit = 1
 card_class = "dark"
-tags = [
-    "BN5",
-    "EXE5"
-]
-can_boost = false
+tags = ["BN5", "EXE5"]
 can_charge = false
 
 [dependencies]

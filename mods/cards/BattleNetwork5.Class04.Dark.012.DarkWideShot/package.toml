@@ -13,7 +13,6 @@ long_description = "Hits panels above and below, piercing targets and erasing at
 limit = 1
 card_class = "dark"
 hit_flags = ["Flinch", "Flash"]
-can_boost = false
 can_charge = false
 
 [dependencies]

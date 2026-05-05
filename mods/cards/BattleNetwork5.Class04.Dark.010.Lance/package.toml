@@ -15,7 +15,6 @@ limit = 1
 conceal = true
 hit_flags = ["Flinch", "Drag"]
 tags = ["EXE5", "BN5"]
-can_boost = false
 can_charge = false
 
 [dependencies]

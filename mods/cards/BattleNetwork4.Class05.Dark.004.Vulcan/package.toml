@@ -14,7 +14,6 @@ long_description = "Devastating 24-shot vulcan attack. Bugs the user."
 limit = 0
 hit_flags = ["Flinch"]
 card_class = "dark"
-can_boost = false
 can_charge = false
 
 [dependencies]
