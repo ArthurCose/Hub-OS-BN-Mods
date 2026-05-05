@@ -208,7 +208,7 @@ local function create_action(owner)
     end
 
     action.on_action_end_func = function()
-        if not executed then
+        if not executed and not owner:deleted() then
             -- keep trying to execute
             owner:queue_action(create_action(owner))
         end
