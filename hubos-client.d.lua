@@ -401,7 +401,7 @@ Entity = {}
 --- See [HitProps.flags](https://docs.hubos.dev/client/lua-api/attack-api/hit-props#hit_propsflags)
 ---@field flags Hit | number
 --- The EntityId of the attacking entity.
----@field aggressor Entity
+---@field aggressor EntityId
 AttackContext = {}
 
 ---
@@ -1000,6 +1000,13 @@ function Entity:set_team(team) end
 ---@param team Team
 ---@return boolean
 function Entity:is_team(team) end
+
+--- Returns a boolean.
+---
+--- Same as `entity_a:id() == entity_b:id() or entity_a:is_team(entity_b:team())`
+---@param entity Entity
+---@return boolean
+function Entity:is_team(entity) end
 
 --- Returns an Entity, Team, or `nil`
 ---@return Entity|Team|nil
@@ -1993,6 +2000,8 @@ function Entity:set_card_selection_blocked(bool) end
 
 --- Dedicates a button slot in Card Select to the specified card. Internally defined as a [CardSelectButton](https://docs.hubos.dev/client/lua-api/entity-api/player#cardselectbutton).
 ---
+--- May behave oddly if a button is already set in the same slot directly on the player and [button:delete()](https://docs.hubos.dev/client/lua-api/entity-api/player#buttondelete) was not called.
+---
 --- Returns [CardSelectButton](https://docs.hubos.dev/client/lua-api/entity-api/player#cardselectbutton)
 ---
 --- Throws if the Entity doesn't pass [Player.from()](https://docs.hubos.dev/client/lua-api/entity-api/player)
@@ -2003,6 +2012,8 @@ function Entity:set_fixed_card(card_properties, card_button_slot) end
 
 --- Creates a button embedded in the end of the card list in Card Select.
 ---
+--- May behave oddly if a button is already set in the same slot directly on the player and [button:delete()](https://docs.hubos.dev/client/lua-api/entity-api/player#buttondelete) was not called.
+---
 --- Returns [CardSelectButton](https://docs.hubos.dev/client/lua-api/entity-api/player#cardselectbutton)
 ---
 --- Throws if the Entity doesn't pass [Player.from()](https://docs.hubos.dev/client/lua-api/entity-api/player)
@@ -2012,6 +2023,8 @@ function Entity:set_fixed_card(card_properties, card_button_slot) end
 function Entity:create_card_button(slot_count, card_button_slot) end
 
 --- Creates a button under the "Confirm" button in Card Select.
+---
+--- May behave oddly if a button is already set in the same slot directly on the player and [button:delete()](https://docs.hubos.dev/client/lua-api/entity-api/player#buttondelete) was not called.
 ---
 --- Returns [CardSelectButton](https://docs.hubos.dev/client/lua-api/entity-api/player#cardselectbutton)
 ---
@@ -2177,11 +2190,20 @@ function PlayerForm:set_close_on_select(bool) end
 ---@param bool boolean
 function PlayerForm:set_transition_on_select(bool) end
 
+--- Deactivates the previous form and activates this form, used to activate forms during battle.
+---
+--- No default animation, the recommended way to animate the activation is use a time freeze action and activate in the middle of it.
+---
+--- You can use [skip_time_freeze_intro](https://docs.hubos.dev/client/lua-api/attack-api/cards#card_propertiesskip_time_freeze_intro) to create something close to the deactivate animation.
+function PlayerForm:activate() end
+
 --- Deactivates the form.
 function PlayerForm:deactivate() end
 
 --- Dedicates a button slot in Card Select to the specified card. Internally defined as a [CardSelectButton](https://docs.hubos.dev/client/lua-api/entity-api/player#cardselectbutton).
 --- Overrides the card button created on the Player and any [Augment](https://docs.hubos.dev/client/lua-api/entity-api/player#augment).
+---
+--- May behave oddly if a button is already set in the same slot on this form and [button:delete()](https://docs.hubos.dev/client/lua-api/entity-api/player#buttondelete) was not called.
 ---
 --- Returns [CardSelectButton](https://docs.hubos.dev/client/lua-api/entity-api/player#cardselectbutton)
 ---@param card_properties CardProperties
@@ -2192,6 +2214,8 @@ function PlayerForm:set_fixed_card(card_properties, card_button_slot) end
 --- Creates a button embedded in the end of the card list in Card Select.
 --- Overrides card buttons created on the Player and any [Augment](https://docs.hubos.dev/client/lua-api/entity-api/player#augment).
 ---
+--- May behave oddly if a button is already set in the same slot on this form and [button:delete()](https://docs.hubos.dev/client/lua-api/entity-api/player#buttondelete) was not called.
+---
 --- Returns [CardSelectButton](https://docs.hubos.dev/client/lua-api/entity-api/player#cardselectbutton)
 ---@param slot_count number
 ---@param card_button_slot? number
@@ -2200,6 +2224,8 @@ function PlayerForm:create_card_button(slot_count, card_button_slot) end
 
 --- Creates a button under the "Confirm" button in Card Select.
 --- Overrides the special button created on the Player and any [Augment](https://docs.hubos.dev/client/lua-api/entity-api/player#augment).
+---
+--- May behave oddly if a button is already set in the same slot on this form and [button:delete()](https://docs.hubos.dev/client/lua-api/entity-api/player#buttondelete) was not called.
 ---
 --- Returns [CardSelectButton](https://docs.hubos.dev/client/lua-api/entity-api/player#cardselectbutton)
 ---@return CardSelectButton
@@ -2249,6 +2275,8 @@ function Augment:deleted() end
 --- Dedicates a button slot in Card Select to the specified card. Internally defined as a [CardSelectButton](https://docs.hubos.dev/client/lua-api/entity-api/player#cardselectbutton).
 --- Overrides the card button created on the Player.
 ---
+--- May behave oddly if a button is already set in the same slot on this augment and [button:delete()](https://docs.hubos.dev/client/lua-api/entity-api/player#buttondelete) was not called.
+---
 --- Returns [CardSelectButton](https://docs.hubos.dev/client/lua-api/entity-api/player#cardselectbutton)
 ---@param card_properties CardProperties
 ---@param card_button_slot? number
@@ -2258,6 +2286,8 @@ function Augment:set_fixed_card(card_properties, card_button_slot) end
 --- Creates a button embedded in the end of the card list in Card Select.
 --- Overrides card buttons created on the Player.
 ---
+--- May behave oddly if a button is already set in the same slot on this augment and [button:delete()](https://docs.hubos.dev/client/lua-api/entity-api/player#buttondelete) was not called.
+---
 --- Returns [CardSelectButton](https://docs.hubos.dev/client/lua-api/entity-api/player#cardselectbutton)
 ---@param slot_count number
 ---@param card_button_slot? number
@@ -2266,6 +2296,8 @@ function Augment:create_card_button(slot_count, card_button_slot) end
 
 --- Creates a button under the "Confirm" button in Card Select.
 --- Overrides the special button created on the Player.
+---
+--- May behave oddly if a button is already set in the same slot on this augment and [button:delete()](https://docs.hubos.dev/client/lua-api/entity-api/player#buttondelete) was not called.
 ---
 --- Returns [CardSelectButton](https://docs.hubos.dev/client/lua-api/entity-api/player#cardselectbutton)
 ---@return CardSelectButton
@@ -2992,7 +3024,7 @@ function Sprite:shader_effect() end
 
 --- - `sprite_shader_effect`
 ---   - `SpriteShaderEffect.None`
----   - ``SpriteShaderEffect.Grayscale`
+---   - `SpriteShaderEffect.Grayscale`
 ---   - `SpriteShaderEffect.Pixelate`
 ---     - Scales with alpha.
 ---@param sprite_shader_effect SpriteShaderEffect
@@ -3839,6 +3871,10 @@ function Hit.action_blockers() end
 --- Returns a number, representing all of the hit flags of statuses that have `blocks_mobility` set to true.
 ---@return number
 function Hit.mobility_blockers() end
+
+--- Returns a number, representing all of the hit flags of statuses that have `ailment` set to true.
+---@return number
+function Hit.ailments() end
 
 --- Returns true if `element_a` is weak to `element_b`.
 ---@param element_a Element
