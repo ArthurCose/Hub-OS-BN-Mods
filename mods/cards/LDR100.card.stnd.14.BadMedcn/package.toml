@@ -10,9 +10,9 @@ damage = 100
 time_freeze = false
 element = "null"
 description = "Shoot and make panl w/Syringe"
-long_description = "Shoots a Syringe in a line. Creates either Sword, Shield, Salve, SwordTrap, Poison, Holy, Sol or Eclipse as it travels. On hit spread above and below one of the panels on the list. Heals for half damage dealt. Upgrade: PnkCapsl, Upgrader."
+long_description = "Shoots a Syringe in a line that inflicts virus(768f). Creates either Sword, Shield, Salve, SwordTrap, Poison, Holy, Sol or Eclipse as it travels. On hit spread above and below one of the panels on the list. Heals for half damage dealt. Upgrade: PnkCapsl, Upgrader."
 limit = 3
-hit_flags = ["Flinch", "Flash"]
+hit_flags = ["Flinch", "Flash", "VirusLDR"]
 recipes = [{ mix = [{ name = "PnkCapsl" },{ name = "Upgrader" }]}]
 
 tags = ["LDR"]

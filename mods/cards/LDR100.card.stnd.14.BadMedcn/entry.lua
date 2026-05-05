@@ -73,12 +73,10 @@ function create_wideshot(user, props, meddy, tile)
 			hit_props.flags = hit_props.flags | Hit.Freeze
 		elseif rng >= 80 then
 			hit_props.flags = hit_props.flags | Hit.Bubble
-		elseif rng >= 70 then
+		elseif rng >= 65 then
 			hit_props.flags = hit_props.flags | Hit.Paralyze
-		elseif rng >= 60 then
-			hit_props.flags = hit_props.flags | Hit.Root
 		elseif rng >= 50 then
-			hit_props.flags = hit_props.flags | Hit.VirusLDR
+			hit_props.flags = hit_props.flags | Hit.Root
 		end
 
 		rng = math.random(1, 100)

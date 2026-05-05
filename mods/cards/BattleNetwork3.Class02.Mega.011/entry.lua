@@ -15,6 +15,8 @@ local AUDIO = bn_assets.load_audio("sword.ogg")
 function card_mutate(player, index)
 	local card = player:field_card(index);
 
+	if card.damage > 100 then return end
+
 	local list = player:field_cards()
 
 	if index == #list then return end
@@ -33,6 +35,7 @@ end
 
 ---@param user Entity
 function card_init(user, props)
+	props.damage = math.min(props.damage, 400)
 	return sword:create_action(user, function()
 		spawn_artifact(user, "WOOD_LONG")
 		create_spell(user, props, 1, 0)

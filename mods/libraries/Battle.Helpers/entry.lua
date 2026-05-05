@@ -29,8 +29,11 @@ function battle_helpers.find_targets_ahead(user)
         if Character.from(entity) == nil and Obstacle.from(entity) == nil then
             return false
         end
+
         local entity_tile = entity:current_tile()
-        if entity_tile:y() == user_tile:y() and entity:team() ~= user_team then
+        local team_check = entity:team() ~= user_team or (user_team == Team.Other and entity:team() == Team.Other)
+
+        if entity_tile:y() == user_tile:y() and team_check then
             if user_facing == Direction.Left then
                 if entity_tile:x() < user_tile:x() then
                     return true
@@ -49,12 +52,15 @@ end
 function battle_helpers.get_first_target_ahead(user)
     local facing = user:facing()
     local targets = battle_helpers.find_targets_ahead(user)
+
     table.sort(targets, function(a, b)
         return a:current_tile():x() > b:current_tile():x()
     end)
+
     if #targets == 0 then
         return nil
     end
+
     if facing == Direction.Left then
         return targets[1]
     else

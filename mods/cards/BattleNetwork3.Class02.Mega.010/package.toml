@@ -2,7 +2,7 @@
 category = "card"
 id = "BattleNetwork3.Class02.Mega.010"
 past_ids = ["BattleNetwork3.Class01.Mega.010"]
-name = "GaiaSwrd"
+name = "GaiaWide"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["G", "*"]
@@ -11,6 +11,7 @@ time_freeze = false
 element = "wood"
 secondary_element = "sword"
 description = "PwrUp w/\nnext chip!"
+long_description = "Damage is increased by the attack value of the next chip. Only one chip is absorbed."
 card_class = "mega"
 limit = 2
 can_boost = true

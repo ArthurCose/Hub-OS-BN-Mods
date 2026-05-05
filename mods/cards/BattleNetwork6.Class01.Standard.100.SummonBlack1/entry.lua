@@ -81,6 +81,7 @@ function card_init(user, props)
 
 			anim:on_complete(function()
 				local targets = Field.find_nearest_characters(nightmare, function(c)
+					if c:id() == user:id() then return false end
 					if c:team() == team and team ~= Team.Other then return false end
 
 					local check_tile = c:get_tile(away, 1)
