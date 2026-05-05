@@ -1,0 +1,8 @@
+[package]
+category = "augment"
+id = "BattleNetwork.Evil"
+name = "Evil Augment"
+description = "Locks players out of `KARMA: GOOD` chips."
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]

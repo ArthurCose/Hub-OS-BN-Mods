@@ -50,7 +50,7 @@ end
 -- Poof support
 Lib.ParticlePoof = {}
 
----@param state? "BIG" | "SMALL" default is BIG
+---@param state? "BIG" | "SMALL" | "BIG_PURPLE" | "SMALL_PURPLE" default is BIG
 function Lib.ParticlePoof.new(state)
     local TEXTURE = Lib.load_texture("poof.png")
     local fx = Artifact.new()

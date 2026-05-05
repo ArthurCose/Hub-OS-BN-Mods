@@ -11,6 +11,7 @@ card_class = "standard"
 limit = 1
 can_boost = false
 regular_allowed = false
+tags = ["KARMA: GOOD"]
 
 [dependencies]
 libraries = ["BattleNetwork.Assets"]

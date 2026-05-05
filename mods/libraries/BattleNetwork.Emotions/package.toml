@@ -6,3 +6,4 @@ description = ""
 
 [dependencies]
 libraries = ["BattleNetwork.Assets"]
+augments = ["BattleNetwork.Evil"]
