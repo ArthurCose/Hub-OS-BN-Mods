@@ -2,6 +2,7 @@
 category = "card"
 id = "BattleNetwork5.Class04.Dark.002.DarkTornado"
 name = "DarkTorn"
+long_name = "DarkTornado"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["T"]
@@ -13,6 +14,7 @@ long_description = "Spawns an 8-hit Tornado that inflicts Custom HP Bug on the u
 limit = 1
 hit_flags = ["Flinch"]
 card_class = "dark"
+can_boost = false
 can_charge = false
 
 [dependencies]
