@@ -12,11 +12,19 @@ local AFFECTS_TEAM = false
 
 local function apply_effect(team)
   Field.find_characters(function(character)
+    if not character:hittable() then
+      return false
+    end
+
     if character:team() == team then
       if not AFFECTS_TEAM then
         return false
       end
     elseif AFFECTS_TEAM then
+      return false
+    end
+
+    if not AFFECTS_TEAM and character:has_defense(DefensePriority.Barrier) or character:intangible() then
       return false
     end
 
