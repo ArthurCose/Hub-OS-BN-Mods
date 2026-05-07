@@ -10,6 +10,7 @@ damage = 0
 time_freeze = true
 element = "wind"
 can_boost = false
+tags = ["JUMP:*_-2_*_*"]
 
 [dependencies]
 libraries = ["BattleNetwork.Assets", "BattleNetwork.WindGust"]

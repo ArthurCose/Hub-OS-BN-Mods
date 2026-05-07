@@ -14,11 +14,7 @@ can_boost = false
 description = "Hits row 2pnl ahd w/sunshne"
 long_description = "Sunshine spread drains HP, breaks obstacles two panels ahead!"
 hit_flags = ["Drain", "NoCounter", "PierceInvis"]
-
-[defines]
-characters = []
+tags = ["JUMP:-2_-2_-1_1"]
 
 [dependencies]
-characters = []
-libraries = []
 cards = ["BattleNetwork6.Class01.Standard.015"]

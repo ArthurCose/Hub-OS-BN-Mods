@@ -11,6 +11,7 @@ hit_flags = ["Blind"]
 time_freeze = true
 can_boost = false
 limit = 4
+tags = ["JUMP:*_-2_*_*"]
 
 [dependencies]
 libraries = ["BattleNetwork.Assets"]

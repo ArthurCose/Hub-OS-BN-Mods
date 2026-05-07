@@ -11,7 +11,12 @@ element = "aqua"
 hit_flags = ["Bubble"]
 damage = 60
 limit = 3
-tags = ["JUMP:-3_-3_-1_1", "JUMP:-2_-2_-1_1", "JUMP:-1_-1_0_1"]
+tags = [
+  "JUMP:-3_-3_-1_1",
+  "JUMP:-2_-2_-1_1",
+  "JUMP:-1_-1_0_1",
+  "JUMP:*_-1_-1_1"
+]
 
 [dependencies]
 libraries = ["BattleNetwork.Assets", "dev.konstinople.library.sword"]

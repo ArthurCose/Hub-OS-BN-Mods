@@ -2,6 +2,7 @@
 category = "card"
 id = "BattleNetwork6.Class01.Standard.123"
 name = "HeatDrgn"
+long_name = "HeatDragon"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 description = "Drgn near clst enmy Hit 2rows"
@@ -10,6 +11,7 @@ element = "fire"
 codes = ['G', 'R', 'T']
 limit = 2
 hit_flags = ["Flinch", "Flash"]
+tags = ["JUMP:*_-1_*_*"]
 
 [dependencies]
 libraries = ["BattleNetwork.Assets", "dev.konstinople.library.sword"]
