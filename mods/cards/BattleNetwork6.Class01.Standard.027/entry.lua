@@ -31,6 +31,14 @@ local function create_star(user, hit_props)
     Resources.play_audio(LAUNCH_SFX)
   end
 
+  local x_offset, y_offset = 0, 0
+
+  local offset_component = spell:create_component(Lifetime.Scene)
+  offset_component.on_update_func = function()
+    -- using a component to apply the offset to avoid resetting when frozen by time freeze
+    spell:set_movement_offset(x_offset, y_offset)
+  end
+
   ---@type Entity[]
   local obstacles_hit = {}
   local can_attack = true
@@ -55,8 +63,7 @@ local function create_star(user, hit_props)
       artifact:erase()
     end)
 
-    local offset = spell:movement_offset()
-    artifact:set_offset(offset.x, offset.y)
+    artifact:set_offset(x_offset, y_offset)
 
     Field.spawn(artifact, spell:current_tile())
   end
@@ -96,7 +103,7 @@ local function create_star(user, hit_props)
 
     -- resolve tile_x and x_offset
     local tile_x = initial_tile:x() + math.floor(x / tile_width)
-    local x_offset = x - (tile_x - initial_tile:x() + 0.5) * tile_width
+    x_offset = x - (tile_x - initial_tile:x() + 0.5) * tile_width
 
     -- advance angle
     a = a + a_speed
@@ -112,10 +119,7 @@ local function create_star(user, hit_props)
       tile_y = tile_y - 1
     end
 
-    local y_offset = y - (tile_y - initial_tile:y()) * tile_height
-
-    -- update offset
-    spell:set_movement_offset(x_offset, y_offset)
+    y_offset = y - (tile_y - initial_tile:y()) * tile_height
 
     -- updating tile
     local tile = Field.tile_at(tile_x, tile_y)

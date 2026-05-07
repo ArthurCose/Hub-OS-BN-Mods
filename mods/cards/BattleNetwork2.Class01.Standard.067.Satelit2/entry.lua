@@ -71,8 +71,7 @@ local function begin_orbit(satellite, center_tile, angle)
 end
 
 ---@param satellite Entity
-local function recenter_for_orbit(satellite)
-  local collision_offset = satellite:movement_offset()
+local function recenter_for_orbit(satellite, collision_offset_x, collision_offset_y)
   local center_tile = satellite:current_tile()
 
   local TILE_W = Tile:width()
@@ -80,13 +79,13 @@ local function recenter_for_orbit(satellite)
 
   local angle
 
-  if math.abs(collision_offset.x / TILE_W) > math.abs(collision_offset.y / TILE_H) then
-    if collision_offset.x > 0 then
+  if math.abs(collision_offset_x / TILE_W) > math.abs(collision_offset_y / TILE_H) then
+    if collision_offset_x > 0 then
       angle = 0
     else
       angle = -math.pi
     end
-  elseif collision_offset.y < 0 then
+  elseif collision_offset_y < 0 then
     angle = -math.pi * 0.5
   else
     angle = -math.pi * 1.5
@@ -96,6 +95,14 @@ local function recenter_for_orbit(satellite)
   local target_y = math.sin(angle) * TILE_H
 
   local time = 0
+
+  local offset_x, offset_y = collision_offset_x, collision_offset_y
+
+  local offset_component = satellite:create_component(Lifetime.Scene)
+  offset_component.on_update_func = function()
+    -- using a component to apply the offset to avoid resetting when frozen by time freeze
+    satellite:set_movement_offset(offset_x, offset_y)
+  end
 
   local function update()
     time = time + 1
@@ -107,8 +114,8 @@ local function recenter_for_orbit(satellite)
       return
     end
 
-    local offset_x = (target_x - collision_offset.x) * progress + collision_offset.x
-    local offset_y = (target_y - collision_offset.y) * progress + collision_offset.y
+    offset_x = (target_x - collision_offset_x) * progress + collision_offset_x
+    offset_y = (target_y - collision_offset_y) * progress + collision_offset_y
 
     local global_x, global_y = FieldMath.local_to_global(center_tile, offset_x, offset_y)
     local tile = FieldMath.global_to_tile(global_x, global_y)
@@ -197,6 +204,14 @@ local function create_satellite(user, hit_props)
   local a = math.pi
   local a_speed = math.pi / COLUMN_AVERAGE
 
+  local x_offset, y_offset = 0, 0
+
+  local offset_component = satellite:create_component(Lifetime.Scene)
+  offset_component.on_update_func = function()
+    -- using a component to apply the offset to avoid resetting when frozen by time freeze
+    satellite:set_movement_offset(x_offset, y_offset)
+  end
+
   satellite.on_update_func = function()
     local current_tile = satellite:current_tile()
 
@@ -209,7 +224,7 @@ local function create_satellite(user, hit_props)
 
     -- resolve tile_x and x_offset
     local tile_x = initial_tile:x() + math.floor(x / tile_width)
-    local x_offset = x - (tile_x - initial_tile:x() + 0.5) * tile_width
+    x_offset = x - (tile_x - initial_tile:x() + 0.5) * tile_width
 
     -- advance angle
     a = a + a_speed
@@ -225,10 +240,7 @@ local function create_satellite(user, hit_props)
       tile_y = tile_y - 1
     end
 
-    local y_offset = y - (tile_y - initial_tile:y()) * tile_height
-
-    -- update offset
-    satellite:set_movement_offset(x_offset, y_offset)
+    y_offset = y - (tile_y - initial_tile:y()) * tile_height
 
     -- updating tile
     local tile = Field.tile_at(tile_x, tile_y)
@@ -244,7 +256,8 @@ local function create_satellite(user, hit_props)
       tile:add_entity(satellite)
 
       if #tile:find_obstacles(function(o) return o:hittable() and o:owner() ~= nil end) > 0 then
-        recenter_for_orbit(satellite)
+        offset_component:eject()
+        recenter_for_orbit(satellite, x_offset, y_offset)
         return
       end
     end
