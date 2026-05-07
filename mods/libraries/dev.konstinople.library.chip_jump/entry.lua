@@ -70,6 +70,31 @@ function Lib.tags_have_ranges(tags)
   return false
 end
 
+---@param tags string[]
+function Lib.tags_are_impossible_ranges(tags)
+  local field_width = Field.width()
+  local field_height = Field.height()
+
+  local total_ranges = 0
+
+  for x0, x1, y0, y1 in Lib.iterate_ranges_from_tags(tags) do
+    if
+        x0 < field_width and
+        x1 > -field_width and
+        y0 < field_height and
+        y1 > -field_height
+    then
+      -- found a possible range
+      return false
+    end
+
+    total_ranges = total_ranges + 1
+  end
+
+  -- more than one range exists and none were possible
+  return total_ranges > 0
+end
+
 ---Parses ranges for any tags starting with `JUMP:` and returns a list of packed results.
 ---
 ---Output is not clamped or contextualized.
@@ -200,7 +225,7 @@ function Lib.single_pool_for_tags(tags, user_facing, targets_or_tiles, validate)
         for y = y0, y1 do
           local tile = Field.tile_at(x, y)
 
-          if not tile and validate(tile) then
+          if tile and validate(tile) then
             pool[#pool + 1] = tile
           end
         end
