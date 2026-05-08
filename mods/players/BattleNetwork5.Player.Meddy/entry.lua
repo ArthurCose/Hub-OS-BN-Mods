@@ -175,10 +175,7 @@ function player_init(player)
 
             component.on_update_func = function()
                 if not locked then
-                    if player:input_has(Input.Held.Right) then
-                        angle = 1
-                        locked = true
-                    elseif player:input_has(Input.Held.Left) then
+                    if player:input_has(Input.Held.Right) or player:input_has(Input.Held.Left) then
                         angle = 2
                         locked = true
                     elseif player:input_has(Input.Held.Up) then

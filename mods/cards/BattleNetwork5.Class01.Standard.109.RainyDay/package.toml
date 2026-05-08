@@ -8,7 +8,7 @@ codes = ["B", "G", "L"]
 damage = 40
 time_freeze = true
 element = "aqua"
-description = "Summon a rain cloud over nearest opponent"
+description = "Rains down on enmy area"
 long_description = """
 Summon a raincloud over the nearest opponent and rain on them! Additional hit for every aqua
 panel on your side of the field!

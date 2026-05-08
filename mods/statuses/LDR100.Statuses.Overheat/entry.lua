@@ -52,6 +52,7 @@ function status_init(status)
 
   local time = 32
   local volcCD = 0
+  local burnCD = 0
   component.on_update_func = function()
     if entity:remaining_status_time(Hit.Flash) <= 0 and entity:remaining_status_time(Hit.Invincible) <= 0 then
       local progress = math.abs(time % 64 - 32) / 32
@@ -69,6 +70,7 @@ function status_init(status)
       entity:current_tile():set_state(TileState.Normal)
     end
     if volcCD > 0 then volcCD = volcCD - 1 end
+    if burnCD > 0 then burnCD = burnCD - 1 end
   end
 
   -- spawn_alert(entity) just so i have it incase I need it
@@ -141,16 +143,17 @@ function spawn_fire(user, spawn_tile)
   end
 
   fire.on_attack_func = function(self, other)
-    if not hit then
+    if not hit and burnCD == 0 then
       local vuln_prop = AuxProp.new()
         :require_hit_damage(Compare.GE, 100)
         :require_hit_flags_absent(Hit.Drain)
-        :increase_hit_damage("DAMAGE / 4")
+        :increase_hit_damage("DAMAGE / 3")
         :with_callback(function()
           spawn_pop(user)
         end)
         :once()
       other:add_aux_prop(vuln_prop)
+      burnCD = 150
       hit = true
     end
   end

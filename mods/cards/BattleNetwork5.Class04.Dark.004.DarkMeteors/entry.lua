@@ -19,7 +19,7 @@ local function create_impact_explosion(tile, team)
   explosion:sprite():set_layer(-2)
 
   explosion.on_spawn_func = function()
-    if tile:can_set_state(TileState.Broken) then tile:set_state(TileState.Broken) else tile:set_state(TileState.Cracked) end
+    if tile:can_set_state(TileState.Cracked) then tile:set_state(TileState.Cracked) end
     Field.shake(5, 18)
   end
 
@@ -30,13 +30,13 @@ local function create_impact_explosion(tile, team)
   end)
 end
 
-local function create_meteor(player, props)
-  local meteor = Spell.new(player:team())
+local function create_meteor(user, props, context)
+  local meteor = Spell.new(user:team())
 
   meteor:set_tile_highlight(Highlight.Flash)
-  meteor:set_facing(player:facing())
+  meteor:set_facing(user:facing())
 
-  meteor:set_hit_props(HitProps.from_card(props, player:context(), Drag.None))
+  meteor:set_hit_props(HitProps.from_card(props, user:context(), Drag.None))
 
   meteor:set_texture(TEXTURE)
 
@@ -48,7 +48,7 @@ local function create_meteor(player, props)
   local vel_x = 14
   local vel_y = 14
 
-  if player:facing() == Direction.Left then
+  if user:facing() == Direction.Left then
     vel_x = -vel_x
   end
 
@@ -74,71 +74,119 @@ local function create_meteor(player, props)
   return meteor
 end
 
-function card_init(player, props)
-  local action = Action.new(player)
+function card_init(user, props)
+  local action = Action.new(user)
 
   action:set_lockout(ActionLockout.new_async(20))
 
   action.on_execute_func = function(self, user)
-    player:boost_augment("BattleNetwork6.Bugs.CustomHPBug", 1)
-    create_meteor_component(player, props)
+    user:boost_augment("BattleNetwork6.Bugs.CustomHPBug", 1)
+    local context = user:context()
+
+    local blockers = Hit.action_blockers() | Hit.mobility_blockers()
+
+    local function one_bits(n)
+      local i, rv = 0, {}
+      while n ~= 0 do
+        if n & 1 == 1 then
+          table.insert(rv, i)
+        end
+        i = i + 1
+        n = n >> 1
+      end
+      return rv
+    end
+
+    local flag_banlist = one_bits(blockers)
+
+    props.hit_flags = props.hit_flags & ~blockers
+
+    for i = 1, #flag_banlist, 1 do
+      if context.flags & flag_banlist[i] ~= 0 then context.flags = context.flags & ~flag_banlist[i] end
+
+      local duration = context.status_durations[flag_banlist[i]]
+      if duration ~= nil then print(duration) end
+
+      if duration ~= nil then context.status_durations[flag_banlist[i]] = nil end
+    end
+
+    create_meteor_component(user, props, context)
   end
 
   return action
 end
 
-function create_meteor_component(player, props)
-  if not player or player and player:deleted() then return end
+function create_meteor_component(user, props, context)
+  if not user or user and user:deleted() then return end
 
-  local meteor_component = player:create_component(Lifetime.ActiveBattle)
-  local count = 0
-  local health = player:health()
-  local max_health = player:max_health()
+  local meteor_component = user:create_component(Lifetime.ActiveBattle)
 
-  if health <= max_health * 0.25 then
-    count = 16
-  elseif health <= max_health * 0.65 then
-    count = 14
-  else
-    count = 12
+  local health = user:health()
+  local max_health = user:max_health()
+
+  local waves = 4
+  local original_count, count = 3, 3
+
+  local goal_mult = 0.70
+
+  while goal_mult > 0 do
+    if health <= max_health * goal_mult then
+      if goal_mult > 0.25 then
+        count = count + 1
+        original_count = original_count + 1
+      else
+        waves = waves + 1
+      end
+    end
+
+    goal_mult = goal_mult - 0.15
   end
 
-  local initial_cooldown = 1
-  local attack_cooldown = 12
-
-  local stored_team = player:team()
-  local enemy_filter = function(character)
-    return character:team() ~= stored_team
-  end
+  local original_wave_cooldown, wave_cooldown = 24, 24
+  local initial_cooldown, original_attack_cooldown, attack_cooldown = 1, 8, 8
 
   meteor_component.on_update_func = function(self)
-    if player:deleted() then return end
-
-    if count == 0 then
-      self:eject()
-      return
-    end
+    if user:deleted() then return end
 
     if initial_cooldown > 0 then
       initial_cooldown = initial_cooldown - 1
       return
     end
 
-    attack_cooldown = attack_cooldown - 1
+    if wave_cooldown > 0 then
+      wave_cooldown = wave_cooldown - 1
+      return
+    end
 
-    if attack_cooldown == 0 then
-      local target_list = Field.find_nearest_characters(player, enemy_filter)
+    if count == 0 then
+      waves = waves - 1
 
-      if #target_list == 0 then
+      if waves == 0 then
+        self:eject()
         return
       end
 
+      count = original_count
+      wave_cooldown = original_wave_cooldown
+    end
+
+    attack_cooldown = attack_cooldown - 1
+
+    if attack_cooldown == 0 then
+      local panel_list = Field.find_tiles(function(t)
+        if t:team() == Team.Other then return true end
+        if t:team() == user:team() then return false end
+        if t:is_edge() then return false end
+
+        return true
+      end)
+
       count = count - 1
-      attack_cooldown = 16
+      attack_cooldown = original_attack_cooldown
 
       Resources.play_audio(AUDIO)
 
-      Field.spawn(create_meteor(player, props), target_list[1]:current_tile())
+      Field.spawn(create_meteor(user, props, context), panel_list[math.random(1, #panel_list)])
     end
   end
 end

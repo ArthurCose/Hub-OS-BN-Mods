@@ -46,8 +46,8 @@ function player_init(player)
             spell:attack_tile()
 
             -- If the tile is an edge and we're moving, say goodbye
-            if spell:current_tile():is_edge() and self._slide_started then
-            self:delete()
+            if spell:current_tile():is_edge() then
+                self:delete()
             end
 
             -- Obtain the destination tile.
@@ -55,15 +55,12 @@ function player_init(player)
 
             -- Only slide if we haven't hit anything yet
             --Slide to the next tile at 5 frames per tile. It's meant to be fast.
-            self:slide(dest, slide, function() self.slide_started = true end)
+            self:slide(dest, slide)
         end
 
         spell.on_collision_func = function(self, other)
             spell:delete()
         end
-
-        -- Just return true so that no panel blocks it. Let it hit an enemy.
-        spell.can_move_to_func = function(tile) return true end
 
         Field.spawn(spell, tile)
     end
