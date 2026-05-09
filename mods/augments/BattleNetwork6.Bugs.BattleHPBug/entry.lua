@@ -14,12 +14,10 @@ function augment_init(augment)
       return
     end
 
-    player:add_aux_prop(
-      AuxProp.new()
-      :require_projected_health("HEALTH - DAMAGE", Compare.GT, 1)
-      :drain_health(1)
-      :once()
-    )
+    local health = player:health()
+    if health > 1 then
+      player:set_health(health - 1)
+    end
   end
 
   player:boost_augment("BattleNetwork.Bugs.EmotionFlicker", 1)

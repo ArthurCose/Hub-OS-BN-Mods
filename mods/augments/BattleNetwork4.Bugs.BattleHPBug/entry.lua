@@ -14,19 +14,17 @@ function augment_init(augment)
     elseif augment:level() == 2 then
       rate = 6
     else
-      rate = 3  -- Level 3 and above
+      rate = 3 -- Level 3 and above
     end
 
     if time % rate ~= 0 then
       return
     end
 
-    player:add_aux_prop(
-      AuxProp.new()
-      :require_projected_health("HEALTH - DAMAGE", Compare.GT, 1)
-      :drain_health(1)
-      :once()
-    )
+    local health = player:health()
+    if health > 1 then
+      player:set_health(health - 1)
+    end
   end
 
   player:boost_augment("BattleNetwork.Bugs.EmotionFlicker", 1)
