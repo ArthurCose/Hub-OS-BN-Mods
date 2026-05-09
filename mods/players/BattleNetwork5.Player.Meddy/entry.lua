@@ -75,15 +75,16 @@ function player_init(player)
             boom:delete()
             boom:erase()
         end)
-        local hit = false
+
+        local attacking = true
+        boom_anim:on_frame(10, function()
+            attacking = false
+        end)
+
         boom.on_update_func = function(self)
-            if not hit then
+            if attacking then
                 self:attack_tile()
             end
-        end
-
-        boom.on_attack_func = function(self, other)
-            hit = true
         end
 
         Resources.play_audio(BOOM_SOUND, AudioBehavior.NoOverlap)
