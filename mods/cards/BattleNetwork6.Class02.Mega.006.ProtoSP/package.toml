@@ -14,10 +14,7 @@ card_class = "mega"
 can_boost = true
 description = "Move in and slice the enemy"
 long_description = "Move in and slice the enemy."
-hit_flags = [
-    "Flinch",
-    "Flash"
-]
+hit_flags = ["Flinch", "Flash"]
 tags = ["BN6", "EXE6", "NAVI"]
 
 [dependencies]
