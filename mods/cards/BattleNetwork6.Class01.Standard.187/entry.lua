@@ -1,7 +1,6 @@
 local bn_assets = require("BattleNetwork.Assets")
 local explosion_texture = bn_assets.load_texture("bn6_hit_effects.png")
 local explosion_animation_path = bn_assets.fetch_animation_path("bn6_hit_effects.animation")
--- local impact_audio = bn_assets.load_audio("hit_impact.ogg")
 local aqua_audio = bn_assets.load_audio("bubbler.ogg")
 local elec_audio = bn_assets.load_audio("elementman_thunder.ogg")
 local fire_audio = bn_assets.load_audio("fireball.ogg")
@@ -10,7 +9,6 @@ local wood_audio = bn_assets.load_audio("grass.ogg")
 function card_init(user, props)
 	local action = Action.new(user)
 
-	local field = user
 	local component
 	local defense_rule = DefenseRule.new(DefensePriority.Trap, DefenseOrder.CollisionOnly)
 	local uninstalled = false
@@ -163,19 +161,25 @@ function card_init(user, props)
 
 	local activate =
 			function(found_entity, element, secondary_element)
+				-- spawn a spell to perform the action
+				-- prevents active actions from blocking activation
+				local boom_user = Spell.new(user:team())
+				boom_user:set_facing(user:facing())
+				Field.spawn(boom_user, 0, 0)
+
 				-- create a new action to notify opponents about ElemTrap
-				local wrapped_action = Action.new(user, "CHARACTER_IDLE")
+				local boom_action = Action.new(boom_user, "CHARACTER_IDLE")
 
 				-- never complete, force the generated_action to kick us out
-				wrapped_action:set_lockout(ActionLockout.new_sequence())
+				boom_action:set_lockout(ActionLockout.new_sequence())
 
-				local wrapped_action_props = CardProperties.new()
-				wrapped_action_props.short_name = "ElemTrap"
-				wrapped_action_props.time_freeze = true
-				wrapped_action_props.prevent_time_freeze_counter = true
-				wrapped_action:set_card_properties(wrapped_action_props)
+				local boom_action_props = CardProperties.new()
+				boom_action_props.short_name = "ElemTrap"
+				boom_action_props.time_freeze = true
+				boom_action_props.prevent_time_freeze_counter = true
+				boom_action:set_card_properties(boom_action_props)
 
-				wrapped_action.on_execute_func = function(self)
+				boom_action.on_execute_func = function(self)
 					local step1 = self:create_step()
 					local tile_list = Field.find_tiles(function(tile)
 						return not tile:is_edge()
@@ -202,7 +206,7 @@ function card_init(user, props)
 						if cooldown == 0 then
 							local explosion_tile = shuffled[k]
 
-							Field.spawn(create_boom(user, element, secondary_element, k == 1), explosion_tile)
+							Field.spawn(create_boom(boom_user, element, secondary_element, k == 1), explosion_tile)
 
 							cooldown = 4
 
@@ -211,7 +215,11 @@ function card_init(user, props)
 					end
 				end
 
-				user:queue_action(wrapped_action)
+				boom_action.on_action_end_func = function()
+					boom_user:erase()
+				end
+
+				boom_user:queue_action(boom_action)
 
 				local alert_artifact = TrapAlert.new()
 				local alert_sprite = alert_artifact:sprite()
