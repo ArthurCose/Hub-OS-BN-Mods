@@ -8,17 +8,6 @@ local NAVI_ANIM_PATH = (_folder_path .. "proto.animation")
 local APPEAR_SFX = bn_assets.load_audio("appear.ogg")
 
 ---@param user Entity
-function card_mutate(user, index)
-  local card = user:field_card(index)
-  local target_recover = card.damage * 3
-
-  if target_recover ~= card.recover then
-    card.recover = target_recover
-    user:set_field_card(index, card)
-  end
-end
-
----@param user Entity
 ---@param props CardProperties
 function card_init(user, props)
   local action = Action.new(user)
@@ -135,10 +124,10 @@ function card_init(user, props)
 
     -- 各敵に対してステップを作成
     local reservation_exclusion = { user:id() }
-    
+
     for i, target in ipairs(targets) do
       local moved_successfully = false
-      
+
       -- ターゲットの前に移動
       local exit_to_enemy_step = action:create_step()
       exit_to_enemy_step.on_update_func = function()
