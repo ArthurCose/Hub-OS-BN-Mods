@@ -15,50 +15,51 @@ function Anger:set_color(color)
 end
 
 ---@param self AngerEmotion
----@param player Entity
-local function handle_activated(self, player)
+---@param character Entity
+local function handle_activated(self, character)
   local cleanup
 
-  local remove_end_detection = shared.detect_end_once(player, EMOTION_NAME, function()
+  local remove_end_detection = shared.detect_end_once(character, EMOTION_NAME, function()
     cleanup()
   end)
 
   -- aux props
   local increase_damage_aux_prop = AuxProp.new()
-      :require_emotion(EMOTION_NAME)
       :require_card_damage(Compare.GT, 0)
       :increase_card_multiplier(1)
       :with_callback(function()
-        player:set_emotion("DEFAULT")
+        if shared.get_emotion(character) == EMOTION_NAME then
+          shared.set_emotion(character, "DEFAULT")
+        end
         cleanup()
       end)
 
-  player:add_aux_prop(increase_damage_aux_prop)
+  character:add_aux_prop(increase_damage_aux_prop)
 
   local super_armor = AuxProp.new():declare_immunity(Hit.Flinch)
-  player:add_aux_prop(super_armor)
+  character:add_aux_prop(super_armor)
 
   -- colors
-  local player_sprite = player:sprite()
+  local character_sprite = character:sprite()
 
   local color_func = function()
-    if shared.is_sprite_color_unmodified(player_sprite) then
-      player_sprite:set_color(self.color or BODY_COLOR)
+    if shared.is_sprite_color_unmodified(character_sprite) then
+      character_sprite:set_color(self.color or BODY_COLOR)
     end
   end
 
-  local color_component = player:create_component(Lifetime.Scene)
+  local color_component = character:create_component(Lifetime.Scene)
   color_component.on_update_func = color_func
   color_func()
 
   -- timer
   local remaining_time = DEFAULT_DURATION
-  local timer_component = player:create_component(Lifetime.Local)
+  local timer_component = character:create_component(Lifetime.Local)
   timer_component.on_update_func = function()
     remaining_time = remaining_time - 1
 
     if remaining_time <= 0 then
-      player:set_emotion("DEFAULT")
+      shared.set_emotion(character, "DEFAULT")
       cleanup()
     end
   end
@@ -66,32 +67,32 @@ local function handle_activated(self, player)
   cleanup = function()
     remove_end_detection()
 
-    shared.detect_once(player, EMOTION_NAME, function()
-      handle_activated(self, player)
+    shared.detect_once(character, EMOTION_NAME, function()
+      handle_activated(self, character)
     end)
 
-    player:remove_aux_prop(increase_damage_aux_prop)
-    player:remove_aux_prop(super_armor)
+    character:remove_aux_prop(increase_damage_aux_prop)
+    character:remove_aux_prop(super_armor)
     color_component:eject()
     timer_component:eject()
   end
 end
 
 ---Implements the ANGER emotion. Does not implement activation.
----@param player Entity
-function Anger:implement(player)
-  shared.detect_once(player, EMOTION_NAME, function()
-    handle_activated(self, player)
+---@param character Entity
+function Anger:implement(character)
+  shared.detect_once(character, EMOTION_NAME, function()
+    handle_activated(self, character)
   end)
 end
 
 ---Adds AuxProps to apply the ANGER emotion
----@param player Entity
-function Anger:implement_activation(player)
-  player:add_aux_prop(AuxProp.new()
+---@param character Entity
+function Anger:implement_activation(character)
+  character:add_aux_prop(AuxProp.new()
     :require_hit_damage(Compare.GT, 300)
     :with_callback(function()
-      player:set_emotion("ANGER")
+      shared.set_emotion(character, EMOTION_NAME)
     end))
 
   -- stunlocked for 120f causes anger
@@ -100,7 +101,7 @@ function Anger:implement_activation(player)
   local timer_component
 
   local function create_timer()
-    if timer_component or player:emotion() == EMOTION_NAME then
+    if timer_component or shared.get_emotion(character) == EMOTION_NAME then
       return
     end
 
@@ -114,9 +115,9 @@ function Anger:implement_activation(player)
 
     local time = 0
 
-    timer_component = player:create_component(Lifetime.ActiveBattle)
+    timer_component = character:create_component(Lifetime.ActiveBattle)
     timer_component.on_update_func = function()
-      if flinch_remaining_time <= 0 and player:remaining_status_time(Hit.Paralyze) <= 0 then
+      if flinch_remaining_time <= 0 and character:remaining_status_time(Hit.Paralyze) <= 0 then
         eject()
         return
       end
@@ -129,16 +130,16 @@ function Anger:implement_activation(player)
 
       if time >= 120 then
         eject()
-        player:set_emotion("ANGER")
+        shared.set_emotion(character, EMOTION_NAME)
       end
     end
   end
 
-  player:register_status_callback(Hit.Flinch, function()
+  character:register_status_callback(Hit.Flinch, function()
     flinch_remaining_time = 22 -- assuming we'll flinch for a full 22 frames
     create_timer()
   end)
-  player:register_status_callback(Hit.Paralyze, create_timer)
+  character:register_status_callback(Hit.Paralyze, create_timer)
 end
 
 return Anger

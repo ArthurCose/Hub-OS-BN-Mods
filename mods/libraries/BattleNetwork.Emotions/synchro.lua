@@ -23,10 +23,10 @@ function Synchro:set_ring_offset(x, y)
 end
 
 ---@param self SynchroEmotion
----@param player Entity
+---@param character Entity
 ---@param ring_sprite Sprite
 ---@param ring_anim Animation
-local function animate_ring(self, player, ring_sprite, ring_anim)
+local function animate_ring(self, character, ring_sprite, ring_anim)
   local state = self.ring_animation_state or "DEFAULT"
 
   if ring_anim:state() ~= state then
@@ -36,31 +36,33 @@ local function animate_ring(self, player, ring_sprite, ring_anim)
 
   if self.ring_offset then
     ring_sprite:set_offset(self.ring_offset[1], self.ring_offset[2])
-  else
-    local offset = player:charge_position()
+  elseif Player.from(character) then
+    local offset = character:charge_position()
     ring_sprite:set_offset(offset.x, offset.y)
+  else
+    ring_sprite:set_offset(0, -character:height() // 2)
   end
 
   ring_anim:apply(ring_sprite)
   ring_anim:update()
 end
 
----@param player Entity
----@param player_sprite Sprite
+---@param character Entity
+---@param character_sprite Sprite
 ---@param counterable_tracking table<number, number>
-local color_entities = function(player, player_sprite, counterable_tracking)
-  if shared.is_sprite_color_unmodified(player_sprite) then
-    player_sprite:set_color(BODY_COLOR)
+local color_entities = function(character, character_sprite, counterable_tracking)
+  if shared.is_sprite_color_unmodified(character_sprite) then
+    character_sprite:set_color(BODY_COLOR)
   end
 
-  if not player:is_local() then
+  if not Player.from(character) or not character:is_local() then
     return
   end
 
   local current_counterable = {}
 
   Field.find_characters(function(character)
-    if character:team() == player:team() or not character:counterable() then
+    if character:team() == character:team() or not character:counterable() then
       return false
     end
 
@@ -92,71 +94,73 @@ local color_entities = function(player, player_sprite, counterable_tracking)
 end
 
 -- used to avoid running every frame
--- avoids excessive VM snapshots
+-- which avoids excessive VM snapshots
 ---@param self SynchroEmotion
----@param player Entity
+---@param character Entity
 ---@param ring_sprite Sprite
 ---@param ring_anim Animation
-local function handle_activated(self, player, ring_sprite, ring_anim)
+local function handle_activated(self, character, ring_sprite, ring_anim)
   local cleanup
 
-  local remove_end_detection = shared.detect_end_once(player, EMOTION_NAME, function()
+  local remove_end_detection = shared.detect_end_once(character, EMOTION_NAME, function()
     cleanup()
   end)
 
   -- aux props
   local increase_damage_aux_prop = AuxProp.new()
-      :require_emotion(EMOTION_NAME)
       :require_card_damage(Compare.GT, 0)
       :increase_card_multiplier(1)
       :with_callback(function()
-        player:set_emotion("DEFAULT")
+        if shared.get_emotion(character) == EMOTION_NAME then
+          shared.set_emotion(character, "DEFAULT")
+        end
         cleanup()
       end)
 
-  player:add_aux_prop(increase_damage_aux_prop)
+  character:add_aux_prop(increase_damage_aux_prop)
 
   local hit_aux_prop = AuxProp.new()
-      :require_emotion(EMOTION_NAME)
       :require_hit_flags_absent(Hit.Drain)
       :require_hit_damage(Compare.GT, 0)
       :with_callback(function()
-        player:set_emotion("DEFAULT")
+        if shared.get_emotion(character) == EMOTION_NAME then
+          shared.set_emotion(character, "DEFAULT")
+        end
         cleanup()
       end)
 
-  player:add_aux_prop(hit_aux_prop)
+  character:add_aux_prop(hit_aux_prop)
 
   -- animate
   ring_sprite:set_visible(true)
 
   local animate_func = function()
-    animate_ring(self, player, ring_sprite, ring_anim)
+    animate_ring(self, character, ring_sprite, ring_anim)
   end
 
-  local animate_component = player:create_component(Lifetime.ActiveBattle)
+  local animate_component = character:create_component(Lifetime.ActiveBattle)
   animate_component.on_update_func = animate_func
   animate_func()
 
   -- colors
   local counterable_tracking = {}
   local color_func = function()
-    color_entities(player, player:sprite(), counterable_tracking)
+    color_entities(character, character:sprite(), counterable_tracking)
   end
 
-  local color_component = player:create_component(Lifetime.Scene)
+  local color_component = character:create_component(Lifetime.Scene)
   color_component.on_update_func = color_func
   color_func()
 
   cleanup = function()
     remove_end_detection()
 
-    shared.detect_once(player, EMOTION_NAME, function()
-      handle_activated(self, player, ring_sprite, ring_anim)
+    shared.detect_once(character, EMOTION_NAME, function()
+      handle_activated(self, character, ring_sprite, ring_anim)
     end)
 
-    player:remove_aux_prop(increase_damage_aux_prop)
-    player:remove_aux_prop(hit_aux_prop)
+    character:remove_aux_prop(increase_damage_aux_prop)
+    character:remove_aux_prop(hit_aux_prop)
     animate_component:eject()
     color_component:eject()
     ring_sprite:set_visible(false)
@@ -164,12 +168,12 @@ local function handle_activated(self, player, ring_sprite, ring_anim)
 end
 
 ---Implements the SYNCHRO emotion. Does not implement activation.
----@param player Entity
-function Synchro:implement(player)
-  local player_sprite = player:sprite()
+---@param character Entity
+function Synchro:implement(character)
+  local character_sprite = character:sprite()
 
   -- rings
-  local ring_sprite = player_sprite:create_node()
+  local ring_sprite = character_sprite:create_node()
   ring_sprite:set_layer(-1)
   ring_sprite:set_texture(SYNCHRO_TEXTURE)
   ring_sprite:set_visible(false)
@@ -179,16 +183,16 @@ function Synchro:implement(player)
   ring_anim:set_playback(Playback.Loop)
   ring_anim:apply(ring_sprite)
 
-  shared.detect_once(player, EMOTION_NAME, function()
-    handle_activated(self, player, ring_sprite, ring_anim)
+  shared.detect_once(character, EMOTION_NAME, function()
+    handle_activated(self, character, ring_sprite, ring_anim)
   end)
 end
 
 ---Overwrites player.on_counter_func to apply the SYNCHRO emotion
----@param player Entity
-function Synchro:implement_activation(player)
-  player.on_counter_func = function()
-    player:set_emotion("SYNCHRO")
+---@param character Entity
+function Synchro:implement_activation(character)
+  character.on_counter_func = function()
+    shared.set_emotion(character, EMOTION_NAME)
   end
 end
 

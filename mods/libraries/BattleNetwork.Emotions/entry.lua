@@ -1,3 +1,5 @@
+local shared = require("shared")
+
 ---@class BattleNetwork.Emotions
 local Lib = {}
 
@@ -23,40 +25,53 @@ function Lib.new_evil()
 end
 
 ---Implements supported emotions
----@param player Entity
-function Lib.implement_supported(player)
+---@param character Entity
+function Lib.implement_supported(character)
   local synchro = Lib.new_synchro()
-  synchro:implement(player)
+  synchro:implement(character)
 
   local anger = Lib.new_anger()
-  anger:implement(player)
+  anger:implement(character)
 
   local evil = Lib.new_evil()
-  evil:implement(player)
+  evil:implement(character)
 end
 
 ---Implements supported emotions and sets listeners for activation
 ---
----This will overwrite player.on_countered_func
----@param player Entity
-function Lib.implement_supported_full(player)
+---This will overwrite living.on_counter_func
+---@param character Entity
+function Lib.implement_supported_full(character)
   local synchro = Lib.new_synchro()
-  synchro:implement(player)
-  synchro:implement_activation(player)
+  synchro:implement(character)
+  synchro:implement_activation(character)
 
   local anger = Lib.new_anger()
-  anger:implement(player)
-  anger:implement_activation(player)
+  anger:implement(character)
+  anger:implement_activation(character)
 
   local evil = Lib.new_evil()
-  evil:implement(player)
-  evil:implement_activation(player)
+  evil:implement(character)
+  evil:implement_activation(character)
 
   return {
     synchro = synchro,
     anger = anger,
     evil = evil,
   }
+end
+
+---Allows emotions to be read on non player characters
+---@param character Entity
+function Lib.get_emotion(character)
+  return shared.get_emotion(character)
+end
+
+---Allows emotions to be set on non player characters
+---@param character Entity
+---@param emotion string
+function Lib.set_emotion(character, emotion)
+  return shared.set_emotion(character, emotion)
 end
 
 return Lib
