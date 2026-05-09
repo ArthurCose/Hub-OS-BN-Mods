@@ -10,9 +10,9 @@ local thunder_anim_path = bn_assets.fetch_animation_path("bn3_lightning.animatio
 
 local audio = bn_assets.load_audio("elementman_thunder.ogg")
 
+---@param user Entity
 local function punish(user, team)
     local action = Action.new(user, "ATTACK")
-
     action:set_lockout(ActionLockout.new_sequence())
 
     local props = CardProperties.new()
@@ -40,9 +40,7 @@ local function punish(user, team)
                 HitProps.new(
                     200,
                     Hit.Flinch | Hit.Flash | Hit.PierceInvis | Hit.PierceGround | Hit.PierceGuard,
-                    Element.None,
-                    user:context(),
-                    Drag.None
+                    Element.None
                 )
             )
 
@@ -100,6 +98,21 @@ local function punish(user, team)
     user:queue_action(action)
 end
 
+local function prepare_punishment(guardian, team)
+    -- spawn a separate user to make sure we don't delete before the action
+    local user = Spell.new()
+    user:set_frozen(TurnGauge.frozen())
+    user:set_facing(guardian:facing())
+    user:sprite():copy_from(guardian:sprite())
+    user:animation():copy_from(guardian:animation())
+    Field.spawn(user, guardian:current_tile())
+    user.on_spawn_func = function()
+        guardian:erase()
+    end
+
+    punish(user, team)
+end
+
 ---@param user Entity
 function card_init(user)
     local action = Action.new(user)
@@ -139,14 +152,11 @@ function card_init(user)
                     return
                 end
 
-                punish(guardian, attacker:team())
+                prepare_punishment(guardian, attacker:team())
                 activated = true
             end
 
-            punishment_defense.filter_func = function(hit_props)
-                hit_props.damage = 1
-                return hit_props
-            end
+            guardian:add_aux_prop(AuxProp.new():decrease_total_damage("DAMAGE"))
 
             guardian:add_defense_rule(punishment_defense)
 
