@@ -2,6 +2,7 @@
 category = "card"
 id = "BattleNetwork6.Class01.Standard.170"
 name = "HolyPanl"
+long_name = "HolyPanel"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["A", "B", "S", "*"]
@@ -11,6 +12,7 @@ description = "Creates a HolyPanl in front"
 card_class = "standard"
 limit = 4
 can_boost = false
+tags = ["KARMA: GOOD"]
 
 [dependencies]
 libraries = ["BattleNetwork.Assets"]

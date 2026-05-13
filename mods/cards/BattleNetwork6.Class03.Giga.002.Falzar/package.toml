@@ -13,6 +13,7 @@ element = "break"
 hit_flags = ["Flinch", "Flash", "PierceGuard", "PierceGround"]
 time_freeze = true
 limit = 1
+tags = ["KARMA: GOOD"]
 
 [dependencies]
 libraries = ["BattleNetwork.Assets"]

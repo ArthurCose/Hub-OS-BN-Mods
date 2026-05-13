@@ -13,6 +13,7 @@ description = "Fist Atk on center panel"
 card_class = "standard"
 limit = 1
 regular_allowed = false
+tags = ["KARMA: GOOD"]
 
 [dependencies]
 libraries = ["BattleNetwork.Assets"]

@@ -12,6 +12,7 @@ description = "Chng all own panel to holy"
 card_class = "standard"
 limit = 1
 can_boost = false
+tags = ["KARMA: GOOD"]
 
 [dependencies]
 libraries = ["BattleNetwork.Assets"]
