@@ -113,7 +113,7 @@ local function create_tower(user, hit_props)
 end
 
 function card_init(actor, props)
-	local FRAMES = { { 1, 2 }, { 1, 1 }, { 1, 69 } }
+	local FRAMES = { { 1, 2 }, { 1, 1 }, { 1, 40 } }
 
 	local action = Action.new(actor, "CHARACTER_SHOOT")
 

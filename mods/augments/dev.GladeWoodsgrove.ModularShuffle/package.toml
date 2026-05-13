@@ -1,6 +1,7 @@
 [package]
 category = "augment"
-id = "dev.GladeWoodsgrove.ModularShuffle"
+id = "dev.GladeWoodsgrove.Augments.ModularShuffle"
+past_ids = ["dev.GladeWoodsgrove.ModularShuffle"]
 name = "VariShfl"
 description = "Multi-\nLevel\nShuffle"
 long_description = "A Shuffle program that gains uses with extra installs. Shuffles regenerate at a rate of 1/turn."

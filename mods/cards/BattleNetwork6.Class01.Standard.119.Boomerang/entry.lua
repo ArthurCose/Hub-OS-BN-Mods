@@ -12,7 +12,10 @@ function card_init(user, props)
 		local spell = Spell.new(team)
 		local facing = user:facing()
 
-		spell:set_hit_props(HitProps.from_card(props, user:context(), Drag.None))
+		local drag = Drag.None
+		if props.card_class == CardClass.Dark then drag = Drag.new(facing, 1) end
+
+		spell:set_hit_props(HitProps.from_card(props, user:context(), drag))
 		spell:set_texture(spell_texture)
 
 		local spell_anim = spell:animation()

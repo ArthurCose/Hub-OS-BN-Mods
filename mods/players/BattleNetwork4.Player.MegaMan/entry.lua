@@ -1145,7 +1145,7 @@ function player_init(player)
             entity:set_intangible(false)
         end
 
-        player:boost_augment("dev.GladeWoodsgrove.ModularShuffle", 3)
+        player:boost_augment("dev.GladeWoodsgrove.Augments.ModularShuffle", 3)
     end
 
     -- Deactivation Functions
@@ -1199,7 +1199,7 @@ function player_init(player)
     soul_thunder.on_deactivate_func = function(self) end
 
     soul_search.on_deactivate_func = function(self)
-        player:boost_augment("dev.GladeWoodsgrove.ModularShuffle", -3)
+        player:boost_augment("dev.GladeWoodsgrove.Augments.ModularShuffle", -3)
     end
 
     -- Card Charge Functions
@@ -1900,7 +1900,7 @@ function player_init(player)
             and not player:has_actions()
             and not player:is_inactionable()
             and not player:is_moving()
-            and not TurnGauge.is_frozen()
+            and not TurnGauge.frozen()
         then
             mash_count = mash_count + 1
             guts_timer = 0

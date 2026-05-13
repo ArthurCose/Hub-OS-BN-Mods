@@ -5,11 +5,11 @@ name = "FireTowr"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = [ "E", "F", "L", "M", "T" ]
-damage = 130
+damage = 140
 time_freeze = false
 element = "fire"
 description = "Fire that can move up & down"
-limit = 10
+limit = 3
 hit_flags = ["Flinch", "Flash", "PierceGround"]
 
 

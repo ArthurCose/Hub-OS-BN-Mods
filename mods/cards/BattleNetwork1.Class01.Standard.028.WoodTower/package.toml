@@ -5,11 +5,11 @@ name = "WoodTowr"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = [ "B", "C", "H", "K", "N" ]
-damage = 130
+damage = 140
 time_freeze = false
 element = "wood"
 description = "Log that can move up & down"
-limit = 10
+limit = 3
 hit_flags = ["Flinch", "Flash", "PierceGround"]
 
 

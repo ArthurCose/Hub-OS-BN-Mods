@@ -361,7 +361,7 @@ function card_init(user, props)
     recover_step.on_update_func = function()
       recover_step.on_update_func = nil
 
-      user:set_health(user:health() + props.recover)
+      user:set_health(user:health() + props.damage * 3)
 
       Resources.play_audio(RECOVER_SFX)
 

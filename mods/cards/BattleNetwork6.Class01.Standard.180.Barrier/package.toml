@@ -16,5 +16,6 @@ regular_allowed = true
 
 [dependencies]
 libraries = [
-    "BattleNetwork.Assets"
+    "BattleNetwork.Assets",
+    "dev.GladeWoodsgrove.library.BarriersAndAuras"
 ]
