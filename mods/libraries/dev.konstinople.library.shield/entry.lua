@@ -86,8 +86,10 @@ function Shield:endlag()
 end
 
 ---@param self Shield
----@param user Entity
-local function spawn_shield_artifact(self, user)
+---@param action Action
+local function spawn_shield_artifact(self, action)
+  local user = action:owner()
+
   local shield = Artifact.new()
   shield:set_facing(user:facing())
 
@@ -129,6 +131,10 @@ local function spawn_shield_artifact(self, user)
   end)
 
   local remaining_time = self._duration
+
+  action:on_end(function()
+    remaining_time = 0
+  end)
 
   shield.on_update_func = function()
     remaining_time = remaining_time - 1
@@ -218,7 +224,7 @@ function Shield:create_action(user, response_callback)
 
     user:add_defense_rule(defense_rule)
 
-    spawn_shield_artifact(self, user)
+    spawn_shield_artifact(self, action)
   end
 
   local step = action:create_step()
