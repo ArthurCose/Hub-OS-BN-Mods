@@ -133,7 +133,7 @@ function card_init(user)
             guardian:set_facing(user:facing())
             guardian:set_health(2048)
             guardian:set_height(GUARDIAN_HEIGHT)
-            guardian:set_owner(user:team())
+            guardian:set_owner(user)
             guardian:add_aux_prop(AuxProp.new():declare_immunity(~Hit.Impact))
             guardian:set_texture(texture)
 
