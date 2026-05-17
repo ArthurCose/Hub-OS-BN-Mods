@@ -27,19 +27,6 @@ local function create_action(user, rapid_level, create_spell)
   -- override animation
   action:override_animation_frames(SHOOT_FRAME_DATA)
 
-  -- setup buster attachment
-  local buster_attachment = action:create_attachment("BUSTER")
-
-  local buster_sprite = buster_attachment:sprite()
-  buster_sprite:set_texture(user:texture())
-  buster_sprite:set_palette(user:palette())
-  buster_sprite:set_layer(-2)
-  buster_sprite:use_root_shader()
-
-  local buster_animation = buster_attachment:animation()
-  buster_animation:copy_from(user:animation())
-  buster_animation:set_state("BUSTER", SHOOT_FRAME_DATA)
-
   rapid_level = math.max(math.min(rapid_level, #COOLDOWN_TABLE), 1)
   local cooldowns = COOLDOWN_TABLE[rapid_level]
 
@@ -48,7 +35,6 @@ local function create_action(user, rapid_level, create_spell)
   local spell_erased_frame = 0
 
   local spell
-  local can_move = false
 
   action.on_update_func = function()
     if spell_erased_frame == 0 and (spell and spell:will_erase_eof()) then
@@ -62,7 +48,7 @@ local function create_action(user, rapid_level, create_spell)
       return
     end
 
-    if can_move then
+    if elapsed_frames > 5 then
       local motion_x = 0
       local motion_y = 0
 
@@ -104,23 +90,6 @@ local function create_action(user, rapid_level, create_spell)
     end)
 
     Field.spawn(spell, user:current_tile())
-  end)
-
-  -- flare attachment
-  action:on_anim_frame(3, function()
-    local flare_attachment = buster_attachment:create_attachment("ENDPOINT")
-    local flare_sprite = flare_attachment:sprite()
-    flare_sprite:set_texture(FLARE_TEXTURE)
-    flare_sprite:set_layer(-3)
-
-    local animation = flare_attachment:animation()
-    animation:load(FLARE_ANIM_PATH)
-    animation:set_state("DEFAULT")
-    animation:on_frame(3, function()
-      can_move = true
-    end)
-
-    animation:apply(flare_sprite)
   end)
 
   return action
@@ -208,6 +177,42 @@ end
 ---@param rapid_level number
 ---@param create_spell fun(): Entity
 function BusterLib.create_action(user, rapid_level, create_spell)
+  local action = create_action(user, rapid_level, create_spell)
+
+  -- set up buster attachment
+  local buster_attachment = action:create_attachment("BUSTER")
+
+  local buster_sprite = buster_attachment:sprite()
+  buster_sprite:set_texture(user:texture())
+  buster_sprite:set_palette(user:palette())
+  buster_sprite:set_layer(-2)
+  buster_sprite:use_root_shader()
+
+  local buster_animation = buster_attachment:animation()
+  buster_animation:copy_from(user:animation())
+  buster_animation:set_state("BUSTER", SHOOT_FRAME_DATA)
+
+  -- flare attachment
+  action:on_anim_frame(3, function()
+    local flare_attachment = buster_attachment:create_attachment("ENDPOINT")
+    local flare_sprite = flare_attachment:sprite()
+    flare_sprite:set_texture(FLARE_TEXTURE)
+    flare_sprite:set_layer(-3)
+
+    local animation = flare_attachment:animation()
+    animation:load(FLARE_ANIM_PATH)
+    animation:set_state("DEFAULT")
+
+    animation:apply(flare_sprite)
+  end)
+
+  return action
+end
+
+---@param user Entity
+---@param rapid_level number
+---@param create_spell fun(): Entity
+function BusterLib.create_unarmed_action(user, rapid_level, create_spell)
   return create_action(user, rapid_level, create_spell)
 end
 
