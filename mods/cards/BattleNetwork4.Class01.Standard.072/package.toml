@@ -2,6 +2,7 @@
 category = "card"
 id = "BattleNetwork4.Class01.Standard.072"
 name = "SidBmbo1"
+long_name = "SideBamboo1"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["B", "I", "R", "*"]

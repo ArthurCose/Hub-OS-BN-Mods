@@ -156,6 +156,16 @@ frame x="350" y="1" w="31" h="38" originx="19" originy="32" duration="0.1"
 frame x="350" y="41" w="31" h="38" originx="19" originy="32" duration="0.05"
 frame x="350" y="81" w="29" h="38" originx="19" originy="32" duration="0.333"
 
+animation state="SPIN_LOOP"
+frame x="411" y="125" w="21" h="38" originx="13" originy="33" duration="2f"
+frame x="411" y="83" w="20" h="40" originx="8" originy="33" duration="2f"
+frame x="411" y="165" w="19" h="41" originx="8" originy="33" duration="2f"
+frame x="411" y="1" w="22" h="38" originx="12" originy="33" duration="2f"
+frame x="383" y="275" w="22" h="38" originx="9" originy="33" duration="2f"
+frame x="383" y="315" w="22" h="38" originx="10" originy="33" duration="2f"
+frame x="411" y="208" w="18" h="41" originx="11" originy="33" duration="2f"
+frame x="411" y="41" w="20" h="40" originx="12" originy="33" duration="2f"
+
 animation state="STOP"
 frame x="315" y="201" w="31" h="39" originx="13" originy="32" duration="0.033"
 

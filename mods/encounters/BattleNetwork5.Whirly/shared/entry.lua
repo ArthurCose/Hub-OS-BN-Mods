@@ -92,10 +92,42 @@ local function create_warp_home_action(character, home_tile)
   return action
 end
 
+---Note: this reserves tiles
+---@param character Entity
+---@param hit_props HitProps
+local function spawn_contact_spell(character, hit_props)
+  local spell = Spell.new(character:team())
+  spell:set_hit_props(hit_props)
+  spell:set_auto_reserve(true)
+
+  spell.on_update_func = function()
+    if character:deleted() then
+      spell:delete()
+      return
+    end
+
+    character:current_tile():add_entity(spell)
+    spell:attack_tile()
+  end
+
+  Field.spawn(spell, 0, 0)
+  return spell
+end
+
 ---@param character Entity
 ---@param data _BattleNetwork5.Whirly.Data
----@param reserved_exclude_list EntityId[]
-local function create_attack_action(character, data, reserved_exclude_list)
+local function create_attack_action(character, data)
+  local contact_spell = spawn_contact_spell(
+    character,
+    HitProps.new(
+      data.attack,
+      Hit.Flinch | Hit.Flash | Hit.PierceGuard,
+      Element.Aqua,
+      character:context()
+    )
+  )
+  local reserved_exclude_list = { character:id(), contact_spell:id() }
+
   local action = Action.new(character, "COUNTERABLE")
   action:set_lockout(ActionLockout.new_sequence())
   action:allow_auto_tile_reservation(false)
@@ -304,6 +336,7 @@ local function create_attack_action(character, data, reserved_exclude_list)
   character:add_aux_prop(drag_immunity)
 
   action.on_action_end_func = function()
+    contact_spell:delete()
     character:set_counterable(false)
 
     if character:deleted() then
@@ -320,28 +353,6 @@ local function create_attack_action(character, data, reserved_exclude_list)
   end
 
   return action
-end
-
----Note: this reserves tiles
----@param character Entity
----@param hit_props HitProps
-local function spawn_contact_spell(character, hit_props)
-  local spell = Spell.new(character:team())
-  spell:set_hit_props(hit_props)
-  spell:set_auto_reserve(true)
-
-  spell.on_update_func = function()
-    if character:deleted() then
-      spell:delete()
-      return
-    end
-
-    character:current_tile():add_entity(spell)
-    spell:attack_tile()
-  end
-
-  Field.spawn(spell, 0, 0)
-  return spell
 end
 
 ---@param entity Entity
@@ -390,20 +401,6 @@ return function(character, data)
   end
   character:set_idle()
 
-  local reserved_exclude_list = { character:id() }
-  character.on_spawn_func = function()
-    local spell = spawn_contact_spell(
-      character,
-      HitProps.new(
-        data.attack,
-        Hit.Flinch | Hit.Flash | Hit.PierceGuard,
-        Element.Aqua,
-        character:context()
-      )
-    )
-    reserved_exclude_list[#reserved_exclude_list + 1] = spell:id()
-  end
-
   local movements = 0
   local move_horizontal = true
 
@@ -435,7 +432,7 @@ return function(character, data)
     end
 
     if movements >= 4 then
-      character:queue_action(create_attack_action(character, data, reserved_exclude_list))
+      character:queue_action(create_attack_action(character, data))
       movements = 0
       return
     end

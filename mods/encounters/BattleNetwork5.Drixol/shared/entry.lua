@@ -57,9 +57,41 @@ local function resolve_portal_column(character)
   return math.random(0, Field.width() - 1)
 end
 
+---Note: this reserves tiles
+---@param character Entity
+---@param hit_props HitProps
+local function spawn_contact_spell(character, hit_props)
+  local spell = Spell.new(character:team())
+  spell:set_hit_props(hit_props)
+  spell:set_auto_reserve(true)
+
+  spell.on_update_func = function()
+    if character:deleted() then
+      spell:delete()
+      return
+    end
+
+    character:current_tile():add_entity(spell)
+    spell:attack_tile()
+  end
+
+  Field.spawn(spell, 0, 0)
+  return spell
+end
+
 ---@param character Entity
 ---@param data _BattleNetwork5.Drixol.Data
 local function create_attack_action(character, data)
+  local contact_spell = spawn_contact_spell(
+    character,
+    HitProps.new(
+      data.attack,
+      Hit.Flinch | Hit.Flash | Hit.PierceGuard,
+      Element.Break,
+      character:context()
+    )
+  )
+
   local action = Action.new(character, "ATTACK_START")
   action:set_lockout(ActionLockout.new_sequence())
   action:allow_auto_tile_reservation(false)
@@ -210,6 +242,7 @@ local function create_attack_action(character, data)
   character:add_aux_prop(drag_immunity)
 
   action.on_action_end_func = function()
+    contact_spell:delete()
     character:set_counterable(false)
 
     if character:deleted() then
@@ -267,28 +300,6 @@ local function has_enemies_ahead(character)
   return enemies_ahead
 end
 
----Note: this reserves tiles
----@param character Entity
----@param hit_props HitProps
-local function spawn_contact_spell(character, hit_props)
-  local spell = Spell.new(character:team())
-  spell:set_hit_props(hit_props)
-  spell:set_auto_reserve(true)
-
-  spell.on_update_func = function()
-    if character:deleted() then
-      spell:delete()
-      return
-    end
-
-    character:current_tile():add_entity(spell)
-    spell:attack_tile()
-  end
-
-  Field.spawn(spell, 0, 0)
-  return spell
-end
-
 ---@param character Entity
 ---@param data _BattleNetwork5.Drixol.Data
 return function(character, data)
@@ -307,18 +318,6 @@ return function(character, data)
     end
   end
   character:set_idle()
-
-  character.on_spawn_func = function()
-    spawn_contact_spell(
-      character,
-      HitProps.new(
-        data.attack,
-        Hit.Flinch | Hit.Flash | Hit.PierceGuard,
-        Element.Break,
-        character:context()
-      )
-    )
-  end
 
   local idle_delay = data.idle_time
   local move_direction = Direction.Up

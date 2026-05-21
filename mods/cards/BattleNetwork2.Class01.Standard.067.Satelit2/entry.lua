@@ -35,6 +35,15 @@ local function begin_orbit(satellite, center_tile, angle)
     angle_vel = -angle_vel
   end
 
+  local offset_x = math.cos(angle) * TILE_W
+  local offset_y = math.sin(angle) * TILE_H
+
+  local offset_component = satellite:create_component(Lifetime.Scene)
+  offset_component.on_update_func = function()
+    -- using a component to apply the offset to avoid resetting when frozen by time freeze
+    satellite:set_movement_offset(offset_x, offset_y)
+  end
+
   local function update()
     time = time + 1
 
@@ -43,8 +52,8 @@ local function begin_orbit(satellite, center_tile, angle)
       -- continue to allow the offset to update
     end
 
-    local offset_x = math.cos(angle) * TILE_W
-    local offset_y = math.sin(angle) * TILE_H
+    offset_x = math.cos(angle) * TILE_W
+    offset_y = math.sin(angle) * TILE_H
 
     angle = angle + angle_vel
 
@@ -110,6 +119,7 @@ local function recenter_for_orbit(satellite, collision_offset_x, collision_offse
     local progress = time / 8
 
     if progress >= 1 then
+      offset_component:eject()
       begin_orbit(satellite, center_tile, angle)
       return
     end

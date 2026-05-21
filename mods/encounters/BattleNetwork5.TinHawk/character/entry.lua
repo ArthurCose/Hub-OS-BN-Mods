@@ -159,9 +159,37 @@ local function create_hit_props(character)
   )
 end
 
+---Note: this reserves tiles
+---@param character Entity
+---@param hit_props HitProps
+local function spawn_contact_spell(character, hit_props)
+  local spell = Spell.new(character:team())
+  spell:set_hit_props(hit_props)
+  spell:set_auto_reserve(true)
+
+  spell.on_update_func = function()
+    if character:deleted() then
+      spell:delete()
+      return
+    end
+
+    character:current_tile():add_entity(spell)
+    spell:attack_tile()
+  end
+
+  Field.spawn(spell, 0, 0)
+  return spell
+end
+
 ---@param action Action
 ---@param character Entity
 local function add_attack_steps(action, character)
+  local contact_spell = spawn_contact_spell(character, create_hit_props(character))
+
+  action:on_end(function()
+    contact_spell:delete()
+  end)
+
   local animation = character:animation()
 
   ---@type Tile
@@ -308,6 +336,7 @@ local function add_attack_steps(action, character)
   local chill_time = 0
   chill_step.on_update_func = function()
     if chill_time >= 36 then
+      contact_spell:delete()
       chill_step:complete_step()
       return
     end
@@ -444,28 +473,6 @@ local function create_attack_action(character)
   return action
 end
 
----Note: this reserves tiles
----@param character Entity
----@param hit_props HitProps
-local function spawn_contact_spell(character, hit_props)
-  local spell = Spell.new(character:team())
-  spell:set_hit_props(hit_props)
-  spell:set_auto_reserve(true)
-
-  spell.on_update_func = function()
-    if character:deleted() then
-      spell:delete()
-      return
-    end
-
-    character:current_tile():add_entity(spell)
-    spell:attack_tile()
-  end
-
-  Field.spawn(spell, 0, 0)
-  return spell
-end
-
 ---@param character Entity
 function character_init(character)
   local rank = character:rank()
@@ -488,10 +495,6 @@ function character_init(character)
   character:enable_hitbox(false)
 
   character:add_aux_prop(StandardEnemyAux.new())
-
-  character.on_spawn_func = function()
-    spawn_contact_spell(character, create_hit_props(character))
-  end
 
   local animation = character:animation()
 

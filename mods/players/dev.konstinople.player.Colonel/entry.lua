@@ -115,14 +115,17 @@ local function create_throw_cape_action(player)
 
     local hit_props = HitProps.new(
       0,
-      Hit.Drain | Hit.Blind,
+      Hit.Drain,
       Element.None
     )
-    hit_props.status_durations[Hit.Blind] = BLIND_DURATION
     spell:set_hit_props(hit_props)
 
     spell.on_collision_func = function()
       spell:delete()
+    end
+
+    spell.on_attack_func = function(_, other)
+      other:apply_status(Hit.Blind, BLIND_DURATION)
     end
 
     spell.on_update_func = function()

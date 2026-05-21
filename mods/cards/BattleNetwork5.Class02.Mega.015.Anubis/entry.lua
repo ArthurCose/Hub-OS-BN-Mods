@@ -43,8 +43,8 @@ function card_init(actor, props)
 		local break_defense = DefenseRule.new(DefensePriority.Last, DefenseOrder.CollisionOnly)
 		break_defense.defense_func = function(defense, _, defender, hit_props)
 			local break_hit = hit_props.element == Element.Break
-					or hit_props.secondary_element == Element.Break
-					or hit_props.flags & Hit.PierceGuard ~= 0
+				or hit_props.secondary_element == Element.Break
+				or hit_props.flags & Hit.PierceGuard ~= 0
 
 			if break_hit and not defense:damage_blocked() then
 				defender:delete()
@@ -66,6 +66,7 @@ function card_init(actor, props)
 			props.damage,
 			props.hit_flags,
 			props.element,
+			props.secondary_element,
 			user:context(),
 			Drag.None
 		)
@@ -87,8 +88,8 @@ function card_init(actor, props)
 		local enemies = Field.find_characters(function(entity)
 			if entity:team() ~= user:team() or entity:team() == Team.Other then
 				auxprop_array[#auxprop_array + 1] = AuxProp.new()
-						:drain_health(1)
-						:require_interval(DRAIN_RATE)
+					:drain_health(1)
+					:require_interval(DRAIN_RATE)
 				enemy_poisoned[#enemy_poisoned + 1] = false
 				return true
 			end
@@ -146,8 +147,8 @@ function card_init(actor, props)
 						end
 					end
 					auxprop_array[#auxprop_array + 1] = AuxProp.new()
-							:drain_health(1)
-							:require_interval(DRAIN_RATE)
+						:drain_health(1)
+						:require_interval(DRAIN_RATE)
 					enemy_poisoned[#enemy_poisoned + 1] = false
 					enemies[#enemies + 1] = entity
 				end
@@ -200,10 +201,10 @@ function card_init(actor, props)
 						local tile = Field.tile_at(x, y)
 
 						if
-								tile and
-								(tile:team() ~= team or tile:team() == Team.Other) and
-								not tile:is_edge() and
-								tile ~= self:current_tile()
+							tile and
+							(tile:team() ~= team or tile:team() == Team.Other) and
+							not tile:is_edge() and
+							tile ~= self:current_tile()
 						then
 							enemy_tiles[#enemy_tiles + 1] = tile
 						end

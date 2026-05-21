@@ -14,6 +14,8 @@ function augment_init(augment)
       return
     end
 
+    local rng = math.random(1, 4)
+    if rng ~= 4 then return end
 
     if last_tile and last_tile:state() ~= TileState.Broken then
       local state = states[math.min(3, augment:level())]
