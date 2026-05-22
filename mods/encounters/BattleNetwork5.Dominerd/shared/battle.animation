@@ -1,0 +1,23 @@
+animation state="IDLE"
+frame x="121" y="74" w="22" h="60" originx="11" originy="54" duration="0.117"
+frame x="49" y="74" w="22" h="61" originx="11" originy="55" duration="0.117"
+frame x="1" y="74" w="22" h="63" originx="11" originy="57" duration="0.1"
+frame x="25" y="74" w="22" h="62" originx="11" originy="56" duration="0.083"
+
+animation state="COUNTERABLE"
+frame x="48" y="1" w="43" h="71" originx="27" originy="57" duration="0.033"
+frame x="1" y="1" w="45" h="71" originx="27" originy="57" duration="0.017"
+
+animation state="ATTACK"
+frame x="48" y="1" w="43" h="71" originx="27" originy="57" duration="0.133"
+frame x="93" y="1" w="43" h="71" originx="14" originy="63" duration="0.033"
+frame x="138" y="1" w="43" h="71" originx="17" originy="59" duration="0.017"
+
+animation state="STOPPED"
+frame x="121" y="74" w="22" h="60" originx="11" originy="54" duration="0.1"
+frame x="145" y="74" w="22" h="60" originx="11" originy="54" duration="0.1"
+frame x="73" y="74" w="22" h="61" originx="11" originy="55" duration="0.1"
+
+animation state="MOVE"
+frame x="97" y="74" w="22" h="61" originx="11" originy="55" duration="1f"
+frame
