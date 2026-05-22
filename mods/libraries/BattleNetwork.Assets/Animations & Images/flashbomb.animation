@@ -1,0 +1,11 @@
+animation state="AIR"
+frame x="1" y="1" w="19" h="19" originx="9" originy="19" duration="0.05"
+
+animation state="FLASH"
+frame x="1" y="1" w="19" h="19" originx="9" originy="19" duration="0.05"
+frame x="21" y="1" w="19" h="19" originx="9" originy="19" duration="0.05"
+frame x="1" y="21" w="19" h="19" originx="9" originy="19" duration="0.05"
+
+animation state="TOSS"
+frame x="1" y="1" w="19" h="19" originx="32" originy="29" duration="0.083"
+frame x="1" y="1" w="19" h="19" originx="18" originy="53" duration="0.067"

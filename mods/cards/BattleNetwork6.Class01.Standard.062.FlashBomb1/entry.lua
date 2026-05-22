@@ -6,12 +6,12 @@ local flashbomb_hp = 10
 ---@type BombLib
 local BombLib = require("dev.konstinople.library.bomb")
 
-local bomb_texture = bn_assets.load_texture("flashbomb_bn6.png")
-local bomb_anim_path = bn_assets.fetch_animation_path("flashbomb_bn6.animation")
+local bomb_texture = bn_assets.load_texture("flashbomb.png")
+local bomb_anim_path = bn_assets.fetch_animation_path("flashbomb.animation")
 
-local palette_1 = bn_assets.load_texture("palette_flashbomb_1.png")
-local palette_2 = bn_assets.load_texture("palette_flashbomb_2.png")
-local palette_3 = bn_assets.load_texture("palette_flashbomb_3.png")
+local palette_1 = bn_assets.load_texture("flashbomb_1.palette.png")
+local palette_2 = bn_assets.load_texture("flashbomb_2.palette.png")
+local palette_3 = bn_assets.load_texture("flashbomb_3.palette.png")
 
 local flash_audio = bn_assets.load_audio("flashbomb.ogg")
 
