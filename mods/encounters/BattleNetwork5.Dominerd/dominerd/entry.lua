@@ -10,6 +10,7 @@ function character_init(character)
       attack = 200,
       movement_time = 48,
       idle_time = 32,
+      counterable_hold = 18,
       bite_endlag = 16,
     })
   else
@@ -20,6 +21,7 @@ function character_init(character)
       attack = 160,
       movement_time = 60,
       idle_time = 36,
+      counterable_hold = 18,
       bite_endlag = 16,
     })
   end

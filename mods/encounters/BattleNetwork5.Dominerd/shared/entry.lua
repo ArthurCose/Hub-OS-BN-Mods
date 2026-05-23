@@ -14,6 +14,7 @@ local lock = TurnBasedLib.new_per_team_lock()
 ---@field attack number
 ---@field movement_time number
 ---@field idle_time number
+---@field counterable_hold number
 ---@field bite_endlag number
 
 ---Finds the nearest tile containing an enemy ahead
@@ -147,11 +148,11 @@ local function create_attack_action(character, data, hidden, defense_aux_prop)
 
     character:set_counterable(true)
 
-    animation:set_state("COUNTERABLE")
+    animation:set_state("COUNTERABLE", { { 1, 2 }, { 2, data.counterable_hold } })
     animation:on_complete(function()
       animation:set_state("ATTACK")
 
-      animation:on_frame(2, function()
+      animation:on_frame(3, function()
         character:set_counterable(false)
 
         Resources.play_audio(ATTACK_SFX)
@@ -255,7 +256,7 @@ local dominerd_tracker = {}
 return function(character, data)
   character:set_texture(TEXTURE)
   character:load_animation(ANIM_PATH)
-  character:set_height(40)
+  character:set_height(46)
 
   character:ignore_negative_tile_effects()
   character:add_aux_prop(StandardEnemyAux.new())
