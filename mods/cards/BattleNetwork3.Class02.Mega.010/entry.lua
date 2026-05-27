@@ -13,29 +13,24 @@ local SLASH_ANIM_PATH = bn_assets.fetch_animation_path("sword_slashes.animation"
 local AUDIO = bn_assets.load_audio("sword.ogg")
 
 function card_mutate(player, index)
-	local card = player:field_card(index);
+	while true do
+		local card = player:field_card(index)
+		if card.damage == 400 then break end
 
-	if card.damage > 100 then return end
+		local next_card = player:field_card(index + 1)
 
-	local list = player:field_cards()
+		if not next_card then break end
+		if next_card.damage == 0 then break end
 
-	if index == #list then return end
+		card.damage = math.min(400, card.damage + next_card.damage)
 
-	local next_card = player:field_card(index + 1)
-
-	if next_card.damage == 0 then return end
-
-	card.damage = card.damage + next_card.damage
-	card.boosted_damage = card.boosted_damage + next_card.damage
-
-	player:remove_field_card(index + 1)
-
-	player:set_field_card(index, card)
+		player:set_field_card(index, card)
+		player:remove_field_card(index + 1)
+	end
 end
 
 ---@param user Entity
 function card_init(user, props)
-	props.damage = math.min(props.damage, 400)
 	return sword:create_action(user, function()
 		spawn_artifact(user, "WOOD_WIDE")
 		create_spell(user, props, 1, -1)

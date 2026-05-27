@@ -111,9 +111,9 @@ local function spawn_attack(user, props, state, offset_list, slides, pierces)
 	local cross_hitbox
 
 	if state == "CROSS" then
-		hit_props.flags = hit_props.flags & ~Hit.Flash
+		hit_props.damage = hit_props.damage * 2
 
-		cross_hitbox = Spell.new()
+		cross_hitbox = Spell.new(user:team())
 		cross_hitbox:set_hit_props(hit_props)
 		Field.spawn(cross_hitbox, spawn_tile)
 	end
@@ -125,9 +125,9 @@ local function spawn_attack(user, props, state, offset_list, slides, pierces)
 		if not attack_spell:deleted() then
 			if cross_hitbox then
 				cross_hitbox:attack_tile(own_tile)
+			else
+				attack_spell:attack_tile(own_tile)
 			end
-
-			attack_spell:attack_tile(own_tile)
 
 			for index, value in ipairs(offset_list) do
 				local attack_tile = own_tile:get_tile(self:facing(), value.x)

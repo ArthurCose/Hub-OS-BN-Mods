@@ -25,7 +25,6 @@ end
 ---@param user Entity
 function create_barrier(user)
 	local barrier = BarrierLib.new_barrier(user, 100)
-	barrier:set_default_defense_barrier()
 
 	-- Barrier/barrier data
 	-- Texture & Animiation Path
@@ -35,25 +34,9 @@ function create_barrier(user)
 	-- Animation State that loops while active
 	barrier:set_active_state("BARR100")
 
-	-- Animation State that is used if the barrier removes on a timer
-	barrier:set_fade_state("BARR100")
-
 	-- Mechnical data
 	-- Set element that destroys the defense on hit.
 	barrier:set_weakness_element({ Element.Wind })
-
-	local barrier_defense_rule = DefenseRule.new(DefensePriority.Barrier, DefenseOrder.Always)
-	barrier_defense_rule.defense_func = function(defense, attacker, defender, hit_props)
-		if hit_props.flags & Hit.Drain ~= 0 then return end
-
-		defense:block_damage()
-
-		barrier:set_health(barrier:get_health() - hit_props.damage)
-		if barrier:get_health() <= 0 then
-			barrier:remove_barrier()
-		end
-	end
-	barrier:set_defense_rule(barrier_defense_rule)
 	
 	barrier._defense_rule.on_replace_func = function()
 		-- Always call this when defining this function in your mod.
