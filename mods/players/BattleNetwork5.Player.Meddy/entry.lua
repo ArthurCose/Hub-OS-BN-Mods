@@ -165,27 +165,38 @@ function player_init(player)
     -- Charge time 85f - 65f
     player.calculate_charge_time_func = function(player) return 90 - player:charge_level() * 5 end
 
-    player.charged_attack_func = function(player)
+    player.charged_attack_func = function()
         local setup_action = Action.new(player)
 
         setup_action.on_execute_func = function()
             local angle = 1
-            local locked = false
             -- component to read input and update the angle
             local component = player:create_component(Lifetime.ActiveBattle)
 
             component.on_update_func = function()
-                if not locked then
-                    if player:input_has(Input.Held.Right) or player:input_has(Input.Held.Left) then
-                        angle = 2
-                        locked = true
-                    elseif player:input_has(Input.Held.Up) then
-                        angle = 3
-                        locked = true
-                    elseif player:input_has(Input.Held.Down) then
-                        angle = 4
-                        locked = true
-                    end
+                -- handle perspective
+                local left_input = Input.Held.Left
+                local right_input = Input.Held.Right
+
+                if player:team() == Team.Blue then
+                    left_input, right_input = right_input, left_input
+                end
+
+                if player:facing() == Direction.Left then
+                    left_input, right_input = right_input, left_input
+                end
+
+                if player:input_has(left_input) then
+                    component:eject()
+                elseif player:input_has(right_input) then
+                    angle = 2
+                    component:eject()
+                elseif player:input_has(Input.Held.Up) then
+                    angle = 3
+                    component:eject()
+                elseif player:input_has(Input.Held.Down) then
+                    angle = 4
+                    component:eject()
                 end
             end
 
@@ -214,7 +225,7 @@ function player_init(player)
             local card_props = CardProperties.from_package("LDR100.card.stnd.14.BadMedcn")
             card_props.damage = 50 + player:attack_level() * 10
             -- Needed so it doesnt inherit the usual properties
-            card_props.hit_flags = card_props.hit_flags | Hit.NoCounter | Hit.VirusLDR
+            card_props.hit_flags = (card_props.hit_flags | Hit.NoCounter | Hit.VirusLDR) & ~Hit.Flash
             card_props.status_durations[Hit.VirusLDR] = 300
             special = false
             return Action.from_card(player, card_props)
