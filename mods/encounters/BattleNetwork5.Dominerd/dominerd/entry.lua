@@ -7,7 +7,7 @@ function character_init(character)
     character:set_palette("ex.palette.png")
     character:set_health(190)
     shared_init(character, {
-      attack = 200,
+      attack = 100,
       movement_time = 48,
       idle_time = 32,
       counterable_hold = 18,
@@ -18,7 +18,7 @@ function character_init(character)
     character:set_palette("v1.palette.png")
     character:set_health(160)
     shared_init(character, {
-      attack = 160,
+      attack = 60,
       movement_time = 60,
       idle_time = 36,
       counterable_hold = 18,

@@ -27,7 +27,7 @@ function card_init(user, props)
   local laserman
   local previously_visible
   local beam
-  local green_beam_hit_targets = {}  -- 緑ビームに当たったエンティティを記録
+  local green_beam_hit_targets = {} -- 緑ビームに当たったエンティティを記録
 
   action.on_execute_func = function()
     previously_visible = user:sprite():visible()
@@ -60,7 +60,7 @@ function card_init(user, props)
             end)
             return
           end
-          
+
           Resources.play_audio(APPEAR_SFX)
           swap_in_step:complete_step()
         end)
@@ -156,10 +156,10 @@ function card_init(user, props)
 
       -- 色に応じてHitPropsを設定
       local hit_props = HitProps.from_card(props, user:context())
-      
+
       -- すべてのビームにFlinchとFlashを確実に適用
       hit_props.flags = hit_props.flags | Hit.Flinch | Hit.Flash
-      
+
       if beam_state_prefix == "GREEN_" then
         -- 緑: Uninstall (全Augment解除) + Flinch + Flash
         hit_props.flags = hit_props.flags | Hit.Uninstall
@@ -168,7 +168,7 @@ function card_init(user, props)
         hit_props.flags = hit_props.flags & ~Hit.mutual_exclusions_for(Hit.BattleHPBug) | Hit.BattleHPBug
       end
       -- 赤、青、黄、ピンク、通常のビームはFlinchとFlashのみ
-      
+
       beam:set_hit_props(hit_props)
 
       beam_animation:set_state(beam_state_prefix .. "1")
@@ -190,9 +190,9 @@ function card_init(user, props)
       -- 攻撃判定を40フレーム後から開始
       local attack_delay_frames = 40
       local attack_enabled = false
-      local hit_entities = {}  -- 既に効果を適用したエンティティを記録
-      local red_beam_hit_entities = {}  -- REDビームのCustom-効果を適用したエンティティを記録
-      
+      local hit_entities = {}          -- 既に効果を適用したエンティティを記録
+      local red_beam_hit_entities = {} -- REDビームのCustom-効果を適用したエンティティを記録
+
       beam.on_update_func = function(self)
         if attack_delay_frames > 0 then
           attack_delay_frames = attack_delay_frames - 1
@@ -200,7 +200,7 @@ function card_init(user, props)
             attack_enabled = true
           end
         end
-        
+
         if attack_enabled then
           -- 40フレーム目に攻撃判定
           for i = 1, #forward_list, 1 do
@@ -209,67 +209,60 @@ function card_init(user, props)
           attack_enabled = false
         end
       end
-      
+
       -- on_attack_funcで特殊効果を処理（1回のみ）
       beam.on_attack_func = function(self, other)
         -- 自分自身には効果を適用しない
         if other:id() == user:id() then
           return
         end
-        
+
         -- 同じチームのエンティティには効果を適用しない
         if other:team() == user:team() then
           return
         end
-        
+
         -- 特殊効果は1回のみ適用
         if hit_entities[other:id()] then
           return
         end
         hit_entities[other:id()] = true
-        
+
         if beam_state_prefix == "RED_" then
-            -- 赤: カード枚数-1（1回のみ）
-            if not other:deleted() and Player.from(other) and not red_beam_hit_entities[other:id()] then
-              red_beam_hit_entities[other:id()] = true
-              other:boost_augment("BattleNetwork6.Bugs.Custom-", 1)
-            end
-            
-          elseif beam_state_prefix == "BLUE_" then
-            -- 青: バスターレベルを直接リセット
-              if not other:deleted() and Player.from(other) and not red_beam_hit_entities[other:id()] then
-              red_beam_hit_entities[other:id()] = true
-              other:boost_augment("BattleNetwork4.LaserMan.BusterDebuff", 1)
-            end
-            
-            
-          elseif beam_state_prefix == "YELLOW_" then
-            -- 黄色: チャージ攻撃をFalzar式に変更
-            -- other.charged_attack_func = function(self)
-            --   return Buster.new(self, true, 10)
-            -- end
-            for _, augment in ipairs(Player:augments()) do
-              augment.charged_attack_func = nil
-            end
-            
-          elseif beam_state_prefix == "PINK_" then
-            -- ピンク: ダメージ吸収
-            local hit_props = self:copy_hit_props()
-            local damage = hit_props.damage
-            if damage > 0 then
-              user:set_health(user:health() + damage)
-            end
-            
-          elseif beam_state_prefix == "GREEN_" then
-            -- 緑: ヒットしたエンティティを記録
-            if not other:deleted() and Player.from(other) then
-              green_beam_hit_targets[other:id()] = other
-            end
-            
-            
+          -- 赤: カード枚数-1（1回のみ）
+          if not other:deleted() and Player.from(other) and not red_beam_hit_entities[other:id()] then
+            red_beam_hit_entities[other:id()] = true
+            other:boost_augment("BattleNetwork6.Bugs.Custom-", 1)
           end
+        elseif beam_state_prefix == "BLUE_" then
+          -- 青: バスターレベルを直接リセット
+          if not other:deleted() and Player.from(other) and not red_beam_hit_entities[other:id()] then
+            red_beam_hit_entities[other:id()] = true
+            other:boost_augment("BattleNetwork4.LaserMan.BusterDebuff", 1)
+          end
+        elseif beam_state_prefix == "YELLOW_" then
+          -- 黄色: チャージ攻撃をFalzar式に変更
+          -- other.charged_attack_func = function(self)
+          --   return Buster.new(self, true, 10)
+          -- end
+          for _, augment in ipairs(Player:augments()) do
+            augment.charged_attack_func = nil
+          end
+        elseif beam_state_prefix == "PINK_" then
+          -- ピンク: ダメージ吸収
+          local hit_props = self:copy_hit_props()
+          local damage = hit_props.damage
+          if damage > 0 then
+            user:set_health(user:health() + damage)
+          end
+        elseif beam_state_prefix == "GREEN_" then
+          -- 緑: ヒットしたエンティティを記録
+          if not other:deleted() and Player.from(other) then
+            green_beam_hit_targets[other:id()] = other
+          end
+        end
       end
-      
+
       if #forward_list > 0 then
         Field.spawn(beam, forward_list[1])
       end
@@ -411,13 +404,9 @@ function card_init(user, props)
         entity:apply_status(Hit.Flinch, 1)
       end
     end
-    
+
     if previously_visible ~= nil then
-      if previously_visible then
-        user:reveal()
-      else
-        user:hide()
-      end
+      user:sprite():set_visible(previously_visible)
     end
 
     if beam and not beam:deleted() then

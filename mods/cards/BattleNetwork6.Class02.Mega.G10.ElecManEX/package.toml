@@ -1,0 +1,22 @@
+[package]
+category = "card"
+id = "BattleNetwork6.Class02.Mega.G10.ElecManEX"
+name = "ElecMan\ue000"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["E"]
+damage = 140
+time_freeze = true
+element = "elec"
+description = "Attk your surrndngs with thdr"
+long_description = "Strike lightning in a 5x5 around the player. Can also target obstacle which also deal splash damage in a 3x3 that paralyzes for 3s."
+card_class = "Mega"
+limit = 1
+can_boost = true
+regular_allowed = false
+hit_flags = ["Flinch", "Flash"]
+tags = ["BN6", "EXE6", "NAVI"]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets", "BattleNetwork6.Libraries.ChipNavi"]
+cards = ["BattleNetwork6.Class02.Mega.G10.ElecMan"]

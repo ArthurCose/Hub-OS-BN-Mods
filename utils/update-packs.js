@@ -131,5 +131,5 @@ savePack(
   "BattleNetwork.Packs.Chips",
   "BN Chips",
   "Every chip in the BattleNetwork namespaces",
-  { cards: Object.keys(chipNamespaceMap).map((ns) => `${ns}.Packs.Chips`) },
+  { libraries: Object.keys(chipNamespaceMap).map((ns) => `${ns}.Packs.Chips`) },
 );

@@ -384,7 +384,7 @@ function card_init(user, props)
   local action = Action.new(user)
   action:set_lockout(ActionLockout.new_sequence())
 
-  local previously_visible = user:sprite():visible()
+  local previously_visible
   ---@type Entity
   local navi
 
@@ -446,10 +446,8 @@ function card_init(user, props)
   end
 
   action.on_action_end_func = function()
-    if previously_visible then
-      user:reveal()
-    else
-      user:hide()
+    if previously_visible ~= nil then
+      user:sprite():set_visible(previously_visible)
     end
 
     if navi and not navi:deleted() then

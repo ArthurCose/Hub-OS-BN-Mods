@@ -1,0 +1,14 @@
+[package]
+id = "iSsjGohan.TileStates.Magnet"
+category = "tile_state"
+name = "Magnet Tile"
+long_description = """
+Magnet tiles that pull in all 4 cardinal directions.
+
+Standing inbetween 2 magnet tiles while not on a magnet tile will pull
+you towards one of the tiles randomly
+"""
+state_name = "GohanMagnet"
+texture_path = "texture.png"
+animation_path = "animation.animation"
+preview_texture_path = "preview.png"

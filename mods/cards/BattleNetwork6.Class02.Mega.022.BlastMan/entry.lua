@@ -18,7 +18,7 @@ function card_init(user, props)
 
 	local end_timer = 6 * (Field.width() + 2)
 	local end_timer_started = false
-	local previously_visible = user:sprite():visible()
+	local previously_visible
 
 	local function attempt_fireball(tile)
 		if not tile then return end
@@ -147,10 +147,8 @@ function card_init(user, props)
 	end
 
 	action.on_action_end_func = function()
-		if previously_visible then
-			user:reveal()
-		else
-			user:hide()
+		if previously_visible ~= nil then
+			user:sprite():set_visible(previously_visible)
 		end
 
 		if navi and not navi:deleted() then

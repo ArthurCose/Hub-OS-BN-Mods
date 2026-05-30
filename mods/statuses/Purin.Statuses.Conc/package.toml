@@ -1,0 +1,14 @@
+[package]
+category = "status"
+id = "Purin.Statuses.Conc"
+name = "Concrete"
+icon_texture_path = "icon.png"
+flag_name = "Concrete"
+description = "Entering Guard state, but becoming unable to move and HP decreasing."
+blocked_by = ["Invincible"]
+blocks_actions = false
+blocks_mobility = true
+durations = [180]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]

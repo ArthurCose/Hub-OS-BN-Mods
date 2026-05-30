@@ -112,8 +112,10 @@ function player_init(player)
 
       spell:set_offset(math.floor(x), math.floor(y))
 
+      ---@param tile Tile?
+      ---@param cracks boolean?
       local function spawn_bubbles(tile, cracks)
-        if not tile then
+        if not tile or tile:is_edge() then
           return
         end
 

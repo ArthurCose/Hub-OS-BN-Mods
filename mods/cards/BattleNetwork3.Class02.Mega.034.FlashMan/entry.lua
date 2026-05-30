@@ -110,7 +110,7 @@ function card_init(user, props)
 	local spark_arm_spawned = false
 	local grab_timer_started = false
 	local spark_arm_loops_remaining = 4
-	local previously_visible = user:sprite():visible()
+	local previously_visible
 
 	local start_y = user:current_tile():y()
 	local goal_y = start_y
@@ -350,10 +350,8 @@ function card_init(user, props)
 	end
 
 	action.on_action_end_func = function()
-		if previously_visible then
-			user:reveal()
-		else
-			user:hide()
+		if previously_visible ~= nil then
+			user:sprite():set_visible(previously_visible)
 		end
 
 		if navi and not navi:deleted() then

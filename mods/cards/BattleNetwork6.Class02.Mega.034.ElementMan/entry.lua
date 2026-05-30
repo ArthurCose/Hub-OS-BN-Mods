@@ -59,7 +59,7 @@ function card_init(user, props)
 	local attacked = false
 	local spell_created = false
 	local color_selected = false
-	local previously_visible = true
+	local previously_visible
 	local start_changing_color = false
 
 	local element = Element.None
@@ -447,7 +447,12 @@ function card_init(user, props)
 				end)
 
 				if attacked == false then
-					Field.spawn(create_tower(), user:get_tile(direction, 1))
+					local tile_ahead = user:get_tile(direction, 1)
+
+					if tile_ahead then
+						Field.spawn(create_tower(), tile_ahead)
+					end
+
 					attacked = true
 				end
 			end
@@ -483,10 +488,8 @@ function card_init(user, props)
 		Field.spawn(navi, spawn_tile)
 
 		action.on_action_end_func = function()
-			if previously_visible then
-				user:reveal()
-			else
-				user:hide()
+			if previously_visible ~= nil then
+				user:sprite():set_visible(previously_visible)
 			end
 
 			if navi and not navi:deleted() then

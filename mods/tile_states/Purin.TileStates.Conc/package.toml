@@ -1,0 +1,13 @@
+[package]
+id = "Purin.TileStates.Conc"
+category = "tile_state"
+name = "Conc Tile"
+state_name = "Conc"
+texture_path = "texture.png"
+animation_path = "animation.animation"
+description = "When a player stands on it, it grants concrete for 3 seconds. When an object lands on it, it transforms into a RockCube."
+
+[dependencies]
+libraries = ["BattleNetwork.Assets", "BattleNetwork6.Libraries.CubesAndBoulders"]
+tile_states = []
+statuses = ["Purin.Statuses.Conc"]

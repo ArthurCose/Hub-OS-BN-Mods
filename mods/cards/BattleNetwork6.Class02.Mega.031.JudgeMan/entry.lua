@@ -36,7 +36,7 @@ function card_init(user, props)
 	local end_timer_started = false
 	local end_timer = 50
 
-	local previously_visible = user:sprite():visible()
+	local previously_visible
 
 	action.on_execute_func = function(self, user)
 		previously_visible = user:sprite():visible()
@@ -319,10 +319,8 @@ function card_init(user, props)
 		Field.spawn(navi, spawn_tile)
 
 		action.on_action_end_func = function()
-			if previously_visible then
-				user:reveal()
-			else
-				user:hide()
+			if previously_visible ~= nil then
+				user:sprite():set_visible(previously_visible)
 			end
 
 			if navi and not navi:deleted() then
