@@ -46,7 +46,7 @@ function card_init(user, props)
 			user:set_counterable(false)
 
 			local shot = create_spell(user, props)
-			shot:set_offset(0, buster_sprite:offset().y)
+			shot:set_offset(0, -10)
 
 			local tile = user:get_tile(user:facing(), 1)
 
