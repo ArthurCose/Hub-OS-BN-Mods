@@ -15,7 +15,7 @@ limit = 0
 hit_flags = ["Flinch", "Flash"]
 long_description = "A Dark Chip. Slashes 3x2 and forces forward movement."
 can_charge = false
-tags = ["EXE4", "BN4"]
+tags = ["JUMP:-1_-1_-1_1", "JUMP:-2_-2_-1_1"]
 
 [dependencies]
 libraries = ["BattleNetwork.Assets", "dev.konstinople.library.sword"]

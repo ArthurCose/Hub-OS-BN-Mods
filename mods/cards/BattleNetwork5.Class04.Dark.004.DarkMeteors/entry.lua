@@ -79,8 +79,11 @@ function card_init(user, props)
 
   action:set_lockout(ActionLockout.new_async(20))
 
-  action.on_execute_func = function(self, user)
-    user:boost_augment("BattleNetwork6.Bugs.CustomHPBug", 1)
+  action.on_execute_func = function()
+    if Player.from(user) then
+      user:boost_augment("BattleNetwork6.Bugs.CustomHPBug", 1)
+    end
+
     local context = user:context()
 
     local blockers = Hit.action_blockers() | Hit.mobility_blockers()

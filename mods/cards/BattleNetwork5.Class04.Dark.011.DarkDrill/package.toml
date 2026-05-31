@@ -13,8 +13,8 @@ hit_flags = ["PierceGuard", "Drag"]
 damage = 100
 limit = 1
 card_class = "dark"
-tags = ["BN5", "EXE5"]
 can_charge = false
+tags = ["JUMP:-1_-1_0_0", "JUMP:-2_-2_0_0"]
 
 [dependencies]
 augments = ["BattleNetwork4.Bugs.PanelBug"]
