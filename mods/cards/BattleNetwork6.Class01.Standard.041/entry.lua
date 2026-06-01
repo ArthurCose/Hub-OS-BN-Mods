@@ -51,7 +51,7 @@ local function spawn_bees(user, props)
   -- "Each swarm hits for a maximum of 5 times"
   local remaining_hits = 5
 
-  bees.on_collision_func = function(self, entity)
+  bees.on_collision_func = function(_, entity)
     -- spawn hit artifact
     local artifact = Artifact.new()
     artifact:set_texture(HIT_EFFECT_TEXTURE)
@@ -69,11 +69,8 @@ local function spawn_bees(user, props)
 
     Field.spawn(artifact, entity:current_tile())
 
-    -- see if we should delete or attach to an enemy
-    remaining_hits = remaining_hits - 1
-
-    if remaining_hits == 0 then
-      bees:delete()
+    if remaining_hits == 5 then
+      remaining_hits = remaining_hits - 1
     end
   end
 
@@ -97,7 +94,7 @@ local function spawn_bees(user, props)
           return false
         end
 
-        local i = 1
+        local i = 0
         update_func = function()
           if character:deleted() then
             bees:delete()
@@ -108,9 +105,17 @@ local function spawn_bees(user, props)
 
           i = i + 1
 
-          if i % 5 > 1 then
-            bees:attack_tile()
+          if i % 5 ~= 0 then
+            return
           end
+
+          if remaining_hits > 0 then
+            bees:attack_tile()
+          else
+            bees:delete()
+          end
+
+          remaining_hits = remaining_hits - 1
         end
 
         return false
