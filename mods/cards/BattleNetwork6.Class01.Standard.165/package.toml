@@ -11,9 +11,7 @@ element = "none"
 description = "Steal the edge from enemy!"
 can_boost = false
 hit_flags = ["Flinch", "PierceGround"]
-
-[defines]
-characters = []
+tags = ["JUMP:0_0_-1000_-1000"]
 
 [dependencies]
 libraries = ["BattleNetwork6.Libraries.PanelGrab"]

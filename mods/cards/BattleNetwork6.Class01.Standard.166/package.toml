@@ -13,9 +13,7 @@ description = "20 damage for every stolen sq"
 can_boost = false
 hit_flags = ["Flinch", "PierceInvis", "PierceGround", "Drag", "Flash"]
 limit = 4
-
-[defines]
-characters = []
+tags = ["JUMP:0_0_-1000_-1000"]
 
 [dependencies]
 libraries = ["BattleNetwork6.Libraries.PanelGrab"]

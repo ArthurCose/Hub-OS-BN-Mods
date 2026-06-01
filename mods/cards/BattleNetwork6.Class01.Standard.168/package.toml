@@ -12,6 +12,7 @@ description = "Fix your area's panels"
 card_class = "standard"
 limit = 5
 can_boost = false
+tags = ["JUMP:0_0_-1000_-1000"]
 
 [dependencies]
 libraries = ["BattleNetwork.Assets"]
