@@ -175,9 +175,6 @@ end
 function augment_init(augment)
     local owner = augment:owner()
 
-    -- If we've bugged this program, it won't activate, so do nothing.
-    if owner:get_augment("BattleNetwork6.Bugs.BeatDisabled") ~= nil then return end
-
     local aux_prop_list = {}
 
     local function cleanup()
@@ -195,11 +192,14 @@ function augment_init(augment)
     owner:on_delete(cleanup)
 
     local search_component = owner:create_component(Lifetime.ActiveBattle)
-    local aug_timer = 0
     search_component.on_update_func = function(self)
-        aug_timer = aug_timer + 1
+        self:eject()
 
-        if aug_timer < 1 then return end
+        -- If we've bugged this program, it won't activate, so do nothing.
+        if owner:get_augment("BattleNetwork6.Bugs.BeatDisabled") ~= nil then
+            cleanup()
+            return
+        end
 
         local enemy_team_list = Field.find_characters(function(entity)
             return not owner:is_team(entity:team()) and entity:id() ~= owner:id()
@@ -209,7 +209,5 @@ function augment_init(augment)
             local enemy = enemy_team_list[i]
             aux_prop_list[enemy:id()] = track(enemy, owner, cleanup)
         end
-
-        self:eject()
     end
 end
