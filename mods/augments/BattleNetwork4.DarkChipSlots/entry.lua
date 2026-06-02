@@ -42,14 +42,6 @@ function augment_init(augment)
 		karma_gain_props[character:id()] = create_mood_restore_prop(character)
 	end
 
-	-- Don't allow use of good-karma chips.
-	local reject_good_embrace_evil = AuxProp.new()
-		:require_card_tag("KARMA: GOOD")
-		:require_action(ActionType.Card)
-		:intercept_action(function(action)
-			return nil
-		end)
-
 	local synchro_state = "SYNCHRO";
 	local fear_state = "ANXIOUS";
 	local evil_state = "EVIL";
@@ -86,7 +78,7 @@ function augment_init(augment)
 		end)
 
 	player:add_aux_prop(become_evil)
-	player:add_aux_prop(reject_good_embrace_evil)
+
 	player:add_aux_prop(mood_damage)
 	player:add_aux_prop(synchro_karma_reset)
 
@@ -283,7 +275,6 @@ function augment_init(augment)
 		karmic_tracker:eject()
 
 		-- Remove AuxProps
-		player:remove_aux_prop(reject_good_embrace_evil)
 		player:remove_aux_prop(mood_damage)
 		player:remove_aux_prop(become_evil)
 		player:remove_aux_prop(mood_recovery)
