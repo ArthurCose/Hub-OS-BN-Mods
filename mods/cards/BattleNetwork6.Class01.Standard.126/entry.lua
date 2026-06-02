@@ -91,7 +91,7 @@ local function create_dragon(user, props)
   local MAX_SEGMENTS = 4
 
   local time = 0
-  local initial_tile, last_tile, tile_pending_change
+  local initial_tile, last_tile
   local can_attack = true
 
   spell.on_collision_func = function()
@@ -132,13 +132,13 @@ local function create_dragon(user, props)
       last_tile = current_tile
     end
 
-    if tile_pending_change and TILE_STATE and last_tile:is_walkable() then
-      last_tile:set_state(TILE_STATE)
-    end
-
     if last_tile ~= current_tile then
       can_attack = true
-      tile_pending_change = last_tile
+
+      if TILE_STATE and last_tile:is_walkable() then
+        last_tile:set_state(TILE_STATE)
+      end
+
       last_tile = current_tile
     end
 
