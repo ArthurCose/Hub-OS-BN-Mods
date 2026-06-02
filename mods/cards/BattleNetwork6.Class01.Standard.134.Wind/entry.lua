@@ -161,7 +161,10 @@ function card_init(user)
     unit:add_aux_prop(AuxProp.new():declare_immunity(~Hit.Drag))
 
     unit.can_move_to_func = function(tile)
-      return unit:is_dragged() and (tile:team() == unit:team() or tile:team() == Team.Other)
+      return
+          unit:is_dragged()
+          and (tile:team() == unit:team() or tile:team() == Team.Other)
+          and tile:is_walkable()
     end
 
     unit.on_delete_func = function()
