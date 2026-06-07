@@ -5,11 +5,11 @@ local FLARE_TEXTURE = bn_assets.load_texture("buster_flare.png")
 local FLARE_ANIM_PATH = bn_assets.fetch_animation_path("buster_flare.animation")
 
 local COOLDOWN_TABLE = {
-  { 5, 9, 13, 17, 21, 25 },
-  { 4, 8, 11, 15, 18, 21 },
-  { 4, 7, 10, 13, 16, 18 },
-  { 3, 5, 7,  9,  11, 13 },
-  { 3, 4, 5,  6,  7,  8 }
+  { 9, 13, 17, 21, 25, 29 },
+  { 8, 11, 15, 19, 22, 25 },
+  { 8, 11, 14, 17, 20, 22 },
+  { 7, 9,  11, 13, 15, 17 },
+  { 7, 8,  9,  10, 11, 12 }
 }
 local SHOOT_FRAME_DATA = { { 1, 1 }, { 2, 2 }, { 3, 2 }, { 1, 1 } }
 
@@ -32,18 +32,11 @@ local function create_action(user, rapid_level, create_spell)
 
   local cooldown = cooldowns[6]
   local elapsed_frames = 0
-  local spell_erased_frame = 0
-
-  local spell
 
   action.on_update_func = function()
-    if spell_erased_frame == 0 and (spell and spell:will_erase_eof()) then
-      spell_erased_frame = elapsed_frames
-    end
-
     elapsed_frames = elapsed_frames + 1
 
-    if spell_erased_frame > 0 and elapsed_frames - spell_erased_frame >= cooldown then
+    if elapsed_frames > cooldown then
       action:end_action()
       return
     end
@@ -80,16 +73,21 @@ local function create_action(user, rapid_level, create_spell)
   end
 
   action:on_anim_frame(2, function()
-    local initial_x = user:current_tile():x()
+    local tile_ahead = user:get_tile(user:facing(), 1)
 
-    spell = create_spell()
+    if not tile_ahead then
+      return
+    end
+
+    local initial_x = user:current_tile():x()
+    local spell = create_spell()
 
     spell:on_delete(function()
       local tiles_travelled = math.max(math.abs(initial_x - spell:current_tile():x()), 1)
       cooldown = cooldowns[tiles_travelled] or cooldown
     end)
 
-    Field.spawn(spell, user:current_tile())
+    Field.spawn(spell, tile_ahead)
   end)
 
   return action
