@@ -1,0 +1,28 @@
+[package]
+category = "card"
+id = "BattleNetwork3.Class05.Dark.003.DarkAura"
+past_ids = ["Bn3.class02.Dark.003.DarkAura"]
+name = "DarkAura"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["A"]
+damage = 0
+can_boost = false
+time_freeze = true
+element = "none"
+description = "REPELS ALL ATTACKS UNDER300"
+long_description = "Grants the user an Aura that nullifies attacks dealing less than 300 damage."
+limit = 1
+card_class = "dark"
+regular_allowed = false
+
+[dependencies]
+augments = [
+  "BattleNetwork6.Bugs.Custom-",
+  "BattleNetwork6.Bugs.BattleHPBug",
+  "BattleNetwork.Bugs.CustomDamageBug",
+]
+libraries = [
+  "BattleNetwork.Assets",
+  "dev.GladeWoodsgrove.library.BarriersAndAuras"
+]
