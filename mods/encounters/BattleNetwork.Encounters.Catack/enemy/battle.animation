@@ -1,0 +1,22 @@
+animation state="IDLE"
+frame x="115" y="39" w="36" h="35" originx="18" originy="29" duration="5f"
+frame x="77" y="42" w="36" h="36" originx="18" originy="30" duration="5f"
+
+animation state="APPEAR"
+frame x="77" y="1" w="36" h="39" originx="18" originy="33" duration="5f"
+frame x="1" y="1" w="36" h="45" originx="18" originy="39" duration="5f"
+frame x="39" y="1" w="36" h="44" originx="18" originy="38" duration="5f"
+
+animation state="SHOOT"
+frame x="1" y="48" w="34" h="46" originx="22" originy="40" duration="1f"
+frame x="37" y="48" w="34" h="45" originx="23" originy="39" duration="2f"
+frame x="1" y="1" w="36" h="45" originx="24" originy="39" duration="2f"
+
+animation state="HIDE"
+frame x="1" y="1" w="36" h="45" originx="18" originy="39" duration="5f"
+frame x="77" y="1" w="36" h="39" originx="18" originy="33" duration="5f"
+frame x="77" y="42" w="36" h="36" originx="18" originy="30" duration="30f"
+
+animation state="FORWARD"
+frame x="115" y="39" w="36" h="35" originx="18" originy="29" duration="5f"
+frame x="115" y="1" w="36" h="36" originx="18" originy="30" duration="5f"

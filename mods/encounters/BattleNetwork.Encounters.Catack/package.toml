@@ -11,4 +11,8 @@ id = "BattleNetwork.Enemy.Catack"
 path = "enemy"
 
 [dependencies]
-libraries = ["BattleNetwork.Assets"]
+libraries = [
+  "BattleNetwork.Assets",
+  "dev.konstinople.library.ai",
+  "dev.konstinople.library.turn_based"
+]
