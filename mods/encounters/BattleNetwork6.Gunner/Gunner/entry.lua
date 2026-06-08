@@ -17,32 +17,35 @@ local FLARE_TEXTURE = bn_assets.load_texture("buster_flare.png")
 local FLARE_ANIM_PATH = bn_assets.fetch_animation_path("buster_flare.animation")
 
 ---@param gunner Entity
+---@param tile Tile
 local function attack_tile(gunner, damage, tile)
 	Resources.play_audio(SHOT_SFX)
 
-	-- set the cursor up for damage
 	local hitbox = Hitbox.new(gunner:team())
 	hitbox:set_hit_props(HitProps.new(
 		damage,
-		Hit.Flinch,
+		Hit.Flinch | Hit.PierceGround,
 		Element.Cursor,
 		gunner:context()
 	))
 
-	local fx = Artifact.new()
-	fx:set_texture(SHOT_TEXTURE)
-	fx:set_facing(gunner:facing())
+	if tile:is_walkable() then
+		local fx = Artifact.new()
+		fx:set_texture(SHOT_TEXTURE)
+		fx:set_facing(gunner:facing())
 
-	local anim = fx:animation()
-	anim:load(SHOT_ANIM_PATH)
-	anim:set_state("DEFAULT")
-	fx:sprite():set_layer(-2)
-	anim:on_complete(function()
-		fx:erase()
-	end)
+		local anim = fx:animation()
+		anim:load(SHOT_ANIM_PATH)
+		anim:set_state("DEFAULT")
+		fx:sprite():set_layer(-2)
+		anim:on_complete(function()
+			fx:erase()
+		end)
+
+		Field.spawn(fx, tile)
+	end
 
 	Field.spawn(hitbox, tile)
-	Field.spawn(fx, tile)
 end
 
 ---@param gunner Entity
@@ -273,7 +276,7 @@ end
 
 ---@param gunner Entity
 ---@param gunner_data BattleNetwork6.Gunner._GunnerData
-local function create_v1_search_action(gunner, gunner_data)
+local function create_search_action(gunner, gunner_data)
 	local action = Action.new(gunner, "START_SEARCH")
 	action:set_lockout(ActionLockout.new_sequence())
 
@@ -290,23 +293,47 @@ local function create_v1_search_action(gunner, gunner_data)
 	local spawn_cursor_step = action:create_step()
 	local cursor
 
-	spawn_cursor_step.on_update_func = function()
-		spawn_cursor_step:complete_step()
+	if gunner_data.cursor_bounces then
+		spawn_cursor_step.on_update_func = function()
+			spawn_cursor_step:complete_step()
 
-		cursor = create_cursor(gunner, gunner_data, function()
-			action:end_action()
+			local cursor_tile = gunner:get_tile(gunner:facing(), 1)
 
-			local attack_action = create_attack_action(gunner, gunner_data, cursor:current_tile())
-			gunner:queue_action(attack_action)
-		end)
+			while cursor_tile do
+				if cursor_tile and can_target_tile(gunner, cursor_tile) then
+					cursor = create_cursor(gunner, gunner_data, function()
+						action:end_action()
 
-		Field.spawn(cursor, gunner:current_tile())
+						local attack_action = create_attack_action(gunner, gunner_data, cursor:current_tile())
+						gunner:queue_action(attack_action)
+					end)
+
+					Field.spawn(cursor, cursor_tile)
+					break
+				end
+
+				cursor_tile = cursor_tile:get_tile(gunner:facing(), 1)
+			end
+		end
+	else
+		spawn_cursor_step.on_update_func = function()
+			spawn_cursor_step:complete_step()
+
+			cursor = create_cursor(gunner, gunner_data, function()
+				action:end_action()
+
+				local attack_action = create_attack_action(gunner, gunner_data, cursor:current_tile())
+				gunner:queue_action(attack_action)
+			end)
+
+			Field.spawn(cursor, gunner:current_tile())
+		end
 	end
 
 	local cursor_despawn_step = action:create_step()
 	local complete_animation_step = action:create_step()
 	cursor_despawn_step.on_update_func = function()
-		if cursor:deleted() then
+		if not cursor or cursor:deleted() then
 			cursor_despawn_step:complete_step()
 
 			animation:set_state("ATTACK_END")
@@ -314,6 +341,19 @@ local function create_v1_search_action(gunner, gunner_data)
 				complete_animation_step:complete_step()
 			end)
 		end
+	end
+
+	local component = gunner:create_component(Lifetime.Battle)
+	component.on_update_func = function()
+		if cursor and gunner:is_inactionable() then
+			cursor:delete()
+			component:eject()
+			spawn_cursor_step:complete_step()
+		end
+	end
+
+	action.on_action_end_func = function()
+		component:eject()
 	end
 
 	return action
@@ -335,32 +375,6 @@ local function create_v2_search_action(gunner, gunner_data)
 		end)
 	end
 
-	local spawn_cursor_step = action:create_step()
-	local cursor
-
-	spawn_cursor_step.on_update_func = function()
-		if cursor and not cursor:deleted() then
-			return
-		end
-
-		local cursor_tile = gunner:get_tile(gunner:facing(), 1)
-
-		while cursor_tile do
-			if cursor_tile and can_target_tile(gunner, cursor_tile) then
-				cursor = create_cursor(gunner, gunner_data, function()
-					action:end_action()
-
-					local attack_action = create_attack_action(gunner, gunner_data, cursor:current_tile())
-					gunner:queue_action(attack_action)
-				end)
-
-				Field.spawn(cursor, cursor_tile)
-				break
-			end
-
-			cursor_tile = cursor_tile:get_tile(gunner:facing(), 1)
-		end
-	end
 
 	return action
 end
@@ -469,11 +483,8 @@ function character_init(gunner)
 			return
 		end
 
-		if gunner_data.cursor_bounces then
-			local action = create_v2_search_action(gunner, gunner_data)
-			gunner:queue_action(action)
-		elseif has_enemies_ahead(gunner) then
-			local action = create_v1_search_action(gunner, gunner_data)
+		if gunner_data.cursor_bounces or has_enemies_ahead(gunner) then
+			local action = create_search_action(gunner, gunner_data)
 			gunner:queue_action(action)
 		end
 	end
