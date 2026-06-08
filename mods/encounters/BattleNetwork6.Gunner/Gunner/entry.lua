@@ -1,308 +1,480 @@
-local noop = function() end
-local texture = Resources.load_texture("gunner.greyscaled.png")
-local animation_path = "gunner.animation"
+---@type BattleNetwork.Assets
+local bn_assets = require("BattleNetwork.Assets")
 
-local Cursor = {}
+local TEXTURE = Resources.load_texture("battle.grayscale.png")
+local ANIM_PATH = "battle.animation"
 
-local function attack_tile(gunner, attack_spell, tile)
-	if not tile then
-		attack_spell:delete()
-		return
-	end
-	Resources.play_audio(Resources.load_audio("gun.ogg"))
+local CURSOR_TEXTURE = bn_assets.load_texture("gunner_cursor.png")
+local CURSOR_ANIM_PATH = bn_assets.fetch_animation_path("gunner_cursor.animation")
+local CURSOR_SPAWN_SFX = bn_assets.load_audio("magnum_cursor.ogg")
+local LOCK_ON_SFX = bn_assets.load_audio("cursor_lockon.ogg")
+
+local SHOT_TEXTURE = bn_assets.load_texture("gunner_shot_burst.png")
+local SHOT_ANIM_PATH = bn_assets.fetch_animation_path("gunner_shot_burst.animation")
+local SHOT_SFX = bn_assets.load_audio("gunner_shot.ogg")
+
+local FLARE_TEXTURE = bn_assets.load_texture("buster_flare.png")
+local FLARE_ANIM_PATH = bn_assets.fetch_animation_path("buster_flare.animation")
+
+---@param gunner Entity
+local function attack_tile(gunner, damage, tile)
+	Resources.play_audio(SHOT_SFX)
+
 	-- set the cursor up for damage
 	local hitbox = Hitbox.new(gunner:team())
 	hitbox:set_hit_props(HitProps.new(
-		gunner._attack,
+		damage,
 		Hit.Flinch,
 		Element.Cursor,
-		gunner:context(),
-		Drag.None
+		gunner:context()
 	))
+
 	local fx = Artifact.new()
-	fx:set_texture(texture)
-	fx:set_facing(Direction.reverse(gunner:facing()))
-	fx:set_palette(Resources.load_texture("gunner_v1.pallet.png"))
+	fx:set_texture(SHOT_TEXTURE)
+	fx:set_facing(gunner:facing())
+
 	local anim = fx:animation()
-	anim:load(animation_path)
-	anim:set_state("BURST")
+	anim:load(SHOT_ANIM_PATH)
+	anim:set_state("DEFAULT")
 	fx:sprite():set_layer(-2)
 	anim:on_complete(function()
 		fx:erase()
 	end)
+
 	Field.spawn(hitbox, tile)
 	Field.spawn(fx, tile)
 end
 
-local function attack_tile_flinch(gunner, attack_spell, tile)
-	if not tile then
-		attack_spell:delete()
-		return
-	end
-	Resources.play_audio(Resources.load_audio("gun.ogg"))
-	-- set the cursor up for damage
-	local hitbox = Hitbox.new(gunner:team())
-	hitbox:set_hit_props(HitProps.new(
-		gunner._attack,
-		Hit.Flinch | Hit.Flash,
-		Element.Cursor,
-		gunner:context(),
-		Drag.None
-	))
-	local fx = Artifact.new()
-	fx:set_texture(texture)
-	fx:set_facing(Direction.reverse(gunner:facing()))
-	fx:set_palette(Resources.load_texture("gunner_v1.pallet.png"))
-	local anim = fx:animation()
-	anim:load(animation_path)
-	anim:set_state("BURST")
-	fx:sprite():set_layer(-2)
-	anim:on_complete(function()
-		fx:erase()
-	end)
-	Field.spawn(hitbox, tile)
-	Field.spawn(fx, tile)
-end
+---@param gunner Entity
+---@param gunner_data BattleNetwork6.Gunner._GunnerData
+---@param callback fun()
+local function create_cursor(gunner, gunner_data, callback)
+	Resources.play_audio(CURSOR_SPAWN_SFX)
 
-local function attack(gunner, cursor)
-	local gunner_anim = gunner:animation()
-	gunner_anim:set_state("ATTACK")
-	gunner._cursor_send_once = false
-	gunner_anim:on_complete(function()
-		gunner._cursor_send_once = true
-		gunner._count_between_attack_sends = 30
-	end)
-	-- create a new attack spell to deal damage
-	-- we can't deal damage to a target if we've hit them and they haven't moved
-	local attack_spell = Spell.new(gunner:team())
-	local tile = cursor.spell.tile
-	cursor:erase()
-	local direction = gunner:facing()
-	local attack_cooldown = 10
-	local hits = 0
-	local query = function(ent)
-		return ent ~= nil and not ent:deleted() and not ent:is_team(gunner:team())
-	end
-	local can_continue_moving = true
-	attack_spell.on_update_func = function(self)
-		if attack_cooldown <= 0 then
-			if hits < 2 then
-				attack_tile(gunner, attack_spell, tile)
-				attack_cooldown = 10
-				hits = hits + 1
-			else
-				attack_tile_flinch(gunner, attack_spell, tile)
-				gunner_anim:set_state("IDLE")
-				self:delete()
-			end
-		else
-			attack_cooldown = attack_cooldown - 1
-		end
-	end
-
-
-
-	attack_spell.on_delete_func = function(self)
-		attack_spell:erase()
-	end
-	attack_spell.on_attack_func = function()
-		can_continue_moving = false
-	end
-	Field.spawn(attack_spell, tile)
-end
-
-local function begin_attack(gunner, cursor)
-	-- stop the cursor from scanning for players
-	cursor.spell.on_update_func = noop
-	cursor.spell.on_attack_func = noop
-	cursor.spell.on_collision_func = noop
-
-	local cursor_anim = cursor.spell:animation()
-	cursor_anim:set_state("CURSOR_LOCKON")
-	Resources.play_audio(Resources.load_audio("scanning_lock.ogg"))
-	cursor_anim:set_playback(Playback.Once)
-	cursor_anim:on_complete(function()
-		gunner._should_attack = true
-	end)
-end
-
-local function spawn_cursor(cursor, gunner, tile)
 	local spell = Spell.new(gunner:team())
 	spell:set_facing(gunner:facing())
-	spell:set_texture(gunner:texture())
-	spell:set_palette(Resources.load_texture("gunner_v1.pallet.png"))
+	spell:set_elevation(12)
+	spell:set_texture(CURSOR_TEXTURE)
 	spell:sprite():set_layer(-1)
-	spell:set_hit_props(HitProps.new(
-		0,
-		Hit.None,
-		Element.None,
-		gunner:context(),
-		Drag.None
-	))
 
 	local anim = spell:animation()
-	anim:load(animation_path)
-	anim:set_state("CURSOR")
-	Resources.play_audio(Resources.load_audio("scanning_click.ogg"))
-	anim:set_playback(Playback.Once)
+	anim:load(CURSOR_ANIM_PATH)
+	anim:set_state("SEEK")
+	anim:set_playback(Playback.Loop)
 
-	Field.spawn(spell, tile)
-	spell.slide_started = false
-	spell.on_update_func = function(self)
-		if gunner:rank() == Rank.V1 then
-			if spell:current_tile():is_edge() and spell.slide_started then
-				gunner:animation():set_state("IDLE")
-				spell:delete()
+	local enemy_spotted = false
+	spell.on_update_func = function()
+		if gunner:deleted() then
+			spell:delete()
+			return
+		end
+
+		local current_tile = spell:current_tile()
+
+		current_tile:find_characters(function(entity)
+			if entity:hittable() and not entity:is_team(gunner) then
+				enemy_spotted = true
 			end
-		else
-			if spell:current_tile():get_tile(spell:facing(), 1) then
-				if spell:current_tile():get_tile(spell:facing(), 1):is_edge() or spell:current_tile():team() ~= gunner:team() and spell:current_tile():get_tile(spell:facing(), 1):team() == gunner:team() and spell:current_tile():get_tile(spell:facing(), 1):team() ~= Team.Other then
-					spell:set_facing(Direction.reverse(spell:facing()))
+			return false
+		end)
+
+		if spell:is_moving() then
+			return
+		end
+
+		if enemy_spotted then
+			-- switch to lock on logic
+			Resources.play_audio(LOCK_ON_SFX)
+
+			anim:set_state("LOCK")
+			anim:set_playback(Playback.Loop)
+
+			local remaining_time = gunner_data.cursor_lock_on_time
+			spell.on_update_func = function()
+				if gunner:deleted() then
+					spell:delete()
 				end
+
+				if remaining_time > 0 then
+					remaining_time = remaining_time - 1
+					return
+				end
+
+				spell:delete()
+				callback()
+			end
+
+			return
+		end
+
+		local next_tile = spell:get_tile(spell:facing(), 1)
+
+		if not next_tile then
+			gunner:animation():set_state("IDLE")
+			spell:delete()
+			return
+		end
+
+		if gunner_data.cursor_bounces then
+			if
+					next_tile:is_edge() or
+					next_tile:team() == Team.Other or
+					(spell:current_tile():team() ~= gunner:team() and next_tile:team() == gunner:team())
+			then
+				spell:set_facing(spell:facing_away())
+				next_tile = spell:get_tile(spell:facing(), 1)
 			end
 		end
-		tile = spell:get_tile(spell:facing(), 1)
-		cursor.spell.tile = spell:current_tile()
-		if not spell:is_sliding() then
-			local ref = spell
-			spell:slide(tile, gunner._frames_per_cursor_movement, function()
-				ref.slide_started = true
-			end)
-		end
-	end
 
-	spell.on_delete_func = function(self)
-		gunner._count_between_attack_sends = 30
-		spell:erase()
-	end
-
-	spell.on_collision_func = function(self, other)
-		if Character.from(other) ~= nil then
-			begin_attack(gunner, cursor)
-		end
-	end
-
-	spell.can_move_to_func = function(tile)
-		return true
+		spell:slide(next_tile, gunner_data.cursor_slide_time)
 	end
 
 	return spell
 end
 
-function Cursor:new(gunner, tile)
-	local cursor = {
-		gunner = gunner,
-		spell = nil,
-		remaining_frames = gunner._frames_per_cursor_movement
-	}
-
-	setmetatable(cursor, self)
-	self.__index = self
-
-	cursor.spell = spawn_cursor(cursor, gunner, tile)
-
-	return cursor
+local function can_target_tile(gunner, tile)
+	return not tile:is_edge() and not gunner:is_team(tile:team())
 end
 
-function Cursor:erase()
-	self.spell:erase()
-	self.gunner._cursor = nil
-end
+---@param gunner Entity
+---@param x number
+---@param y number
+local function spawn_flare(gunner, x, y)
+	local spell = Spell.new()
+	spell:set_layer(-2)
+	spell:set_texture(FLARE_TEXTURE)
 
-local target_update, idle_update
-
-target_update = function(gunner)
-	if gunner._cursor then
-		local spell = gunner._cursor.spell
-		if gunner._cursor.spell:deleted() then
-			gunner.on_update_func = idle_update
-		else
-			spell:current_tile():attack_entities(spell)
-
-			if gunner._should_attack then
-				gunner._should_attack = false
-				attack(gunner, gunner._cursor)
-			end
-		end
-	else
-		gunner.on_update_func = idle_update
-	end
-end
-
-idle_update = function(gunner)
-	local y = gunner:current_tile():y()
-	local team = gunner:team()
-
-	local targets = Field.find_characters(function(c)
-		-- same row, different team
-		return c:team() ~= team and c:current_tile():y() == y
+	local anim = spell:animation()
+	anim:load(FLARE_ANIM_PATH)
+	anim:set_state("DEFAULT")
+	anim:on_complete(function()
+		spell:delete()
 	end)
 
-	if #targets == 0 then return end -- no target
-	if gunner._count_between_attack_sends <= 0 then
-		if gunner._cursor_send_once then
-			gunner._cursor_send_once = false
-			gunner:animation():set_state("FOE_SPOTTED")
-			gunner:animation():on_complete(function()
-				-- found a target, spawn a cursor and change state
-				local cursor_tile = gunner:current_tile()
-				gunner._cursor = Cursor:new(gunner, cursor_tile)
-				gunner.on_update_func = target_update
-			end)
-		end
-	else
-		gunner:animation():set_state("IDLE")
-		gunner._count_between_attack_sends = gunner._count_between_attack_sends - 1
-		gunner._cursor_send_once = true
+	if gunner:facing() == Direction.Left then
+		x = -x
 	end
+
+	spell:set_offset(x, y)
+
+	Field.spawn(spell, gunner:current_tile())
 end
 
+---@param gunner Entity
+---@param gunner_data BattleNetwork6.Gunner._GunnerData
+---@param target_tile Tile
+local function create_attack_action(gunner, gunner_data, target_tile)
+	local action = Action.new(gunner, "ATTACK")
+	action:set_lockout(ActionLockout.new_sequence())
+
+	local animation = gunner:animation()
+	action.on_execute_func = function()
+		animation:set_playback(Playback.Loop)
+
+		local spawn_flare_a = function()
+			spawn_flare(gunner, 19, -27)
+		end
+		local spawn_flare_b = function()
+			spawn_flare(gunner, 22, -32)
+		end
+
+		spawn_flare_a()
+		animation:on_complete(spawn_flare_a)
+		animation:on_frame(6, spawn_flare_b)
+	end
+
+	local attack_step = action:create_step()
+	local time = 0
+	local remaining_shots = gunner_data.shots
+	local direction = gunner:facing()
+	attack_step.on_update_func = function()
+		target_tile:set_highlight(Highlight.Flash)
+
+		time = time + 1
+
+		if time % 10 ~= 0 then
+			return
+		end
+
+		attack_tile(gunner, gunner_data.attack, target_tile)
+
+		if gunner_data.cursor_bounces then
+			local next_tile = target_tile:get_tile(direction, 1)
+
+			if not next_tile or not can_target_tile(gunner, next_tile) then
+				direction = Direction.reverse(direction)
+				next_tile = target_tile:get_tile(direction, 1)
+			end
+
+			if next_tile and can_target_tile(gunner, next_tile) then
+				target_tile = next_tile
+			end
+		end
+
+		remaining_shots = remaining_shots - 1
+
+		if remaining_shots <= 0 then
+			attack_step:complete_step()
+		end
+	end
+
+	local pop_up_step = action:create_step()
+	pop_up_step.on_update_func = function()
+		pop_up_step.on_update_func = nil
+
+		animation:set_state("ATTACK_END")
+		animation:on_complete(function()
+			animation:set_state("IDLE")
+			pop_up_step:complete_step()
+		end)
+	end
+
+	local endlag_step = action:create_step()
+	local remaining_endlag = gunner_data.attack_endlag
+	endlag_step.on_update_func = function()
+		remaining_endlag = remaining_endlag - 1
+
+		if remaining_endlag <= 0 then
+			endlag_step:complete_step()
+		end
+	end
+
+	return action
+end
+
+---@param character Entity
+local function has_enemies_ahead(character)
+	local current_tile = character:current_tile()
+	local is_ahead
+
+	if character:facing() == Direction.Left then
+		is_ahead = function(o)
+			local tile = o:current_tile()
+			return tile:x() < current_tile:x() and tile:y() == current_tile:y()
+		end
+	else
+		is_ahead = function(o)
+			local tile = o:current_tile()
+			return tile:x() > current_tile:x() and tile:y() == current_tile:y()
+		end
+	end
+
+	local enemies_ahead = false
+
+	Field.find_characters(function(o)
+		if o:hittable() and not o:is_team(character:team()) and is_ahead(o) then
+			enemies_ahead = true
+		end
+		return false
+	end)
+
+	return enemies_ahead
+end
+
+---@param gunner Entity
+---@param gunner_data BattleNetwork6.Gunner._GunnerData
+local function create_v1_search_action(gunner, gunner_data)
+	local action = Action.new(gunner, "START_SEARCH")
+	action:set_lockout(ActionLockout.new_sequence())
+
+	local animation = gunner:animation()
+
+	local animate_step = action:create_step()
+	animate_step.on_update_func = function()
+		animate_step.on_update_func = nil
+		animation:on_complete(function()
+			animate_step:complete_step()
+		end)
+	end
+
+	local spawn_cursor_step = action:create_step()
+	local cursor
+
+	spawn_cursor_step.on_update_func = function()
+		spawn_cursor_step:complete_step()
+
+		cursor = create_cursor(gunner, gunner_data, function()
+			action:end_action()
+
+			local attack_action = create_attack_action(gunner, gunner_data, cursor:current_tile())
+			gunner:queue_action(attack_action)
+		end)
+
+		Field.spawn(cursor, gunner:current_tile())
+	end
+
+	local cursor_despawn_step = action:create_step()
+	local complete_animation_step = action:create_step()
+	cursor_despawn_step.on_update_func = function()
+		if cursor:deleted() then
+			cursor_despawn_step:complete_step()
+
+			animation:set_state("ATTACK_END")
+			animation:on_complete(function()
+				complete_animation_step:complete_step()
+			end)
+		end
+	end
+
+	return action
+end
+
+---@param gunner Entity
+---@param gunner_data BattleNetwork6.Gunner._GunnerData
+local function create_v2_search_action(gunner, gunner_data)
+	local action = Action.new(gunner, "START_SEARCH")
+	action:set_lockout(ActionLockout.new_sequence())
+
+	local animation = gunner:animation()
+
+	local animate_step = action:create_step()
+	animate_step.on_update_func = function()
+		animate_step.on_update_func = nil
+		animation:on_complete(function()
+			animate_step:complete_step()
+		end)
+	end
+
+	local spawn_cursor_step = action:create_step()
+	local cursor
+
+	spawn_cursor_step.on_update_func = function()
+		if cursor and not cursor:deleted() then
+			return
+		end
+
+		local cursor_tile = gunner:get_tile(gunner:facing(), 1)
+
+		while cursor_tile do
+			if cursor_tile and can_target_tile(gunner, cursor_tile) then
+				cursor = create_cursor(gunner, gunner_data, function()
+					action:end_action()
+
+					local attack_action = create_attack_action(gunner, gunner_data, cursor:current_tile())
+					gunner:queue_action(attack_action)
+				end)
+
+				Field.spawn(cursor, cursor_tile)
+				break
+			end
+
+			cursor_tile = cursor_tile:get_tile(gunner:facing(), 1)
+		end
+	end
+
+	return action
+end
+
+---@class BattleNetwork6.Gunner._GunnerData
+---@field attack number
+---@field shots number
+---@field attack_endlag number
+---@field cursor_slide_time number
+---@field cursor_lock_on_time number
+---@field cursor_bounces boolean?
+---@field cracks boolean?
+
+---@param gunner Entity
 function character_init(gunner)
-	-- private variables
-	gunner._frames_per_cursor_movement = 15
-	gunner._cursor = nil
-	gunner._should_attack = false
-	gunner._stop_updating_tile = false
-	gunner._count_between_attack_sends = 0
-	gunner._cursor_send_once = true
-	gunner._attack = 0
-	-- meta
-	gunner:set_height(53)
-	gunner:set_texture(texture, true)
+	gunner:set_height(48)
+	gunner:set_texture(TEXTURE)
+
+	---@type BattleNetwork6.Gunner._GunnerData
+	local gunner_data
+
 	local rank = gunner:rank()
 	if rank == Rank.V1 then
 		gunner:set_name("Gunner")
 		gunner:set_health(60)
-		gunner._attack = 10
-		gunner:set_palette(Resources.load_texture("gunner_v1.pallet.png"))
+		gunner:set_palette(Resources.load_texture("v1.palette.png"))
+		gunner_data = {
+			attack = 10,
+			shots = 3,
+			attack_endlag = 16,
+			cursor_slide_time = 13,
+			cursor_lock_on_time = 24,
+		}
 	elseif rank == Rank.V2 then
 		gunner:set_name("Shooter")
+		gunner:hide_rank()
 		gunner:set_health(140)
-		gunner._attack = 30
-		gunner:set_palette(Resources.load_texture("gunner_v2.pallet.png"))
+		gunner:set_palette(Resources.load_texture("v2.palette.png"))
+		gunner_data = {
+			attack = 30,
+			shots = 5,
+			attack_endlag = 16,
+			cursor_slide_time = 30,
+			cursor_lock_on_time = 24,
+			cursor_bounces = true,
+		}
 	elseif rank == Rank.V3 then
 		gunner:set_name("Sniper")
+		gunner:hide_rank()
 		gunner:set_health(220)
-		gunner._attack = 50
-		gunner:set_palette(Resources.load_texture("gunner_v3.pallet.png"))
+		gunner:set_palette(Resources.load_texture("v3.palette.png"))
+		gunner_data = {
+			attack = 50,
+			shots = 3,
+			attack_endlag = 6,
+			cursor_slide_time = 10,
+			cursor_lock_on_time = 12,
+		}
+	elseif rank == Rank.SP then
+		-- made up values
+		gunner:set_health(250)
+		gunner:set_palette(Resources.load_texture("sp.palette.png"))
+		gunner_data = {
+			attack = 70,
+			shots = 6,
+			attack_endlag = 16,
+			cursor_slide_time = 9,
+			cursor_lock_on_time = 12,
+			cursor_bounces = true,
+		}
+	elseif rank == Rank.Rare1 then
+		gunner:set_health(180)
+		gunner:set_palette(Resources.load_texture("rare1.palette.png"))
+		gunner_data = {
+			attack = 40,
+			shots = 3,
+			attack_endlag = 16,
+			cursor_slide_time = 9,
+			cursor_lock_on_time = 12,
+			cracks = true,
+		}
+	elseif rank == Rank.Rare2 then
+		gunner:set_health(250)
+		gunner:set_palette(Resources.load_texture("rare2.palette.png"))
+		gunner_data = {
+			attack = 90,
+			shots = 7,
+			attack_endlag = 16,
+			cursor_slide_time = 13,
+			cursor_lock_on_time = 12,
+			cursor_bounces = true,
+			cracks = true,
+		}
 	end
 
 	local anim = gunner:animation()
-	anim:load(animation_path)
+	anim:load(ANIM_PATH)
 	anim:set_state("IDLE")
 
-	-- setup defense rules
+	-- defenses
 	gunner:add_aux_prop(StandardEnemyAux.new())
 
-	-- setup event hanlders
-	gunner.on_update_func = idle_update
-	gunner.on_battle_start_func = noop
-	gunner.on_battle_end_func = noop
-	gunner.on_spawn_func = noop
-	gunner.on_delete_func = function(self)
-		if self._cursor then
-			self._cursor:erase()
+	-- ai
+	gunner.on_update_func = function()
+		if gunner:has_actions() then
+			return
 		end
-		self:default_character_delete()
+
+		if gunner_data.cursor_bounces then
+			local action = create_v2_search_action(gunner, gunner_data)
+			gunner:queue_action(action)
+		elseif has_enemies_ahead(gunner) then
+			local action = create_v1_search_action(gunner, gunner_data)
+			gunner:queue_action(action)
+		end
 	end
 end

@@ -1,0 +1,23 @@
+animation state="IDLE"
+frame x="53" y="1" w="50" h="54" originx="24" originy="48" duration="0.133"
+
+animation state="START_SEARCH"
+frame x="105" y="1" w="50" h="53" originx="24" originy="47" duration="0.033"
+frame x="1" y="1" w="50" h="55" originx="24" originy="49" duration="0.033"
+frame x="1" y="58" w="50" h="53" originx="24" originy="47" duration="0.333"
+
+animation state="ATTACK"
+frame x="53" y="58" w="50" h="53" originx="24" originy="47" duration="0.017"
+frame x="105" y="58" w="50" h="53" originx="23" originy="47" duration="0.017"
+frame x="157" y="1" w="50" h="53" originx="26" originy="47" duration="0.017"
+frame x="53" y="58" w="50" h="53" originx="24" originy="47" duration="0.033"
+frame x="1" y="58" w="50" h="53" originx="24" originy="47" duration="0.033"
+frame x="157" y="56" w="48" h="53" originx="24" originy="47" duration="0.017"
+frame x="105" y="58" w="50" h="53" originx="23" originy="47" duration="0.017"
+frame x="157" y="1" w="50" h="53" originx="26" originy="47" duration="0.017"
+frame x="157" y="56" w="48" h="53" originx="24" originy="47" duration="0.033"
+frame x="1" y="58" w="50" h="53" originx="24" originy="47" duration="0.033"
+
+animation state="ATTACK_END"
+frame x="1" y="58" w="50" h="53" originx="24" originy="47" duration="4f"
+frame x="105" y="1" w="50" h="53" originx="24" originy="47" duration="4f"
