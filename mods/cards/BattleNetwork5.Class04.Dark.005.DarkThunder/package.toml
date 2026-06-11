@@ -13,6 +13,7 @@ limit = 1
 hit_flags = ["Flinch", "Paralyze"]
 card_class = "dark"
 can_charge = false
+tags = ["JUMP:0_0_-1000_-1000"]
 
 [dependencies]
 augments = ["BattleNetwork6.Bugs.CustomHPBug"]

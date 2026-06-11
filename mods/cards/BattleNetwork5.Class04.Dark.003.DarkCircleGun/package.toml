@@ -13,12 +13,9 @@ hit_flags = ["Flash", "Flinch"]
 damage = 200
 limit = 1
 card_class = "dark"
-tags = [
-    "BN5",
-    "EXE5"
-]
 can_boost = false
 can_charge = false
+tags = ["JUMP:0_0_-1000_-1000"]
 
 [dependencies]
 augments = ["BattleNetwork6.Bugs.CustomHPBug"]

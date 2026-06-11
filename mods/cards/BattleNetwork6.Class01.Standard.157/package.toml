@@ -13,11 +13,7 @@ description = "Restore 30HP to self!"
 card_class = "standard"
 limit = 5
 can_boost = false
-
-[defines]
-characters = []
+tags = ["JUMP:0_0_-1000_-1000"]
 
 [dependencies]
-characters = []
-libraries = []
 cards = ["BattleNetwork6.RecoveryBase"]

@@ -12,11 +12,8 @@ element = "plus"
 can_boost = false
 limit = 1
 card_class = "dark"
-tags = [
-    "BN5",
-    "EXE5"
-]
 can_charge = false
+tags = ["JUMP:0_0_-1000_-1000"]
 
 [dependencies]
 libraries = ["BattleNetwork.Assets"]

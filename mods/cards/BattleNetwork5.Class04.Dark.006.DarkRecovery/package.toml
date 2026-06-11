@@ -13,10 +13,7 @@ damage = 0
 recover = 1000
 limit = 1
 card_class = "dark"
-tags = [
-    "BN5",
-    "EXE5"
-]
+tags = ["JUMP:0_0_-1000_-1000"]
 can_boost = false
 can_charge = false
 
