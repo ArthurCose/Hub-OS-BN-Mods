@@ -1,0 +1,24 @@
+[package]
+category = "library"
+id = "BattleNetwork.DarkAI"
+name = "Dark AI Library"
+description = "Used by the emotions lib"
+
+[dependencies]
+libraries = [
+  "BattleNetwork.Assets",
+  "BattleNetwork6.Libraries.Buster",
+  "dev.konstinople.library.ai",
+  "dev.konstinople.library.chip_jump"
+]
+cards = [
+  # Reclaim
+  "BattleNetwork6.Class01.Standard.165", # AreaGrab
+  "BattleNetwork6.Class01.Standard.166", # GrabBanish
+  "BattleNetwork6.Class01.Standard.167", # GrabRevenge
+  # Repair
+  "BattleNetwork6.Class01.Standard.168",
+  # Dark
+  "BattleNetwork5.Class04.Dark.001", # Dark Sword
+  "BattleNetwork5.Class04.Dark.005.DarkThunder",
+]

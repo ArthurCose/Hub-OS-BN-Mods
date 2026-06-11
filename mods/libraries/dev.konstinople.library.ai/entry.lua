@@ -116,7 +116,7 @@ function Ai:_create_component()
   local plans_attempted = {}
 
   self._component.on_update_func = function()
-    if self._entity:has_actions() or self._entity:is_inactionable() then
+    if self._entity:has_actions() or (Living.from(self._entity) and self._entity:is_inactionable()) then
       return
     end
 
@@ -128,7 +128,6 @@ function Ai:_create_component()
 
     ---@type Action?
     local action
-    local attempts = 0
 
     while true do
       while not self._action_iter do
@@ -154,14 +153,7 @@ function Ai:_create_component()
         if not self._action_iter then
           error("An AiPlan's action_iter_factory returned nil")
         end
-
-        attempts = attempts + 1
-
-        if attempts >= 5 then
-          error("AI failed to find an action after 5 attempts.")
-        end
       end
-
 
       action = self._action_iter()
 
@@ -228,7 +220,7 @@ function Lib.create_idle_action_factory(entity, min_duration, max_duration, thin
 
         local complete_early = false
 
-        if think_callback and not entity:is_inactionable() and not entity:is_immobile() then
+        if think_callback and (not Living.from(entity) or (not entity:is_inactionable() and not entity:is_immobile())) then
           complete_early = think_callback(entity)
         end
 

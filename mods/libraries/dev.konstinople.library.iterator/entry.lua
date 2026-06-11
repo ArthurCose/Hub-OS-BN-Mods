@@ -108,6 +108,49 @@ function IteratorLib.short_circuiting_chain(...)
   end
 end
 
+---Fully utilizes the first iterator with a non nil output, then completes.
+---
+---### Example
+---```lua
+---local iter = IteratorLib.try_chain(
+---  -- iterator with no output, skipped
+---  IteratorLib.take(0, function() return "a" end),
+---  -- iterator that outputs "b", twice
+---  IteratorLib.take(2, function() return "b" end),
+---  -- never seen, unless all iterators above have no output
+---  IteratorLib.take(3, function() return "c" end)
+---)
+---
+----- print the output
+---for value in iter do
+---  print(value)
+---end
+---```
+function IteratorLib.try_chain(...)
+  local iters = { ... }
+
+  local iter
+
+  return function()
+    if iter then
+      return iter()
+    end
+
+    for i = 1, #iters do
+      iter = iters[i]
+
+      local output = iter()
+
+      if output ~= nil then
+        -- return the first valid output, locking the iter
+        return output
+      end
+    end
+
+    iter = function() end
+  end
+end
+
 ---Takes iterators that return iterators,
 ---and outputs just the return values of those iterators.
 ---
