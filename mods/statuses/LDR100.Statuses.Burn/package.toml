@@ -4,7 +4,7 @@ id = "LDR100.Statuses.Burn"
 name = "Burn Status"
 icon_texture_path = "icon.png"
 flag_name = "BurnLDR"
-description = "Take 1 damage every 6 frames for 300 frames. Fire damage refreshes the duration and also places flames on hit. Reapplying Burn 5 times causes overheat which deals 5% Max HP and spreads fire in a plus shape. Cannot be frozen while under this status and being hit by Aqua attacks deal 0 damage and remove this status but causes Blind (180f) & take 75%-125% of the aqua attacks damage as extra damage on the next attack over 50 damage based on remaining status time. Take 25 damage on walking on an ice panel this melts it into a sea panel."
+description = "Take 1 damage every 6 frames for 300 frames. Fire damage refreshes the duration and also places flames on hit. Reapplying Burn 5 times causes overheat which deals 5% Max HP and spreads fire in a plus shape. Cannot be frozen while under this status and being hit by Aqua attacks deal 0 damage and remove this status but causes Blind (180f) & take 75%-125% of the aqua attacks damage as extra damage on the next attack over 50 damage based on remaining status time. Ice panel stood on evaporate into steam blinding(15f) & removing barriers and deals up to 50 damage over 150f."
 blocks_flags = ["Freeze"]
 blocked_by = ["Invincible"]
 blocks_actions = false
@@ -14,5 +14,4 @@ durations = [300]
 
 [dependencies]
 libraries = ["BattleNetwork.Assets"]
-tile_states = ["BattleNetwork5.TileStates.Sea"]
 statuses = ["LDR100.Statuses.Overheat"]

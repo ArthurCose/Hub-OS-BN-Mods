@@ -59,10 +59,12 @@ function create_blizzard_ball(user, props)
 
 	spell:set_hit_props(HitProps.from_card(props, user:context(), Drag.None))
 
+	local delete_counter = nil
+
 	spell.on_update_func = function(self)
-		if self._delete_counter ~= nil then
-			if self._delete_counter == 0 then self:delete() end
-			self._delete_counter = self._delete_counter - 1
+		if delete_counter ~= nil then
+			if delete_counter == 0 then self:delete() end
+			delete_counter = delete_counter - 1
 			return
 		end
 
@@ -111,14 +113,14 @@ function create_blizzard_ball(user, props)
 			local dest = self:get_tile(direction, 1)
 
 			if not dest then
-				self._delete_counter = true
+				delete_counter = true
 				return
 			end
 
 			if dest then
 				self:slide(dest, 12, function()
 					if not dest:is_walkable() then
-						self._delete_counter = 6
+						delete_counter = 6
 					end
 				end)
 			end

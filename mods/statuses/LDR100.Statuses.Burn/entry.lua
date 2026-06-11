@@ -3,7 +3,11 @@ local bn_assets = require("BattleNetwork.Assets")
 local FIRE_TEXTURE = bn_assets.load_texture("flame_rings.png")
 local FIRE_ANIM_PATH = bn_assets.fetch_animation_path("flame_rings.animation")
 local F_AUDIO = bn_assets.load_audio("fireball.ogg")
+local S_AUDIO = bn_assets.load_audio("panel_toss_failed.ogg")
 local TEXTURE = Resources.load_texture("burn.png")
+
+local STEAM_TEXTURE = bn_assets.load_texture("poof.png")
+local STEAM_ANIM_PATH = bn_assets.fetch_animation_path("poof.animation")
 
 local BOOM_TEXT = bn_assets.load_texture("fire_tower.png")
 --local BOOM_ANIM = Resources.fetch_animation_path("fire_tower.animation")
@@ -104,12 +108,8 @@ function status_init(status)
     end
 
     if entity:current_tile():state() == TileState.Ice then
-      if entity:health() > 25 then
-        entity:set_health(entity:health() - 25)
-      else
-        entity:set_health(1)
-      end
-      entity:current_tile():set_state(TileState.Sea)
+      spawn_steam(entity, entity:current_tile())
+      entity:current_tile():set_state(TileState.Normal)
     end
   end
 
@@ -218,6 +218,45 @@ function spawn_fire(user, spawn_tile, tick)
 
   -- spawn the fire
   Field.spawn(fire, spawn_tile)
+end
+
+function spawn_steam(user, spawn_tile)
+  if not spawn_tile or spawn_tile:is_edge() or spawn_tile:team() ~= user:team() then return end
+
+  local steam = Spell.new(Team.Other)
+  steam:set_texture(STEAM_TEXTURE)
+
+  local steam_anim = steam:animation()
+  steam_anim:load(STEAM_ANIM_PATH)
+  steam_anim:set_state("BIG")
+  steam_anim:set_playback(Playback.Loop)
+
+  local props = HitProps.new(2, Hit.Drain | Hit.PierceInvis | Hit.RetainIntangible | Hit.Blind, Element.None)
+  props.status_durations[Hit.Blind] = 15
+
+  steam:set_facing(user:facing())
+  steam:set_hit_props(props)
+
+  steam.on_spawn_func = function()
+      Resources.play_audio(S_AUDIO)
+  end
+
+  local time = 150
+  steam.on_update_func = function(self)
+    if TurnGauge.frozen() == true then return end
+    if time % 6 == 0 then self:current_tile():attack_entities(self) end
+    if time <= 0 then self:delete() end
+    time = time - 1
+  end
+
+  steam.on_collision_func = function(self, other)
+    if other:has_defense(DefensePriority.Barrier) then
+			other:remove_defense(DefensePriority.Barrier)
+    end
+  end
+
+  -- spawn the steam
+  Field.spawn(steam, spawn_tile)
 end
 
 function create_artifact(user)

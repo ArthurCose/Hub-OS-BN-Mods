@@ -27,17 +27,24 @@ function card_init(actor, props)
 		flash_color_component.on_update_func = function(self)
 			local sprite = self:owner():sprite()
 			local color = sprite:color()
+
 			color.a = 128
+
 			sprite:set_color(color)
 			sprite:set_color_mode(ColorMode.Add)
 		end
 
 		Field.spawn(flash, Field.tile_at(1, 1))
 
-		local targets = Field.find_obstacles(function(found)
-			if not found:hittable() then return false end
-			if found:team() == user:team() then return false end
-			return true
+		local team = user:team()
+
+		local targets = Field.find_obstacles(function(obstacle)
+			local check_team = obstacle:team()
+
+			if not obstacle:hittable() then return false end
+			if team == check_team and team ~= Team.Other then return false end
+
+			return obstacle:owner() ~= nil
 		end)
 
 		self:on_anim_frame(2, function()
