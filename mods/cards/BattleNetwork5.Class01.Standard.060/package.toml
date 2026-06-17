@@ -2,13 +2,14 @@
 category = "card"
 id = "BattleNetwork5.Class01.Standard.060"
 name = "MoonBld1"
+description = "Slices enemies around"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["E", "N", "Z"]
 damage = 90
-time_freeze = false
 element = "sword"
-description = "Slices enemies around"
+hit_flags = ["Flinch"]
+time_freeze = false
 limit = 4
 
 [dependencies]
