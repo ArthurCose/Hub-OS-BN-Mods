@@ -15,5 +15,9 @@ emotions_texture_path = "emotions.png"
 emotions_animation_path = "emotions.animation"
 
 [dependencies]
-libraries = ["BattleNetwork.Assets", "BattleNetwork.Emotions"]
+libraries = [
+  "BattleNetwork.Assets",
+  "BattleNetwork.Emotions",
+  "BattleNetwork.FallingRock"
+]
 cards = ["BattleNetwork5.Class06.Fixed.005.Colonel"]

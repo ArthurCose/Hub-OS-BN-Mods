@@ -2,6 +2,8 @@
 local bn_assets = require("BattleNetwork.Assets")
 ---@type BattleNetwork.Emotions
 local EmotionsLib = require("BattleNetwork.Emotions")
+---@type BattleNetwork.FallingRock
+local FallingRockLib = require("BattleNetwork.FallingRock")
 
 local MACE_TEXTURE = bn_assets.load_texture("navi_knightman_mace.png")
 local MACE_ANIM_PATH = bn_assets.fetch_animation_path("navi_knightman_mace.animation")
@@ -10,9 +12,150 @@ local MACE_OVERLAY_ANIM_PATH = bn_assets.fetch_animation_path("navi_knightman_ma
 -- not sure where to find this
 local MACE_SFX = bn_assets.load_audio("dust_chute2.ogg")
 
+local LAND_SFX = bn_assets.load_audio("golmhit_high.ogg")
+
 local FIXED_CARD_ID = "BattleNetwork5.Class06.Fixed.005.Colonel"
 
 local CHARGE_TIMING = { 120, 110, 100, 95, 90 }
+
+---@param player Entity
+local function apply_stone_body(player)
+  local cleanup
+
+  player:sprite():set_shader_effect(SpriteShaderEffect.Grayscale)
+
+  ---@type DefenseRule?
+  local stone_defense_rule = DefenseRule.new(DefensePriority.Body, DefenseOrder.CollisionOnly)
+
+  local no_flash_aux_prop = AuxProp.new()
+      :declare_immunity(Hit.Flash | Hit.Flinch)
+
+  player:add_aux_prop(no_flash_aux_prop)
+
+  local stone_bod_aux_prop = AuxProp.new()
+      :require_hit_flags_absent(Hit.PierceGuard | Hit.Drain)
+      :decrease_hit_damage("DAMAGE - 1")
+
+  player:add_aux_prop(stone_bod_aux_prop)
+
+  local weakness_prop = AuxProp.new()
+      :require_hit_flags(Hit.PierceGuard)
+      :increase_hit_damage("DAMAGE")
+      :with_callback(function()
+        local alert_artifact = Alert.new()
+        alert_artifact:sprite():set_never_flip(true)
+
+        local movement_offset = player:movement_offset()
+        alert_artifact:set_offset(movement_offset.x, movement_offset.y - player:height())
+
+        Field.spawn(alert_artifact, player:current_tile())
+
+        cleanup()
+      end)
+
+  player:add_aux_prop(weakness_prop)
+
+  stone_defense_rule.on_replace_func = function()
+    cleanup()
+  end
+
+  player:add_defense_rule(stone_defense_rule --[[@as DefenseRule]])
+
+  cleanup = function()
+    if stone_defense_rule then
+      player:remove_aux_prop(no_flash_aux_prop)
+      player:remove_defense_rule(stone_defense_rule)
+      player:remove_aux_prop(stone_bod_aux_prop)
+      player:remove_aux_prop(weakness_prop)
+      stone_defense_rule = nil
+      player:sprite():set_shader_effect(SpriteShaderEffect.None)
+    end
+  end
+
+  return cleanup
+end
+
+local JUMP_START_FRAMES = { { 1, 1 }, { 2, 1 }, { 3, 3 }, { 4, 34 } }
+local JUMP_END_FRAMES = { { 1, 1 }, { 2, 2 }, { 3, 1 }, { 4, 1 }, { 5, 1 }, { 6, 1 } }
+
+---@param player Entity
+local function create_stone_body_action(player)
+  local action = Action.new(player)
+  action:set_lockout(ActionLockout.new_sequence())
+
+  local idle_time = 0
+  local idle_step = action:create_step()
+  idle_step.on_update_func = function()
+    idle_time = idle_time + 1
+
+    if idle_time > 60 then
+      -- end the action
+      -- we only advance steps on hit, which causes this step complete early
+      action:end_action()
+    end
+  end
+
+  local jump_step = action:create_step()
+  jump_step.on_update_func = function()
+    jump_step.on_update_func = nil
+
+    local animation = player:animation()
+    animation:set_state("CHARACTER_MOVE", JUMP_START_FRAMES)
+
+    animation:on_frame(4, function()
+      player:jump(player:current_tile(), 76, 36)
+      player:enable_hitbox(false)
+    end)
+
+    animation:on_complete(function()
+      player:enable_hitbox(true)
+      Resources.play_audio(LAND_SFX)
+      Field.shake(4, 16)
+
+      local hit_props = HitProps.new(
+        20 * player:attack_level(),
+        Hit.Flinch | Hit.Flash | Hit.PierceGuard,
+        Element.None
+      )
+
+      local ally_team = player:team()
+      FallingRockLib.crack_tiles(ally_team, 1)  -- crack enemy tiles by using our team as the source
+      FallingRockLib.crack_tiles(Team.Other, 1) -- crack a random tile
+      FallingRockLib.spawn_falling_rocks(ally_team, 2, hit_props)
+
+      animation:set_state("CHARACTER_MOVE_END", JUMP_END_FRAMES)
+      animation:on_complete(function()
+        jump_step:complete_step()
+      end)
+    end)
+  end
+
+  action.on_execute_func = function(self, owner)
+    local clear_stone_body = apply_stone_body(player)
+    action:on_end(clear_stone_body)
+
+    local hit_detection = AuxProp.new()
+        :require_hit_damage(Compare.GE, 0)
+        :require_hit_flags_absent(Hit.Drain)
+        :with_callback(function()
+          idle_step:complete_step()
+          clear_stone_body()
+        end)
+
+    owner:add_aux_prop(hit_detection)
+
+    action:on_end(function()
+      owner:remove_aux_prop(hit_detection)
+      player:enable_hitbox(false)
+    end)
+  end
+
+  action.on_action_end_func = function()
+    player:enable_hitbox(true)
+  end
+
+  return action
+end
 
 ---@param player Entity
 function player_init(player)
@@ -120,6 +263,31 @@ function player_init(player)
     end
 
     return action
+  end
+
+  -- special
+
+  local special_movements = 3
+  local prev_tile = player:current_tile()
+  local special_component = player:create_component(Lifetime.ActiveBattle)
+
+  special_component.on_update_func = function()
+    local tile = player:current_tile()
+
+    if tile ~= prev_tile then
+      prev_tile = tile
+      special_movements = special_movements + 1
+    end
+  end
+
+  player.special_attack_func = function()
+    if special_movements < 3 then
+      return
+    end
+
+    special_movements = 0
+
+    return create_stone_body_action(player)
   end
 
   local animation = player:animation()
