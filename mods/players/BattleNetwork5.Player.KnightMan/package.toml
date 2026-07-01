@@ -3,7 +3,19 @@ category = "player"
 id = "BattleNetwork5.Player.KnightMan"
 name = "KnightMan"
 description = "May I assist you?"
-long_description = "Charged Attack =\nRoyalWreckingBall\n\nReduced Mvmnt\nSuperArmor"
+long_description = """
+Charged Attack =
+RoyalWreckingBall
+
+Special Attack =
+StoneBody Counter
+
+Special recharges
+after 3 movements
+
+Reduced Mvmnt
+SuperArmor
+"""
 health = 1000
 # icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
