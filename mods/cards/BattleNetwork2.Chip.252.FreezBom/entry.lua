@@ -30,16 +30,16 @@ local function spawn_explosion(team, hit_props, tile)
 	spell_animation:load(ICE_SPIKE_ANIM_PATH)
 	spell_animation:set_state("SPAWN")
 	spell_animation:on_complete(function()
-        -- flash (disappear/reappear) before cleanup
-        local component = spell:create_component(Lifetime.Scene)
-        local t = 0
-        component.on_update_func = function()
-          local sprite = spell:sprite()
-          sprite:set_visible(math.floor(t / 2) % 2 == 0)
-          t = t + 1
-            if t >= 24 then 
-		      spell:erase() 
-		    end
+		-- flash (disappear/reappear) before cleanup
+		local component = spell:create_component(Lifetime.Scene)
+		local t = 0
+		component.on_update_func = function()
+			local sprite = spell:sprite()
+			sprite:set_visible(math.floor(t / 2) % 2 == 0)
+			t = t + 1
+			if t >= 24 then
+				spell:erase()
+			end
 		end
 	end)
 
@@ -49,7 +49,12 @@ end
 
 ---@param user Entity
 function card_init(user, props)
+	-- use user before the callback, because they may be deleted by the time the bomb lands
 	local team = user:team()
+	local hit_props = HitProps.from_card(
+		props,
+		user:context()
+	)
 
 	return bomb:create_action(user, function(tile)
 		if not tile or not tile:is_walkable() then
@@ -59,12 +64,6 @@ function card_init(user, props)
 		Resources.play_audio(FREEZE_SFX)
 
 		-- spawn explosions
-		local hit_props = HitProps.from_card(
-			props,
-			user:context(),
-			Drag.None
-		)
-
 		spawn_explosion(team, hit_props, tile:get_tile(Direction.Up, 1))
 		spawn_explosion(team, hit_props, tile)
 		spawn_explosion(team, hit_props, tile:get_tile(Direction.Down, 1))

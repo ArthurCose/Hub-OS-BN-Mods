@@ -64,23 +64,25 @@ end
 ---@param user Entity
 ---@param props CardProperties
 function SeedBomb:create_action(user, props)
+  -- use user before the callback, because they may be deleted by the time the bomb lands
+  local team = user:team()
+  local facing = user:facing()
+  local hit_props = HitProps.new(
+    10,
+    props.hit_flags,
+    props.element,
+    props.secondary_element,
+    user:context()
+  )
+
   local action = self._bomb:create_action(user, function(tile)
     if not tile or not tile:is_walkable() then
       return
     end
 
-    local spell = Spell.new(user:team())
-    spell:set_facing(user:facing())
-    spell:set_hit_props(
-      HitProps.new(
-        10,
-        props.hit_flags,
-        props.element,
-        props.secondary_element,
-        user:context(),
-        Drag.None
-      )
-    )
+    local spell = Spell.new(team)
+    spell:set_facing(facing)
+    spell:set_hit_props(hit_props)
 
     spell.on_collision_func = function()
       Resources.play_audio(self._tile_sfx)

@@ -1308,12 +1308,15 @@ function player_init(player)
     end
 
     soul_number.charged_attack_func = function(self)
+        -- use player before the callback, because they may be deleted by the time the bomb lands
+        local team = player:team()
+        local facing = player:facing()
         local context = player:context()
 
         return bomb:create_action(player, function(tile)
             if not tile or not tile:is_walkable() then return end
 
-            local physical_bomb = Spell.new(player:team())
+            local physical_bomb = Spell.new(team)
             local bomb_sprite = physical_bomb:sprite()
             bomb_sprite:set_texture(dice_bomb_texture)
             bomb_sprite:set_layer(-1)
@@ -1334,8 +1337,8 @@ function player_init(player)
                 end
             end
 
-            local spell = Spell.new(player:team())
-            spell:set_facing(player:facing())
+            local spell = Spell.new(team)
+            spell:set_facing(facing)
             spell:set_hit_props(
                 HitProps.new(
                     10,

@@ -36,7 +36,12 @@ end
 
 ---@param user Entity
 function card_init(user, props)
+	-- use user before the callback, because they may be deleted by the time the bomb lands
 	local team = user:team()
+	local hit_props = HitProps.from_card(
+		props,
+		user:context()
+	)
 
 	return bomb:create_action(user, function(tile)
 		if not tile or not tile:is_walkable() then
@@ -46,12 +51,6 @@ function card_init(user, props)
 		Resources.play_audio(PANEL_SFX)
 
 		-- spawn explosions
-		local hit_props = HitProps.from_card(
-			props,
-			user:context(),
-			Drag.None
-		)
-
 		spawn_explosion(team, hit_props, tile:get_tile(Direction.UpLeft, 1))
 		spawn_explosion(team, hit_props, tile)
 		spawn_explosion(team, hit_props, tile:get_tile(Direction.DownLeft, 1))
