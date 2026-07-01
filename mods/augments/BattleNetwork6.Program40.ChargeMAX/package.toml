@@ -2,9 +2,10 @@
 category = "augment"
 id = "BattleNetwork6.Program40.ChargeMAX"
 name = "ChrgMAX"
+long_name = "ChargeMAX"
 description = "Buster\nCharge\nMAX!"
 colors = ["blue"]
-charge_boost = 5
+charge_boost = 4
 shapes = [
     [
         [0, 0, 0, 0, 0],

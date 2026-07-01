@@ -2,9 +2,10 @@
 category = "augment"
 id = "BattleNetwork6.Program38.AttackMAX"
 name = "AttckMAX"
+long_name = "AttackMAX"
 description = "Buster\nAttack\nMAX!"
 colors = ["red"]
-attack_boost = 5
+attack_boost = 4
 shapes = [
     [
         [0, 1, 1, 0, 0],

@@ -4,7 +4,7 @@ id = "BattleNetwork6.Program39.RapidMAX"
 name = "RapidMAX"
 description = "Buster\nRapid\nMAX!"
 colors = ["green"]
-rapid_boost = 5
+rapid_boost = 4
 shapes = [
     [
         [0, 0, 0, 0, 0],
