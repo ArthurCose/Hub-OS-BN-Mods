@@ -328,8 +328,8 @@ function HitDamageJudge.init(encounter)
       TurnGauge.set_enabled(false)
       component:eject()
     elseif TurnGauge.current_turn() == 1 then
-      -- init hit damage tracking on all players
-      Field.find_players(function(player)
+      -- init hit damage tracking on all characters at the start of battle
+      Field.find_characters(function(player)
         local defense_rule = DefenseRule.new(DefensePriority.Last, DefenseOrder.Always)
 
         defense_rule.filter_func = function(props)
