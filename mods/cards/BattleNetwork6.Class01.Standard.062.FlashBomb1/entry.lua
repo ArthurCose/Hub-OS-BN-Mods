@@ -2,16 +2,13 @@
 local bn_assets = require("BattleNetwork.Assets")
 
 local flashbomb_hp = 10
+local palette = bn_assets.load_texture("flashbomb_1.palette.png")
 
 ---@type BombLib
 local BombLib = require("dev.konstinople.library.bomb")
 
 local bomb_texture = bn_assets.load_texture("flashbomb.png")
 local bomb_anim_path = bn_assets.fetch_animation_path("flashbomb.animation")
-
-local palette_1 = bn_assets.load_texture("flashbomb_1.palette.png")
-local palette_2 = bn_assets.load_texture("flashbomb_2.palette.png")
-local palette_3 = bn_assets.load_texture("flashbomb_3.palette.png")
 
 local flash_audio = bn_assets.load_audio("flashbomb.ogg")
 
@@ -20,6 +17,7 @@ local explosion_anim_path = bn_assets.fetch_animation_path("flashlight.animation
 
 local bomb = BombLib.new_bomb()
 bomb:set_bomb_texture(bomb_texture)
+bomb:set_bomb_palette(palette)
 bomb:set_bomb_animation_path(bomb_anim_path)
 bomb:set_bomb_shadow(bn_assets.load_texture("bomb_shadow.png"))
 bomb:set_execute_sfx(bn_assets.load_audio("lob_bomb.ogg"))
@@ -85,14 +83,13 @@ bomb.swap_bomb_func = function(action)
 	local props = action:copy_card_properties()
 	local hit_props = HitProps.from_card(props, user:context())
 
-	local field_bomb = Obstacle.new(Team.Other)
-
+	local field_bomb = Obstacle.new(user:team())
+	field_bomb:set_texture(bomb_texture)
+	field_bomb:set_palette(palette)
 	field_bomb:set_height(34)
 
 	field_bomb:set_health(flashbomb_hp)
-
 	field_bomb:enable_hitbox(false)
-
 	field_bomb:add_aux_prop(AuxProp.new():declare_immunity(~Hit.None))
 
 	-- instantly delete when hit with a Break hit
@@ -107,16 +104,6 @@ bomb.swap_bomb_func = function(action)
 		end
 	end
 	field_bomb:add_defense_rule(break_defense)
-
-	field_bomb:set_texture(bomb_texture)
-
-	if props.short_name == "FlshBom2" then
-		field_bomb:set_palette(palette_2)
-	elseif props.short_name == "FlshBom3" then
-		field_bomb:set_palette(palette_3)
-	else
-		field_bomb:set_palette(palette_1)
-	end
 
 	local bomb_anim = field_bomb:animation()
 	bomb_anim:load(bomb_anim_path)
@@ -166,17 +153,7 @@ bomb.swap_bomb_func = function(action)
 end
 
 ---@param user Entity
-function card_init(user, props)
-	if props.short_name == "FlshBom2" then
-		bomb:set_bomb_palette(palette_2)
-		flashbomb_hp = 15
-	elseif props.short_name == "FlshBom3" then
-		bomb:set_bomb_palette(palette_3)
-		flashbomb_hp = 20
-	else
-		bomb:set_bomb_palette(palette_1)
-	end
-
+function card_init(user)
 	return bomb:create_action(user, function(main_tile, field_bomb)
 		if not main_tile or not main_tile:is_walkable() then return end
 
