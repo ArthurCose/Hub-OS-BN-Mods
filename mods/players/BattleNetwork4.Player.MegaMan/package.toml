@@ -15,7 +15,8 @@ mugshot_animation_path = "mug.animation"
 [dependencies]
 augments = [
     "BattleNetwork4.DarkChipSlots",
-    "dev.GladeWoodsgrove.Augments.ModularShuffle"
+    "dev.GladeWoodsgrove.Augments.ModularShuffle",
+    "BattleNetwork5.NaviCustomizer.Program35.SoulTime1"
 ]
 cards = [
     "dev.delta.card.flinchbubbler",

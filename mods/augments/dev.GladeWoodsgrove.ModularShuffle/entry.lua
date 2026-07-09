@@ -66,13 +66,16 @@ function augment_init(augment)
 
   local animation = button:animation()
   animation:load("button.animation")
+  animation:set_state("DEFAULT")
 
   local used_count = 0
 
   local open_component = player:create_component(Lifetime.CardSelectOpen)
-  open_component.on_update_func = function()
-    animation:set_state("DEFAULT")
+  open_component.on_update_func = function(self)
     used_count = math.max(0, used_count - 1)
+    if not augment:deleted() then 
+      if (used_count < augment:level()) then animation:set_state("DEFAULT") end
+    end
   end
 
   augment.on_delete_func = function(self)

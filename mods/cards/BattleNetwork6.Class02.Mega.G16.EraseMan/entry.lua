@@ -12,7 +12,8 @@ local NAVI_TEXTURE = bn_assets.load_texture("navi_eraseman.png")
 local NAVI_ANIM_PATH = bn_assets.fetch_animation_path("navi_eraseman.animation")
 
 local DOT_AUDIO = bn_assets.load_audio("magnum_cursor.ogg")
-local ATTACK_AUDIO = bn_assets.load_audio("shock.ogg")
+local ATTACK_AUDIO = bn_assets.load_audio("eraseman_beam.ogg")
+local APPEAR_AUDIO = bn_assets.load_audio("appear.ogg")
 
 ---@param user Entity
 ---@param props CardProperties
@@ -256,6 +257,7 @@ function card_init(user, props)
 		navi_animation:load(NAVI_ANIM_PATH)
 
 		ChipNaviLib.swap_in(navi, user, function()
+			Resources.play_audio(APPEAR_AUDIO)
 			if not navi:current_tile():is_walkable() or #options == 0 then
 				-- fail if eraseman is on a hole tile
 				ChipNaviLib.swap_in(user, navi, function()

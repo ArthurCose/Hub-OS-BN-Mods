@@ -59,7 +59,7 @@ end
 function make_web(user, props, tiles)
 	local sprite = "Web.png"
 
-	local web = Obstacle.new(Team.Other)
+	local web = Obstacle.new(user:team())
 	web:set_facing(Direction.None)
 	if tiles:state() == TileState.Grass then
 		sprite = "LightWebs.png"

@@ -1,0 +1,20 @@
+[package]
+category = "card"
+id = "BattleNetwork4.Class02.Mega.036-RedSun.ThunderManSP"
+name = "ThndrMn\ue001"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["T"]
+damage = 250
+time_freeze = true
+element = "elec"
+description = "Lightning break pnl 3sq ahead"
+card_class = "mega"
+limit = 1
+can_boost = true
+regular_allowed = false
+hit_flags = ["Flinch", "Flash"]
+tags = ["BN4", "EXE4", "NAVI"]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets", "BattleNetwork6.Libraries.ChipNavi"]

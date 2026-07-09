@@ -1,7 +1,8 @@
 ---@type BattleNetwork.Assets
 local bn_assets = require("BattleNetwork.Assets")
 
-local EXPLOSION_SFX = bn_assets.load_audio("explosion_defeatedmob.ogg")
+local KNUCKLE_SFX = bn_assets.load_audio("meteor.ogg")
+local PANEL_CRACK_SFX = bn_assets.load_audio("paneldamage.ogg")
 
 local FIST_TEXTURE = bn_assets.load_texture("duo_fist.png")
 local FIST_ANIM_PATH = bn_assets.fetch_animation_path("duo_fist.animation")
@@ -21,8 +22,6 @@ local function spawn_explosion(tile)
         artifact:delete()
     end)
 
-    Resources.play_audio(EXPLOSION_SFX)
-
     Field.spawn(artifact, tile)
 end
 
@@ -36,6 +35,7 @@ local function create_fist(user, hit_props)
     local animation = spell:animation()
     animation:load(FIST_ANIM_PATH)
     animation:set_state("DEFAULT")
+    Resources.play_audio(KNUCKLE_SFX)
 
     local time = 8
 
@@ -89,8 +89,10 @@ local function create_fist(user, hit_props)
 
         if current_tile:state() == TileState.Cracked then
             current_tile:set_state(TileState.Broken)
+            Resources.play_audio(PANEL_CRACK_SFX, AudioBehavior.Default)
         else
             current_tile:set_state(TileState.Cracked)
+            Resources.play_audio(PANEL_CRACK_SFX, AudioBehavior.Default)
         end
     end
 

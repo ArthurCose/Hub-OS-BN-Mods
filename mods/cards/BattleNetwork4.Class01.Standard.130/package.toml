@@ -9,6 +9,7 @@ codes = ["E", "N", "T", "*"]
 damage = 0
 time_freeze = true
 element = "wind"
+can_boost = false
 description = "Wind blws off aura, barriers"
 long_description = "Remove all enemy Barriers & Auras."
 limit = 4

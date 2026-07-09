@@ -1,7 +1,8 @@
 ---@type BattleNetwork.Assets
 local bn_assets = require("BattleNetwork.Assets")
 
-local AUDIO = bn_assets.load_audio("meteor_land.ogg")
+local AUDIO = bn_assets.load_audio("meteor.ogg")
+local EXPLOSION_AUDIO = bn_assets.load_audio("explosion_defeatedboss.ogg")
 
 local TEXTURE = bn_assets.load_texture("meteor.png")
 local ANIM_PATH = bn_assets.fetch_animation_path("meteor.animation")
@@ -21,7 +22,7 @@ local function create_impact_explosion(tile, team)
 
   explosion:sprite():set_layer(-2)
 
-  Resources.play_audio(AUDIO)
+  Resources.play_audio(EXPLOSION_AUDIO)
 
   explosion.on_spawn_func = function()
     Field.shake(5, 18)
@@ -48,6 +49,8 @@ local function create_meteor(player, props)
   anim:load(ANIM_PATH)
   anim:set_state("DEFAULT")
   meteor:sprite():set_layer(-2)
+
+  Resources.play_audio(AUDIO)
 
   local vel_x = 14
   local vel_y = 14

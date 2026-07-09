@@ -1,0 +1,16 @@
+imagePath="C:/Users/seven/OneDrive/Documents/My Games/Hub OS/mods/players/BN4 - WindMan (Custom)/emotions.png"
+
+animation state="DEFAULT"
+frame duration="0.005" x="0" y="0" w="43" h="16" originx="0" originy="0" flipx="0" flipy="0"
+
+animation state="ANGER"
+frame duration="0.005" x="0" y="16" w="53" h="16" originx="0" originy="0" flipx="0" flipy="0"
+
+animation state="SYNCHRO"
+frame duration="0.005" x="0" y="32" w="44" h="16" originx="0" originy="0" flipx="0" flipy="0"
+
+animation state="EVIL"
+frame duration="0.005" x="0" y="48" w="49" h="16" originx="0" originy="0" flipx="0" flipy="0"
+
+animation state="ANXIOUS"
+frame duration="0.005" x="0" y="64" w="43" h="16" originx="0" originy="0" flipx="0" flipy="0"

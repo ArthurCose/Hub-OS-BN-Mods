@@ -7,7 +7,7 @@ local bn_assets = require("BattleNetwork.Assets")
 local NAVI_TEXTURE = bn_assets.load_texture("navi_judgeman.png")
 local NAVI_ANIM_PATH = bn_assets.fetch_animation_path("navi_judgeman.animation")
 
-local ATTACK_AUDIO = bn_assets.load_audio("judgeman_whip.ogg")
+local ATTACK_AUDIO = bn_assets.load_audio("eraseman_beam.ogg")
 local APPEAR_AUDIO = bn_assets.load_audio("appear.ogg")
 
 ---@param user Entity
@@ -258,6 +258,7 @@ function card_init(user, props)
 		whip_animation:copy_from(navi_animation)
 
 		ChipNaviLib.swap_in(navi, user, function()
+			Resources.play_audio(APPEAR_AUDIO)
 			if not navi:current_tile():is_walkable() then
 				-- fail if judgeman is on a hole tile
 				ChipNaviLib.swap_in(user, navi, function()

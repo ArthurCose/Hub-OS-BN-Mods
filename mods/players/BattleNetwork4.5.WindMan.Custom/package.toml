@@ -19,6 +19,8 @@ mugshot_animation_path = "mug.animation"
 mugshot_texture_path = "mug.png"
 health = 1000
 element = "Wind"
+emotions_texture_path = "emotions.png"
+emotions_animation_path = "emotions.animation"
 
 [dependencies]
 cards = [
@@ -26,3 +28,4 @@ cards = [
     "BattleNetwork6.Class01.Standard.079"
 ]
 augments = ["BattleNetwork6.Program11.FloatShoes"]
+libraries = ["BattleNetwork.Emotions"]

@@ -69,69 +69,77 @@ function status_init(status)
     if owner:intangible() then
       return
     end
-    
-    -- Break属性またはPierceGuard攻撃の場合
-    if (hit_props.flags & Hit.PierceGuard ~= 0) or 
-       (hit_props.flags & Hit.Break ~= 0) then
+
+    local is_break_or_pierceguard = (hit_props.flags & Hit.PierceGuard ~= 0) or
+      (hit_props.flags & Hit.Break ~= 0)
+    local is_drain_attack = hit_props.flags & Hit.Drain ~= 0
+
+    -- Break属性またはPierceGuard攻撃の場合は、コンクリートを解除してダメージを通す
+    if is_break_or_pierceguard then
       -- ガードインパクトエフェクトを表示
-      
       local guard_effect = Artifact.new()
       guard_effect:set_texture(guard_impact_texture)
       guard_effect:set_facing(owner:facing())
-      
+
       local effect_sprite = guard_effect:sprite()
       effect_sprite:set_layer(-2)
       local width = owner:sprite():width()
       local height = owner:height()
-      
+
       effect_sprite:set_offset(
         math.random(-width * 0.25, width * 0.25),
         math.random(-height * 0.75, -height * 0.25)
       )
-      
+
       local effect_anim = guard_effect:animation()
       effect_anim:load(guard_impact_anim_path)
       effect_anim:set_state("DEFAULT")
       effect_anim:on_complete(function()
         guard_effect:delete()
       end)
-      
+
       Field.spawn(guard_effect, owner:current_tile())
-      
+
       -- 状態異常を解除
       status:set_remaining_time(0)
-      
+
       -- ダメージは通す（block_damage()を呼ばない）
-    else
-      -- Break/PierceGuard以外の攻撃は完全にブロック
-      defense:block_damage()
-      
-      -- ガード音とエフェクトを表示
-      Resources.play_audio(guard_audio)
-      
-      local guard_effect = Artifact.new()
-      guard_effect:set_texture(guard_impact_texture)
-      guard_effect:set_facing(owner:facing())
-      
-      local effect_sprite = guard_effect:sprite()
-      effect_sprite:set_layer(-2)
-      local width = owner:sprite():width()
-      local height = owner:height()
-      
-      effect_sprite:set_offset(
-        math.random(-width * 0.25, width * 0.25),
-        math.random(-height * 0.75, -height * 0.25)
-      )
-      
-      local effect_anim = guard_effect:animation()
-      effect_anim:load(guard_impact_anim_path)
-      effect_anim:set_state("DEFAULT")
-      effect_anim:on_complete(function()
-        guard_effect:delete()
-      end)
-      
-      Field.spawn(guard_effect, owner:current_tile())
+      return
     end
+
+    -- Drain攻撃は、コンクリートを解除せずにダメージだけ通す
+    if is_drain_attack then
+      return
+    end
+
+    -- Break/PierceGuard/Drain以外の攻撃は完全にブロック
+    defense:block_damage()
+
+    -- ガード音とエフェクトを表示
+    Resources.play_audio(guard_audio)
+
+    local guard_effect = Artifact.new()
+    guard_effect:set_texture(guard_impact_texture)
+    guard_effect:set_facing(owner:facing())
+
+    local effect_sprite = guard_effect:sprite()
+    effect_sprite:set_layer(-2)
+    local width = owner:sprite():width()
+    local height = owner:height()
+
+    effect_sprite:set_offset(
+      math.random(-width * 0.25, width * 0.25),
+      math.random(-height * 0.75, -height * 0.25)
+    )
+
+    local effect_anim = guard_effect:animation()
+    effect_anim:load(guard_impact_anim_path)
+    effect_anim:set_state("DEFAULT")
+    effect_anim:on_complete(function()
+      guard_effect:delete()
+    end)
+
+    Field.spawn(guard_effect, owner:current_tile())
   end
   
   owner:add_defense_rule(concrete_defense)

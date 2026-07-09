@@ -1,3 +1,6 @@
+---@type BattleNetwork.Emotions
+local EmotionsLib = require("BattleNetwork.Emotions")
+
 function player_init(player)
     -- Set the element of this Navi. An Element determines if they are weak to certain attacks.
     -- player:set_element(Element.Wind)
@@ -43,6 +46,15 @@ function player_init(player)
     player:set_charge_position(-3, -35)
 
     player:ignore_hole_tiles(true)
+
+    -- emotions
+    local base_emotion_texture = Resources.load_texture("emotions.png")
+    local base_emotion_animation_path = "emotions.animation"
+
+    player:set_emotions_texture(base_emotion_texture)
+    player:load_emotions_animation(base_emotion_animation_path)
+
+    EmotionsLib.implement_supported_full(player)
 
     player:boost_augment("BattleNetwork6.Program11.FloatShoes", 1)
 

@@ -4,6 +4,8 @@ local ChipNaviLib = require("BattleNetwork6.Libraries.ChipNavi")
 ---@type BattleNetwork.Assets
 local bn_assets = require("BattleNetwork.Assets")
 
+local APPEAR_AUDIO = bn_assets.load_audio("appear.ogg")
+
 local NAVI_TEXTURE = bn_assets.load_texture("navi_elementman.png")
 local NAVI_ANIM_PATH = bn_assets.fetch_animation_path("navi_elementman.animation")
 
@@ -25,10 +27,11 @@ local ELEC_SPELL_ANIM_PATH = bn_assets.fetch_animation_path("bn3_lightning.anima
 local WOOD_SPELL_ANIM_PATH = bn_assets.fetch_animation_path("wood_tower.animation")
 local RING_EXPLOSION_ANIM_PATH = bn_assets.fetch_animation_path("ring_explosion.animation")
 
-local FIRE_ATTACK_AUDIO = bn_assets.load_audio("meteor_land.ogg")
+local ATTACK_SELECT_AUDIO = bn_assets.load_audio("elementman_panel_change.ogg")
+local FIRE_ATTACK_AUDIO = bn_assets.load_audio("meteor.ogg")
 local ELEC_ATTACK_AUDIO = bn_assets.load_audio("elementman_thunder.ogg")
-local WOOD_ATTACK_AUDIO = bn_assets.load_audio("wood_tower.ogg")
-local COLOR_CHANGE_AUDIO = bn_assets.load_audio("colorpoint_buzz.ogg")
+local WOOD_ATTACK_AUDIO = bn_assets.load_audio("wood_tower2.ogg")
+local COLOR_CHANGE_AUDIO = bn_assets.load_audio("elementman_color_change.ogg")
 local SET_GRASS_AUDIO = bn_assets.load_audio("grass.ogg")
 local SET_ICE_AUDIO = bn_assets.load_audio("panel_change_finish.ogg")
 
@@ -100,11 +103,12 @@ function card_init(user, props)
 			spell:hide()
 		end)
 
-		local spawn_delay = 30
+		local spawn_delay = 17
 
 		spell.on_spawn_func = function()
 			Resources.play_audio(ELEC_ATTACK_AUDIO)
-			if tile:can_set_state(TileState.Broken) then tile:set_state(TileState.Broken) end
+			if tile:can_set_state(TileState.Broken) then tile:set_state(TileState.Broken) 
+			elseif tile:can_set_state(TileState.Cracked) then tile:set_state(TileState.Cracked) end
 		end
 
 		spell.on_update_func = function(self)
@@ -139,8 +143,6 @@ function card_init(user, props)
 
 		explosion:sprite():set_layer(-2)
 
-		Resources.play_audio(FIRE_ATTACK_AUDIO)
-
 		explosion.on_spawn_func = function()
 			Field.shake(5, 18)
 		end
@@ -174,6 +176,8 @@ function card_init(user, props)
 		anim:load(FIRE_SPELL_ANIM_PATH)
 		anim:set_state("DEFAULT")
 		meteor:sprite():set_layer(-2)
+
+		Resources.play_audio(FIRE_ATTACK_AUDIO)
 
 		local vel_x = 14
 		local vel_y = 14
@@ -535,6 +539,7 @@ function card_init(user, props)
 			end
 
 			if color_selected and not spell_created then
+				Resources.play_audio(ATTACK_SELECT_AUDIO)
 				navi_animation:set_state("ARMS_RAISE")
 
 				wheel_animation:set_state("WHEEL_RAISE")

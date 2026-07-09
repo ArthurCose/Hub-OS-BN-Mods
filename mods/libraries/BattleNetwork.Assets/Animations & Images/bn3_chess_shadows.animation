@@ -1,0 +1,7 @@
+imagePath="C:/Users/seven/OneDrive/Documents/My Games/Hub OS/mods/libraries/BattleNetwork.Assets/Animations & Images/bn3_chess_shadows.png"
+
+animation state="MEDIUM"
+frame duration="0.005" x="41" y="2" w="24" h="10" originx="12" originy="5" flipx="0" flipy="0"
+
+animation state="LARGE"
+frame duration="0.005" x="0" y="0" w="28" h="14" originx="14" originy="7" flipx="0" flipy="0"

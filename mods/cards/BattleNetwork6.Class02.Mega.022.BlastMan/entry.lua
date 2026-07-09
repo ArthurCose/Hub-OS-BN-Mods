@@ -6,6 +6,7 @@ local NAVI_TEXTURE = bn_assets.load_texture("navi_blastman.png")
 local NAVI_ANIM_PATH = bn_assets.fetch_animation_path("navi_blastman.animation")
 
 local ATTACK_AUDIO = bn_assets.load_audio("firehit4.ogg")
+local APPEAR_AUDIO = bn_assets.load_audio("appear.ogg")
 
 local shadow = bn_assets.load_texture("navi_shadow.png")
 
@@ -108,6 +109,7 @@ function card_init(user, props)
 		local spawn_tile = user:current_tile()
 
 		ChipNaviLib.swap_in(navi, user, function()
+			Resources.play_audio(APPEAR_AUDIO)
 			navi_animation:set_state("CHARACTER_IDLE")
 
 			navi_animation:on_complete(function()

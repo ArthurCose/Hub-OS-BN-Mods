@@ -21,7 +21,7 @@ end
 ---@param tile Tile
 local function try_convert_obstacle(entity, tile)
   -- 置物のみ対象
-  if not Obstacle.from(entity) then return end
+  if not Obstacle.from(entity) or not entity:owner() then return end
   
   -- 古い置物を削除
   entity:delete()

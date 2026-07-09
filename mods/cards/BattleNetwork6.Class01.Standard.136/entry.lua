@@ -3,6 +3,7 @@ local bn_assets = require("BattleNetwork.Assets")
 local CURSOR_TEXTURE = bn_assets.load_texture("cursor_circgun.png")
 local CURSOR_ANIMATION = bn_assets.fetch_animation_path("cursor_circgun.animation")
 local CURSOR_SOUND = bn_assets.load_audio("magnum_cursor.ogg")
+local MAGNUM_EXPLODE = bn_assets.load_audio("magnum_explode.ogg")
 
 ---@param user Entity
 function card_init(user, props)
@@ -332,6 +333,7 @@ function card_init(user, props)
 						-- 爆発エフェクトを生成
 						local explosion = Explosion.new(team)
 						Field.spawn(explosion, tile)
+						Resources.play_audio(MAGNUM_EXPLODE)
 
 						-- タイル状態を変更（Bladia2の方式）
 						if tile:can_set_state(TileState.Broken) then
@@ -364,6 +366,7 @@ function card_init(user, props)
 						-- 爆発エフェクトを生成
 						local explosion = Explosion.new(team)
 						Field.spawn(explosion, tile)
+						Resources.play_audio(MAGNUM_EXPLODE)
 
 						-- タイル状態を変更（Bladia2の方式）
 						if tile:can_set_state(TileState.Broken) then

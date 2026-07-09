@@ -2,7 +2,7 @@ local bn_assets = require("BattleNetwork.Assets")
 
 local BARRIER_TEXTURE = bn_assets.load_texture("bn6_lifeaura.png")
 local BARRIER_ANIMATION_PATH = bn_assets.fetch_animation_path("bn6_lifeaura.animation")
-local BARRIER_UP_SOUND = bn_assets.load_audio("lifeaura.ogg")
+local BARRIER_UP_SOUND = bn_assets.load_audio("aura.ogg")
 
 local BarrierLib = require("dev.GladeWoodsgrove.library.BarriersAndAuras")
 
