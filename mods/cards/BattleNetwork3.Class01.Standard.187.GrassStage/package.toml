@@ -1,7 +1,7 @@
 [package]
 category = "card"
 id = "BattleNetwork3.Class01.Standard.187.GrassStage"
-name = "GrassStge"
+name = "GrassStg"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["G", "W", "T", "S"]

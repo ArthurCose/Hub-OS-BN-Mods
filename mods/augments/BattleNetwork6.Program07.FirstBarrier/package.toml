@@ -24,5 +24,5 @@ shapes = [
 byproducts = ["BattleNetwork6.Bugs.WarpStep"]
 
 [dependencies]
-libraries = ["BattleNetwork.Assets"]
+libraries = ["BattleNetwork.Assets", "dev.GladeWoodsgrove.library.BarriersAndAuras"]
 augments = ["BattleNetwork6.Bugs.WarpStep"]

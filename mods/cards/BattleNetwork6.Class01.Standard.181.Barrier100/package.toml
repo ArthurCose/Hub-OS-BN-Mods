@@ -6,6 +6,7 @@ icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = [ "H", "O", "Y" ]
 damage = 0
+can_boost = false
 time_freeze = true
 element = "none"
 description = "Nullifies\n100 HP of\ndamage"

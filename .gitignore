@@ -3,6 +3,7 @@ cache/
 identity
 resources
 save.dat
+save.dat.old
 corrupted_save.dat
 config.ini
 crash.txt
@@ -11,6 +12,7 @@ hub_os
 _*
 
 # testing
+dev.konstinople.encounters.NormalNPC
 dev.konstinople.encounter.final_destination_multiman
 dev.konstinople.library.ssb
 dev.GladeWoodsgrove.SwitchDrives.DEBUG_GAUGE

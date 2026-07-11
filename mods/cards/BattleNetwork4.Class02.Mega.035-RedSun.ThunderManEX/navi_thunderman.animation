@@ -1,0 +1,20 @@
+animation state="CHARACTER_IDLE"
+frame x="17" y="15" w="46" h="65" originx="22" originy="59" duration= "0.333"
+
+animation state="CHARACTER_MOVE"
+frame x="17" y="15" w="46" h="65" originx="22" originy="59" duration= "0.017"
+frame x="17" y="164" w="46" h="65" originx="22" originy="59" duration="0.067"
+frame x="100" y="161" w="40" h="68" originx="17" originy="62" duration="0.017"
+frame x="179" y="157" w="39" h="70" originx="16" originy="66" duration="0.017"
+
+animation state="CHARACTER_CAST"
+frame x="17" y="313" w="46" h="65" originx="22" originy="59" duration="0.1"
+frame x="92" y="301" w="53" h="78" originx="25" originy="71" duration="0.1"
+frame x="170" y="301" w="45" h="77" originx="25" originy="71" duration="0.1"
+
+animation state="CHARACTER_FLASH"
+frame x="14" y="450" w="45" h="77" originx="25" originy="71" duration="0.1"
+frame x="92" y="450" w="45" h="78" originx="25" originy="71" duration="0.1"
+frame x="14" y="450" w="45" h="77" originx="25" originy="71" duration="0.1"
+frame x="92" y="450" w="45" h="78" originx="25" originy="71" duration="0.1"
+

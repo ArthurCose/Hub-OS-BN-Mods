@@ -82,11 +82,14 @@ bomb.swap_bomb_func = function(action)
 	local user = action:owner()
 	local props = action:copy_card_properties()
 	local hit_props = HitProps.from_card(props, user:context())
+	local collide_props = HitProps.from_card(props, user:context())
+	collide_props.flags = collide_props.flags & ~Hit.PierceInvis & ~Hit.Paralyze | Hit.Flash
 
 	local field_bomb = Obstacle.new(user:team())
 	field_bomb:set_texture(bomb_texture)
 	field_bomb:set_palette(palette)
 	field_bomb:set_height(34)
+	field_bomb:set_hit_props(collide_props)
 
 	field_bomb:set_health(flashbomb_hp)
 	field_bomb:enable_hitbox(false)

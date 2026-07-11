@@ -412,9 +412,7 @@ Sprite = {}
 ---@class Animation
 Animation = {}
 
---- While actions execute, their owners will stop auto reserving tiles.
 ---
---- [Players](https://docs.hubos.dev/client/lua-api/entity-api/player), [Characters](https://docs.hubos.dev/client/lua-api/entity-api/character), and [Obstacles](https://docs.hubos.dev/client/lua-api/entity-api/obstacle) automatically reserve tiles outside of executing actions.
 ---@class Action
 --- Override's the owner's [can_move_to_func](https://docs.hubos.dev/client/lua-api/entity-api/entity/#entitycan_move_to_func--functiontile-boolean) while executing.
 ---
@@ -660,6 +658,8 @@ ActionLockout = {}
 ---@field on_replace_func fun(self: CustomTileState, tile: Tile)
 --- Called when [tile:set_state()](https://docs.hubos.dev/client/lua-api/field-api/tile#tileset_statetile_state) or [tile:can_set_state()](https://docs.hubos.dev/client/lua-api/field-api/tile#tilecan_set_statetile_state) is called. Used to accept or deny the change.
 ---@field can_replace_func fun(self: CustomTileState, tile: Tile, tile_state: TileState): boolean
+--- Called when a tile has successfully set to this tile state.
+---@field on_set_func fun(self: CustomTileState, tile: Tile)
 CustomTileState = {}
 
 --- A global sprite node, used to add sprites to the HUD.
@@ -1042,9 +1042,6 @@ function Entity:get_tile(direction, distance) end
 ---@return Tile
 function Entity:current_tile() end
 
---- Deprecated. Use [Field](https://docs.hubos.dev/client/lua-api/field-api/field) directly.
-function Entity:field() end
-
 --- Returns true if the entity has spawned.
 ---
 --- Usually set to true the frame after [Field.spawn()](https://docs.hubos.dev/client/lua-api/field-api/field#fieldspawnentity-tile) is called with this entity.
@@ -1257,6 +1254,18 @@ function Entity:load_animation(path) end
 ---@param lifetime Lifetime
 ---@return Component
 function Entity:create_component(lifetime) end
+
+--- Copies the sprite tree of the entity parameter. Does not delete existing sprites in the tree.
+---
+--- See [entity:copy_visual_tree()](https://docs.hubos.dev/client/lua-api/entity-api/entity#entitycopy_visual_treeentity) for copying sprites with animations.
+---@param entity Entity
+function Entity:copy_sprite_tree(entity) end
+
+--- Copies the sprite tree and sync node animations of the entity parameter. Does not delete existing sprites in the tree.
+---
+--- See [entity:copy_sprite_tree()](https://docs.hubos.dev/client/lua-api/entity-api/entity#entitycopy_sprite_treeentity) to copy sprites without animation.
+---@param entity Entity
+function Entity:copy_visual_tree(entity) end
 
 --- Returns a value that can be used to decide if an attack can counter an opponent, and to resolve the owner of an attack.
 ---
@@ -1567,6 +1576,14 @@ function Entity:remove_status(hit_flags) end
 ---@return number
 function Entity:status_immunities() end
 
+--- Returns a number, representing the hit flags of statuses currently applied on the entity.
+---
+--- Does not include pending statuses, a non time freeze tick may be required to see statuses update.
+---
+--- Throws if the Entity doesn't pass [Living.from()](https://docs.hubos.dev/client/lua-api/entity-api/living)
+---@return number
+function Entity:applied_statuses() end
+
 --- - `hit_flag` a single hit flag, see [HitProps](https://docs.hubos.dev/client/lua-api/attack-api/hit-props)
 ---
 --- Returns a number representing the amount of battle frames until the status wears off.
@@ -1606,6 +1623,13 @@ function Entity:is_inactionable() end
 --- Throws if the Entity doesn't pass [Living.from()](https://docs.hubos.dev/client/lua-api/entity-api/living)
 ---@return boolean
 function Entity:is_immobile() end
+
+--- Causes drag on the entity, bypasses defenses.
+---
+--- Throws if the Entity doesn't pass [Living.from()](https://docs.hubos.dev/client/lua-api/entity-api/living)
+---@param direction Direction
+---@param distance number
+function Entity:drag(direction, distance) end
 
 --- Returns the entity passed in if the entity is a player, otherwise returns `nil`.
 ---@param entity Entity
@@ -2400,6 +2424,13 @@ function CardSelectButton:delete() end
 ---@return boolean
 function CardSelectButton:deleted() end
 
+--- - `team`: [Team](https://docs.hubos.dev/client/lua-api/entity-api/entity#entityset_teamteam)
+---
+--- Returns a new [Entity](https://docs.hubos.dev/client/lua-api/entity-api/entity) instance.
+---@param team? Team
+---@return Entity
+function Character.new(team) end
+
 --- Returns the entity passed in if the entity is a character or player, otherwise returns `nil`.
 ---@param entity Entity
 ---@return Entity
@@ -2558,7 +2589,9 @@ function Entity:set_hit_props(hit_props) end
 ---
 --- If this function is called on every frame by this spell, attacks queued for the same tile will be ignored after the first frame hits occur in.
 ---
---- To allow a spell to hit multiple times on the same tile, calls to this function should be skipped for at least a frame, or a new spell should be spawned to perform the attack.
+--- Queued attacks linger for an extra frame to avoid entities dodging moving attacks by moving into the attack on the same frame it moved.
+---
+--- To allow a spell to hit multiple times on the same tile, calls to this function should be skipped for at least two frames (accounts for lingering), or a new spell should be spawned to perform the attack.
 ---
 --- See [SharedHitbox](https://docs.hubos.dev/client/lua-api/entity-api/spell#sharedhitbox) for a convenience spell to handle attacks.
 ---
@@ -3054,9 +3087,17 @@ function Sprite:shader_effect() end
 ---@param sprite_shader_effect SpriteShaderEffect
 function Sprite:set_shader_effect(sprite_shader_effect) end
 
+--- Returns true if the sprite is using the root sprite's shader.
+---@return boolean
+function Sprite:using_root_shader() end
+
 --- Temporarily adopts the color, color mode, and shader effect of the root sprite during render.
 ---@param enable? boolean
 function Sprite:use_root_shader(enable) end
+
+--- Returns true if the sprite is using the parent shader.
+---@return boolean
+function Sprite:using_parent_shader() end
 
 --- Adopts the color, color mode, and shader effect of the parent sprite during render.
 ---@param enable? boolean
@@ -3586,6 +3627,12 @@ function Encounter:mark_spectator(player_index) end
 ---@param bool? boolean
 function Encounter:set_spectate_on_delete(bool) end
 
+--- Disconnects inputs for the specified player for the rest of the match.
+---
+--- Allows every client to avoid waiting for inputs from this player, and reduces packets sent by this player.
+---@param player_index number
+function Encounter:disconnect_input(player_index) end
+
 --- - `vel_x`: if unset, uses the "VELOCITY" point on the first frame of the animation.
 --- - `vel_y`: if unset, uses the "VELOCITY" point on the first frame of the animation.
 ---@param texture_path string
@@ -3604,9 +3651,6 @@ function Encounter:set_music(path) end
 ---@param width number
 ---@param height number
 function Encounter:set_field_size(width, height) end
-
---- Deprecated. Use [Field](https://docs.hubos.dev/client/lua-api/field-api/field) directly.
-function Encounter:field() end
 
 --- Overrides visuals used to render tile states.
 ---
@@ -3702,6 +3746,12 @@ function Encounter:send_to_server(data) end
 ---@param callback fun(data: any)
 function Encounter:on_server_message(callback) end
 
+--- When clients agree a player is causing lag, a recommendation to disconnect a player will be made.
+---
+--- You can choose how to handle or ignore this recommendation. Such as deleting the player and [disconnecting input](https://docs.hubos.dev/client/lua-api/field-api/encounter#encounterdisconnect_inputplayer_index), or only disconnecting input after the player is deleted.
+---@param callback fun()function(player_index
+function Encounter:on_disconnect_recommendation(callback) end
+
 --- Spawns the character at this position.
 ---
 --- The tile at this position decides facing direction and team.
@@ -3715,9 +3765,6 @@ function Spawner:spawn_at(col, row) end
 --- - `entity`: [Entity](https://docs.hubos.dev/client/lua-api/entity-api/entity)
 ---@param callback fun(entity: Entity)
 function Mutator:mutate(callback) end
-
---- Deprecated. Use [Field](https://docs.hubos.dev/client/lua-api/field-api/field) directly.
-function CustomTileState:field() end
 
 --- - `entity`: the [Entity](https://docs.hubos.dev/client/lua-api/entity-api/entity) to tie the action to.
 --- - `state`: string, the animation state to play when the action executes.
@@ -3745,9 +3792,9 @@ function Action:owner() end
 ---@param lockout ActionLockout
 function Action:set_lockout(lockout) end
 
---- By default, actions prevent entities from creating tile reservations on movement.
+--- By default, actions allow entities to creating tile reservations on movement.
 ---
---- Calling this function with `true` or `nil` will allow the action's owner to reserve entered tiles and unreserve left tiles.
+--- Calling this function with `false` (and not `nil`) will stop the action's owner from automatically reserving entered tiles and unreserving left tiles.
 --- This only matters for entities that automatically reserve tiles by default, such as Characters and Obstacles.
 ---@param bool? boolean
 function Action:allow_auto_tile_reservation(bool) end
@@ -3762,6 +3809,10 @@ function Action:create_step() end
 ---@param point_name string
 ---@return Attachment
 function Action:create_attachment(point_name) end
+
+--- Removes an attachment and any attachments attached to it.
+---@param attachment Attachment
+function Action:remove_attachment(attachment) end
 
 --- See [animation:set_state()](https://docs.hubos.dev/client/lua-api/resource-api/animation#animationset_statestate-frame_data)
 ---@param frame_data [number, number][]
@@ -3984,8 +4035,14 @@ function TurnGauge.max_time() end
 function TurnGauge.set_time(time) end
 
 --- Sets the total elapsed frames required to end a turn.
----@param time number
-function TurnGauge.set_max_time(time) end
+---
+--- Passing `frame_limit` will cause the max time to revert to the last non limited max time after the specified limit passes.
+--- All calls will cancel any previously existing `frame_limit`
+---
+--- Use [TurnGauge.reset_max_time()](https://docs.hubos.dev/client/lua-api/attack-api/turn-gauge#turngaugereset_max_time) to reset to the default value (512).
+---@param max_time number
+---@param frame_limit? number
+function TurnGauge.set_max_time(max_time, frame_limit) end
 
 --- Sets the total elapsed frames required to end a turn to the default (512).
 function TurnGauge.reset_max_time() end

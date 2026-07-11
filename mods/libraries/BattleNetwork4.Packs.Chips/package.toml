@@ -29,6 +29,9 @@ cards = [
   "BattleNetwork4.Class01.Standard.130",
   "BattleNetwork4.Class01.Standard.132.DarkHole",
   "BattleNetwork4.Class02.Mega.016.ElemDark",
+  "BattleNetwork4.Class02.Mega.034-RedSun.ThunderMan",
+  "BattleNetwork4.Class02.Mega.035-RedSun.ThunderManEX",
+  "BattleNetwork4.Class02.Mega.036-RedSun.ThunderManSP",
   "BattleNetwork4.Class02.Mega.052.LaserMan",
   "BattleNetwork4.Class02.Mega.053.LaserManEX",
   "BattleNetwork4.Class02.Mega.054.LaserManSP",
@@ -61,5 +64,5 @@ cards = [
   "BattleNetwork4.Class05.Secret.024",
   "BattleNetwork4.Class05.Secret.025",
   "BattleNetwork4.Class05.Secret.026",
-  "BattleNetwork4.Class05.Secret.027",
+  "BattleNetwork4.Class05.Secret.027"
 ]
