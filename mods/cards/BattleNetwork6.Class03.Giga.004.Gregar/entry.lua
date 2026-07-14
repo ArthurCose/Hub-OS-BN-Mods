@@ -5,109 +5,89 @@ local soldier_anim_path = bn_assets.fetch_animation_path("colonel_soldier.animat
 
 local gun_sound = bn_assets.load_audio("gunner_shot.ogg")
 
-function create_soldier_shot(user, props, facing)
-    local spell = Spell.new(user:team())
+local function create_soldier_shot(team, hit_props, facing)
+    local spell = Spell.new(team)
     spell:set_facing(facing)
-    local slide_started = false
-    spell:set_hit_props(
-        HitProps.from_card(
-            props,
-            user:context(),
-            Drag.None
-        )
-    )
-    spell.on_update_func = function(self)
-        self:get_tile():attack_entities(self)
-        local dest = self:get_tile(self:facing(), 1)
-        if not self:is_sliding() then
-            if self:current_tile():is_edge() and slide_started then
-                self:delete()
-            end
+    spell:set_hit_props(hit_props)
 
-            self:slide(dest, 1, function()
-                slide_started = true
-            end)
+    spell.on_update_func = function()
+        spell:attack_tile()
+
+        if spell:is_moving() then
+            return
         end
-    end
-    spell.on_collision_func = function(self, other)
-        local next_tile = self:get_tile(self:facing(), 1)
-        if next_tile then
-            next_tile:attack_entities(self)
+
+        local dest = spell:get_tile(spell:facing(), 1)
+
+        if not dest then
+            spell:delete()
+            return
         end
-        if not self:deleted() then self:delete() end
+
+        spell:slide(dest, 1)
     end
 
-    -- I don't think this one runs maybe, but probably doesn't matter
-    spell.on_attack_func = function(self, other)
-        local next_tile = self:get_tile(self:facing(), 1)
+    spell.on_collision_func = function()
+        local next_tile = spell:get_tile(spell:facing(), 1)
+
         if next_tile then
-            next_tile:attack_entities(self)
+            next_tile:attack_entities(spell)
         end
-        if not self:deleted() then self:delete() end
+
+        spell:delete()
     end
-    spell.can_move_to_func = function(tile)
-        return true
-    end
+
     Resources.play_audio(gun_sound)
+
     return spell
 end
 
-function card_init(actor, props)
-    local action = Action.new(actor, "CHARACTER_IDLE")
-    action:set_lockout(ActionLockout.new_animation())
-    action.on_execute_func = function(self)
-        local user = action:owner()
-        local do_once = true
+local function spawn_soldier(team, facing, hit_props, tile)
+    local soldier = Spell.new(team)
+
+    soldier:set_facing(facing)
+    soldier:set_texture(soldier_texture)
+
+    local anim = soldier:animation()
+    anim:load(soldier_anim_path)
+    anim:set_state("SPAWN")
+
+    anim:on_complete(function()
+        anim:set_state("ATTACK")
+
+        for i = 3, 9, 3 do
+            anim:on_frame(i, function()
+                Field.spawn(create_soldier_shot(team, hit_props, facing), tile:get_tile(soldier:facing(), 1))
+            end)
+        end
+
+        anim:on_complete(function()
+            anim:set_state("REMOVE")
+            anim:on_complete(function()
+                soldier:erase()
+            end)
+        end)
+    end)
+
+    Field.spawn(soldier, tile)
+end
+
+function card_init(user, props)
+    local action = Action.new(user, "CHARACTER_IDLE")
+    action:set_lockout(ActionLockout.new_sequence())
+
+    action.on_execute_func = function()
+        local team = user:team()
         local facing = Direction.Right
-        local start_x = 6
+        local hit_props = HitProps.from_card(props, user:context())
+
+        local start_x = Field.width() - 2
         local increment = -1
 
-        if user:team() == Team.Blue then
+        if team == Team.Blue then
             facing = Direction.Left
             start_x = 1
             increment = 1
-        end
-
-        local tile_array = {}
-
-        local occupied_query = function(ent)
-            return true
-        end
-
-        local fail_count = 0
-
-        local function create_soldier(tile)
-            local soldier = Spell.new(user:team())
-
-            soldier:set_facing(facing)
-            soldier:set_texture(soldier_texture)
-
-            local anim = soldier:animation()
-
-            anim:load(soldier_anim_path)
-
-            anim:set_state("SPAWN")
-
-            anim:apply(soldier:sprite())
-
-            anim:on_complete(function()
-                anim:set_state("ATTACK")
-
-                for i = 3, 9, 3 do
-                    anim:on_frame(i, function()
-                        Field.spawn(create_soldier_shot(user, props, facing), tile:get_tile(soldier:facing(), 1))
-                    end)
-                end
-
-                anim:on_complete(function()
-                    anim:set_state("REMOVE")
-                    anim:on_complete(function()
-                        soldier:erase()
-                    end)
-                end)
-            end)
-
-            Field.spawn(soldier, tile)
         end
 
         local function create_soldier_wave(list)
@@ -119,16 +99,15 @@ function card_init(actor, props)
 
             soldier_handler.on_update_func = function()
                 if delay % 9 == 0 then
-                    while (not spawned_something) do
+                    while not spawned_something do
                         if list[spawn] then
-                            create_soldier(list[spawn])
-                            spawn = spawn + 1
+                            spawn_soldier(team, facing, hit_props, list[spawn])
                             spawned_something = true
-                        else
-                            spawn = spawn + 1
                         end
 
-                        if spawn == 4 then
+                        spawn = spawn + 1
+
+                        if spawn == Field.height() - 1 then
                             spawned_something = true
                             soldier_handler:eject()
                         end
@@ -141,65 +120,61 @@ function card_init(actor, props)
             end
         end
 
-        local colforce_handler = user:create_component(Lifetime.ActiveBattle)
+        local occupied_query = function()
+            return true
+        end
 
-        local delay = 5
         local function tile_checker()
-            local fail = false
+            local success_count = 0
+            local max_y = Field.height() - 2
+            local tile_array = {}
 
-            while (true) do
+            -- Loop until we can spawn a soldier
+            while success_count == 0 do
                 -- Collect column
-                for i = 1, 3, 1 do
-                    tile_array[i] = Field.tile_at(start_x, i)
+                for y = 1, max_y do
+                    tile_array[y] = Field.tile_at(start_x, y)
                 end
 
                 -- Check which ones can't have a spawn
                 -- Probably redundant
-                for i = 1, 3, 1 do
+                for i = 1, max_y do
                     if tile_array[i]:is_edge() then
-                        fail = true
-                        break
+                        -- Can't spawn soldiers on edge tiles, completely fail
+                        return nil
                     end
 
-                    if not tile_array[i]:is_walkable() or user:team() ~= tile_array[i]:team() or #tile_array[i]:find_obstacles(occupied_query) > 0 then
+                    if not tile_array[i]:is_walkable() or tile_array[i]:team() ~= team or #tile_array[i]:find_obstacles(occupied_query) > 0 then
                         tile_array[i] = nil
-                        fail_count = fail_count + 1
-                    end
-                end
-
-                if fail then
-                    tile_array = {}
-                    colforce_handler:eject()
-                    return false
-                end
-
-                -- If we could spawn on some, start the wave
-                -- Else, check next column
-                if fail_count < 3 and not fail then
-                    start_x = start_x + increment
-                    return true
-                else
-                    fail_count = 0
-                    start_x = start_x + increment
-                end
-            end
-        end
-
-        if tile_checker() then
-            colforce_handler.on_update_func = function()
-                if delay % 50 == 0 then
-                    if do_once then
-                        do_once = false
                     else
-                        tile_checker()
+                        success_count = success_count + 1
                     end
-                    create_soldier_wave(tile_array)
                 end
-                delay = delay - 1
+
+                -- Try the next col
+                start_x = start_x + increment
             end
+
+            return tile_array
         end
 
-        action:end_action()
+        local colforce_handler = user:create_component(Lifetime.ActiveBattle)
+        local delay = 5
+
+        colforce_handler.on_update_func = function()
+            if delay % 50 == 0 then
+                local tile_array = tile_checker()
+
+                if not tile_array then
+                    colforce_handler:eject()
+                    return
+                end
+
+                create_soldier_wave(tile_array)
+            end
+
+            delay = delay - 1
+        end
     end
 
     return action

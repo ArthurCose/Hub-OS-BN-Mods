@@ -17,6 +17,7 @@ dev.konstinople.encounter.final_destination_multiman
 dev.konstinople.library.ssb
 dev.GladeWoodsgrove.SwitchDrives.DEBUG_GAUGE
 LDR100.Canotest
+Entropy.BigTest
 
 # scripts
 node_modules
