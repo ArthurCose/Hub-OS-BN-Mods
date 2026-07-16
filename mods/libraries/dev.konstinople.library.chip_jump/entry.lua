@@ -286,11 +286,15 @@ Lib.Selectors = {
     table.sort(pool, function(tile_a, tile_b)
       local a_x, a_y = tile_a:x(), tile_a:y()
       local b_x, b_y = tile_b:x(), tile_b:y()
-      if math.abs(a_y - center_y) < math.abs(b_y - center_y) then
-        return true
+
+      local a_y_diff = math.abs(a_y - center_y)
+      local b_y_diff = math.abs(b_y - center_y)
+
+      if a_y_diff == b_y_diff then
+        return math.abs(a_x - target_x) < math.abs(b_x - target_x)
       end
 
-      return math.abs(a_x - target_x) < math.abs(b_x - target_x)
+      return a_y_diff < b_y_diff
     end)
 
     return pool[1]
