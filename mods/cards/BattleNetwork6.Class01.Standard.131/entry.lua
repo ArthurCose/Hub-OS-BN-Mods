@@ -14,7 +14,7 @@ local LAUNCH_SFX = bn_assets.load_audio("dust_launch.ogg")
 
 local AIR_TEXTURE = bn_assets.load_texture("airspin.png")
 local AIR_ANIMATION_PATH = bn_assets.fetch_animation_path("airspin.animation")
-local AIR_SFX = bn_assets.load_audio("physical_projectile.ogg")
+local AIR_SFX = bn_assets.load_audio("cross_slash.ogg")
 
 local MIN_LIFETIME = 25
 

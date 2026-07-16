@@ -3,7 +3,7 @@ local explosion_texture = bn_assets.load_texture("bn6_hit_effects.png")
 local explosion_animation_path = bn_assets.fetch_animation_path("bn6_hit_effects.animation")
 local aqua_audio = bn_assets.load_audio("bubbler.ogg")
 local elec_audio = bn_assets.load_audio("elementman_thunder.ogg")
-local fire_audio = bn_assets.load_audio("fireball.ogg")
+local fire_audio = bn_assets.load_audio("magnum_explode.ogg")
 local wood_audio = bn_assets.load_audio("grass.ogg")
 
 function card_init(user, props)

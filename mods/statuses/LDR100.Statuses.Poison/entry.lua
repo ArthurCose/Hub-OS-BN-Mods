@@ -53,8 +53,9 @@ function status_init(status)
     if time % 60 == 0 then
       if bigburst >= 3 then
         burst = entity:health()//40
-        if entity:health() > math.min(20, burst) then
-          entity:set_health(math.min(entity:health() - 20, entity:health() - burst))
+        if entity:health() > math.max(20, burst) then
+          local after = math.min(entity:health() - 20, entity:health() - burst)
+          entity:set_health(math.max(1, after))
         else
           entity:set_health(1)
         end

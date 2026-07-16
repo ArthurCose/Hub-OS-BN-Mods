@@ -7,7 +7,8 @@ local BUSTER_ANIMATION_PATH = bn_assets.fetch_animation_path("bn6_rolling_log_bu
 local spell_texture = bn_assets.load_texture("bn6_rolling_log.png")
 local spell_anim_path = bn_assets.fetch_animation_path("bn6_rolling_log.animation")
 
-local audio = bn_assets.load_audio("physical_object_land.ogg")
+local audio = bn_assets.load_audio("rolling_log.ogg")
+local IMPACT_AUDIO = bn_assets.load_audio("explosion_defeatedboss.ogg")
 
 ---@param user Entity
 ---@param props CardProperties
@@ -88,6 +89,7 @@ function card_init(user, props)
           math.random(-10, 10) - (other:height() / 2))
 
         Field.spawn(hit_fx, other:current_tile())
+        Resources.play_audio(IMPACT_AUDIO)
 
         self:delete()
       end

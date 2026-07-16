@@ -1,0 +1,41 @@
+[package]
+category = "augment"
+id = "dev.GladeWoodsgrove.SwitchDrives.SummonerSet"
+name = "SummonerSet"
+long_description = """Handles install effects and set bonuses for the Summoner Switch Drives.
+* The Summoner takes +5% more damage per rank. Focus on defending your team.
+* Summoner's Cowl (Head) raises your Summon Rank by 1. This affects the Rank of the entities you summon.
+  * Summon Rank scales by +1 with set bonus.
+* Summoner's Robes (Body) gives Summons a defense rating relative to your Summon Rank. Each Rank is 5% less damage taken for the Summons.
+  * At max rank, also grants Summons an extra 20% HP.
+  * This Drive also allows you to chip-charge Recovery chips to heal your team. Adds +25 recov per rank and then divides the healing among teammates.
+* Summoner's Glyphs (Arms) raises the stats of Summons relative to your Buster stats.
+  * Attack adds damage output, 10% per rank.
+  * Rapid decreases the duration of Movement Blocker statuses, 5% per rank.
+  * Charge adds a critical hit chance, ~2.5% per rank. Critical Hits deal +5% damage per rank.
+* Summoner's Mount (Legs) allows you to swap places with teammates by trying to move into them.
+  * Half-second cooldown (30 frames).
+  * At lv1, only Summons owned directly by you are included.
+  * At lv2, upgrades the swap to include any Summons your team owns.
+  * At lv3, you can also swap places with Players.
+  * Cooldown decreases 5 frames per set level (max -20f / 10f cooldown, or 1/6 of a second)
+  
+TOTAL SET EFFECT:
+* Summon Rank lv4
+* Summoner takes 20% more damage.
+* Summons take 20% less damage.
+* Summons gain 20% extra HP.
+* Summons deal 40% extra damage.
+* Summons spend 20% less time afflicted by statuses that block movement.
+* Summons have a 10% chance to deal Critical Damage, granting +20% damage done.
+* The user can swap places with Summons and Players on their team for 7% of their maximum health.
+"""
+
+[dependencies]
+augments = [
+    "dev.GladeWoodsgrove.SwitchDrives.SummonerCowl",
+    "dev.GladeWoodsgrove.SwitchDrives.SummonerRobes",
+    "dev.GladeWoodsgrove.SwitchDrives.SummonerGlyphs",
+    "dev.GladeWoodsgrove.SwitchDrives.SummonerMount"
+]
+libraries = ["BattleNetwork.Assets"]

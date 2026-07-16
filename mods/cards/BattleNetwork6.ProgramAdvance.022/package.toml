@@ -1,0 +1,23 @@
+[package]
+category = "card"
+id = "BattleNetwork6.ProgramAdvance.022"
+name = "PitHocky"
+long_name = "Pit Hockey"
+icon_texture_path = "icon.png"
+codes = ["*"]
+damage = 100
+time_freeze = false
+element = "break"
+description = "Reflect hockey attack"
+long_description = "Bounce the puck off the walls!"
+hit_flags = ["Flinch", "PierceGuard"]
+card_class = "recipe"
+tags = ["PROGRAM_ADVANCE", "BN6", "EXE6"]
+recipes = [
+  { id = "BattleNetwork4.Class01.Standard.063", codes = ["D", "E", "F"] },
+  { id = "BattleNetwork4.Class01.Standard.064", codes = ["L", "M", "N"] },
+  { id = "BattleNetwork4.Class01.Standard.065", codes = ["U", "V", "W"] }
+]
+
+[dependencies]
+cards = ["BattleNetwork4.AirHockeyBase","BattleNetwork4.Class01.Standard.063", "BattleNetwork4.Class01.Standard.064", "BattleNetwork4.Class01.Standard.065"]

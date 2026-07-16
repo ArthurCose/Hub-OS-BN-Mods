@@ -1,0 +1,10 @@
+[package]
+category = "augment"
+id = "dev.GladeWoodsgrove.SwitchDrives.SummonerCowl"
+name = "SmnrCowl"
+slot = "Head"
+colors = ["white"]
+description = "Summon Rank UP!"
+
+[dependencies]
+augments = ["dev.GladeWoodsgrove.SwitchDrives.SummonerSet"]

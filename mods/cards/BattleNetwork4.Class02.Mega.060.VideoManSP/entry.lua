@@ -554,7 +554,7 @@ function card_init(user, props)
 						-- エリア返し攻撃用のHitPropsを作成し、ROOTステータスを追加
 						local reclaim_hit_props = HitProps.new(
 							RECLAIM_DAMAGE,
-							props.hit_flags | Hit.Root, -- ROOTフラグを追加
+							props.hit_flags & ~Hit.Flash | Hit.Root, -- ROOTフラグを追加
 							props.element,
 							props.secondary_element,
 							user:context(),

@@ -1,7 +1,7 @@
 ---@type BattleNetwork.Assets
 local bn_assets = require("BattleNetwork.Assets")
 
-local AUDIO = bn_assets.load_audio("wind_burst.ogg")
+local AUDIO = bn_assets.load_audio("tornado.ogg")
 local TEXTURE = bn_assets.load_texture("tornado_bn6.png")
 local BUSTER_TEXTURE = bn_assets.load_texture("buster_fan.png")
 local BUSTER_ANIM_PATH = bn_assets.fetch_animation_path("buster_fan.animation")

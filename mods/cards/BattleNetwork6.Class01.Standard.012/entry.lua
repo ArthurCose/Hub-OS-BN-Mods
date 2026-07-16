@@ -7,7 +7,7 @@ local BLAST_ANIM = bn_helpers.fetch_animation_path("tank_cannon_hit_effect.anima
 local BACKROW_BLAST = bn_helpers.load_texture("tank_cannon_blast.png")
 local BACKROW_BLAST_ANIM = bn_helpers.fetch_animation_path("tank_cannon_blast.animation")
 local AUDIO = bn_helpers.load_audio("tankcannon_fire.ogg")
-local IMPACT_AUDIO = bn_helpers.load_audio("tankcannon_main.ogg")
+local IMPACT_AUDIO = bn_helpers.load_audio("tankcannon_blast.ogg")
 
 local frame_data = ({ { 1, 37 } })
 

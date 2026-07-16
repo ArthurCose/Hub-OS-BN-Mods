@@ -1,0 +1,31 @@
+[package]
+category = "card"
+id = "BattleNetwork6.ProgramAdvance.023.PoisonPharaoh"
+past_ids = ["GabyMogaX.ProgramAdvance.023.Poison_Pharaoh", "BattleNetwork6.ProgramAdvance.023.Poison_Pharaoh"]
+name = "PoisPhar"
+long_name = "Poison Pharaoh"
+icon_texture_path = "icon.png"
+codes = ["*"]
+damage = 10
+time_freeze = true
+element = "summon"
+secondary_element = "break"
+description = "Places a poisoned Pharaoh"
+long_description = """
+Place an object one tile infront of you that spews out continuous poison on the enemies
+until destroyed! Bypasses iframes! Last for 1440 frames and poison ticks 6 times more than Anubis
+"""
+hit_flags = ["Flinch", "Flash", "PierceGuard", "PierceGround"]
+card_class = "recipe"
+tags = ["PROGRAM_ADVANCE", "BN6", "EXE6"]
+recipes = [
+  { mix = [{ name = "PoisSeed" }, { name = "PoisSeed" }, { name = "Anubis" }] }, { mix = [{ name = "DarkHole" }, { name = "DarkLine" }, { name = "Anubis" }] } ]
+
+[defines]
+characters = []
+
+[dependencies]
+characters = []
+libraries = ["BattleNetwork.Assets"]
+statuses = ["LDR100.Statuses.Poison"]
+cards = ["BattleNetwork5.Class02.Mega.015.Anubis", "BattleNetwork6.Class01.Standard.069", "BattleNetwork4.Class02.Standard.132-EX.DarkLine", "BattleNetwork4.Class01.Standard.132.DarkHole"]

@@ -1,0 +1,16 @@
+[package]
+category = "augment"
+id = "dev.GladeWoodsgrove.SwitchDrives.SummonerMount"
+name = "S.Mount"
+slot = "Legs"
+colors = ["white"]
+description = "Use HP to swap tiles!"
+long_description = """Allows you to swap places with teammates by trying to move into them.
+* Costs 10% HP to perform.
+* At lv1, only Summons owned directly by you are included.
+* At lv2, upgrades the swap to include any Summons your team owns.
+* At lv3, you can also swap places with Players.
+* At lv4, the Health Cost is decreased to 7%."""
+
+[dependencies]
+augments = ["dev.GladeWoodsgrove.SwitchDrives.SummonerSet"]

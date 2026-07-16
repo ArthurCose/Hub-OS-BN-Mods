@@ -4,7 +4,20 @@ id = "BattleNetwork6.SlashMan"
 name = "SlashMan"
 element = "sword"
 description = "There is nothing in the world my claws can't slice!"
-long_description = "Charged Attack = TripleEdge\n\nNo-dim Swrd Chips+50"
+long_description = """
+Charged Attack = TripleEdge
+Spin kunai's infront above and below dealing 15+ATKx5 then shoot them forward dealing 10+ATKx10 damage.
+If an opponent is on the kunais while they are spinning this will hit up to 3 times.
+
+Passive(Cooking Mastery) = No-dim Sword Chips+50
+
+Chip Charge(Sword/Null with a damage value)[60f] = Fatal Edge
+
+Throw a kunai which deals ATKx5, on attack rush up to the target and slash 2 times.
+The first slash deals a 1/4 of the chip damage and the second slash deals 1/2 the chip damage + ATKx5 this also inherits the properties of the charged chip alongside the element.
+On hitting the second slash pick up the opponent and hold them a panel in front of you, they take drain damage equal to 1/4 of the chip damage.
+Then throw them for ATKx5 pushing them all the way back. If the second slash hits disable your hitbox for the rest of the attack.
+"""
 preview_texture_path = "preview.png"
 overworld_animation_path = "overworld.animation"
 overworld_texture_path = "overworld.png"
@@ -16,4 +29,5 @@ emotions_animation_path = "emotions.animation"
 
 [dependencies]
 cards = ["BattleNetwork6.Class06.Fixed.003.Gregar"]
-libraries = ["BattleNetwork.Emotions", "BattleNetwork.Assets"]
+statuses = ["BattleNetwork6.Statuses.Cage"]
+libraries = ["BattleNetwork.Emotions", "BattleNetwork.Assets", "dev.konstinople.library.panel_step"]

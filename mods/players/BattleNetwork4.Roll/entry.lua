@@ -8,6 +8,8 @@ function player_init(player)
 
     player:ignore_negative_tile_effects()
 
+    player:boost_augment("dev.GladeWoodsgrove.SwitchDrives.SummonerCowl", 1)
+
     player.normal_attack_func = function(self)
         return Buster.new(self, false, player:attack_level())
     end

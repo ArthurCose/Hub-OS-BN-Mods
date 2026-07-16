@@ -27,8 +27,13 @@ local BOOST_STATES = {
 	TileState.Grass or -1,
 	TileState.Lava or -1,
 	TileState.Ice or -1,
+	TileState.Sea or -1,
 	TileState.Sand or -1,
 	TileState.Magnet or -1,
+	TileState.ConveyorDown or -1,
+	TileState.ConveyorUp or -1,
+	TileState.ConveyorLeft or -1,
+	TileState.ConveyorRight or -1,
 	TileState.Volcano or -1
 }
 

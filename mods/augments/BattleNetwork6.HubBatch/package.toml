@@ -8,4 +8,4 @@ colors = ["white"]
 
 [dependencies]
 libraries = ["BattleNetwork.Assets", "dev.konstinople.library.shield"]
-augments = ["BattleNetwork6.Program08.Shield", "BattleNetwork6.Program11.FloatShoes", "BattleNetwork6.Program12.AirShoes"]
+augments = ["BattleNetwork6.Program08.Shield", "BattleNetwork6.Program11.FloatShoes", "BattleNetwork6.Program12.AirShoes", "BattleNetwork6.Program35.Attack1"]

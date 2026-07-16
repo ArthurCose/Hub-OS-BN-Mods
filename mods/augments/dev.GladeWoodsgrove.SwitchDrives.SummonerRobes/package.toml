@@ -1,0 +1,13 @@
+[package]
+category = "augment"
+id = "dev.GladeWoodsgrove.SwitchDrives.SummonerRobes"
+name = "S. Robes"
+slot = "Body"
+colors = ["white"]
+description = "SmnDef UP & share heals!"
+long_description = """Summons gain +2% defense per Set Bonus level.
+* At max, also grants Summons an extra 10% HP.
+* This Drive also allows you to chip-charge Recovery chips to heal your team. Adds +25 recov per level and then divides the healing among teammates."""
+
+[dependencies]
+augments = ["dev.GladeWoodsgrove.SwitchDrives.SummonerSet"]

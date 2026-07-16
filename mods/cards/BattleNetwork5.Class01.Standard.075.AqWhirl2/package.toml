@@ -1,0 +1,19 @@
+[package]
+category = "card"
+id = "BattleNetwork5.Class01.Standard.075.AqWhirl2"
+name = "AqWhirl2"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["A", "H", "O"]
+damage = 100
+time_freeze = false
+element = "aqua"
+description = "Whirlwind makes water sq"
+long_description = "Spawn a whirlwind in front of you. It moves downwards, forwards until it enters an enemy column, upwards, then goes back to where it started. If it hits an enemy, spawn a sea panel underneath them."
+limit = 4
+hit_flags = ["Flinch"]
+tags = ["JUMP:0_0_-1000_-1000"]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]
+tile_states = ["BattleNetwork5.TileStates.Sea"]

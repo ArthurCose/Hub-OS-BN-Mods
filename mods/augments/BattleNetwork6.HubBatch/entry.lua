@@ -13,6 +13,12 @@ function augment_init(augment)
   player:boost_augment("BattleNetwork6.Program12.AirShoes", 1)
 
   --- calculate stats to boost
+
+  if attack < 5 then
+    player:boost_augment("BattleNetwork6.Program35.Attack1", 5 - attack)
+    attack = player:attack_level()
+  end
+
   if attack < 5 then
     player:boost_attack_level(5 - attack)
   end

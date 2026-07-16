@@ -81,7 +81,7 @@ local function create_fist(user, hit_props)
 
         spawn_explosion(spell:current_tile())
         spell:attack_tile()
-        Field.shake(3, 30)
+        Field.shake(2, 30)
 
         spell.on_update_func = wait_update_func
 

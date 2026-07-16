@@ -1,0 +1,24 @@
+[package]
+category = "card"
+id = "BattleNetwork6.ProgramAdvance.017.StreamHead"
+name = "StreamHd"
+long_name = "Stream Head"
+icon_texture_path = "icon.png"
+codes = ["*"]
+damage = 150
+card_class = "recipe"
+time_freeze = false
+element = "break"
+description = "Fire a strm of 5 AuraHeds"
+hit_flags = ["Flinch", "PierceGuard"]
+long_description = "Fires five Break-element projectiles up to three squares ahead. Upon hitting a target, travels one tile further and stops. Having a Barrier or Aura will increase damage by +50, though this boost is not visible."
+recipes = [
+  { id = "BattleNetwork6.Class01.Standard.048.AuraHead1", codes = [ "B", "C", "D" ] },
+  { id = "BattleNetwork6.Class01.Standard.049.AuraHead2", codes = [ "D", "E", "F" ] },
+  { id = "BattleNetwork6.Class01.Standard.050.AuraHead3", codes = [ "F", "G", "H" ] }
+]
+limit = 1
+tags = ["PROGRAM_ADVANCE", "BN6", "EXE6"]
+
+[dependencies]
+cards = ["BattleNetwork6.Class01.Standard.048.AuraHead1", "BattleNetwork6.Class01.Standard.049.AuraHead2", "BattleNetwork6.Class01.Standard.050.AuraHead3"]

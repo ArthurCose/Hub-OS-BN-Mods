@@ -1,0 +1,15 @@
+[package]
+category = "augment"
+id = "dev.GladeWoodsgrove.SwitchDrives.SummonerGlyphs"
+name = "S.Glyphs"
+slot = "Arms"
+colors = ["white"]
+description = "Buster boosts Summons!"
+long_description = """Raises the stats of Summons relative to your Buster stats.
+* Attack adds damage output, 2% per rank.
+* Rapid decreases the duration of Movement Blocker statuses, 5% per rank.
+* Charge adds a critical hit chance, 1% per rank. Critical Hits deal +5% damage per rank.
+"""
+
+[dependencies]
+augments = ["dev.GladeWoodsgrove.SwitchDrives.SummonerSet"]
