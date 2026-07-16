@@ -1,0 +1,17 @@
+animation state="DEFAULT"
+frame x="1" y="75" w="54" h="72" originx="32" originy="66" duration="0.05"
+frame x="123" y="149" w="64" h="56" originx="37" originy="50" duration="0.05"
+frame x="57" y="75" w="54" h="70" originx="32" originy="64" duration="0.05"
+frame x="113" y="75" w="68" h="55" originx="39" originy="49" duration="0.05"
+
+animation state="GREGAR"
+frame x="217" y="1" w="59" h="59" originx="32" originy="56" duration="0.05"
+frame x="1" y="149" w="59" h="61" originx="32" originy="57" duration="0.05"
+frame x="217" y="1" w="59" h="59" originx="32" originy="56" duration="0.05"
+frame x="62" y="149" w="59" h="61" originx="32" originy="57" duration="0.05"
+
+animation state="FALZAR"
+frame x="145" y="1" w="70" h="70" originx="39" originy="70" duration="0.05"
+frame x="73" y="1" w="70" h="71" originx="39" originy="70" duration="0.05"
+frame x="145" y="1" w="70" h="70" originx="39" originy="70" duration="0.05"
+frame x="1" y="1" w="70" h="72" originx="39" originy="71" duration="0.05"
