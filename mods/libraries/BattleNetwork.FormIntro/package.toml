@@ -1,0 +1,8 @@
+[package]
+category = "library"
+id = "BattleNetwork.FormIntro"
+name = "Form Intro Library"
+description = "Premade animations and tools for creating intros for forms."
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]
