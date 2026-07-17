@@ -5,7 +5,7 @@ local SFX = bn_assets.load_audio("slashman_spin.ogg")
 
 ---@param user Entity
 function card_dynamic_damage(user)
-  return 80 + user:attack_level() * 20
+  return 115 + math.min(5, user:attack_level()) * 15
 end
 
 ---@param user Entity

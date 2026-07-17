@@ -12,7 +12,7 @@ local EXPLOSION_SFX = bn_assets.load_audio("explosion_defeatedboss.ogg")
 
 ---@param user Entity
 function card_dynamic_damage(user)
-  return 30 + user:attack_level() * 10
+  return 60 + math.min(5, user:attack_level()) * 20
 end
 
 ---@param user Entity

@@ -8,7 +8,7 @@ local ATTACK_AUDIO = bn_assets.load_audio("shock.ogg")
 
 ---@param user Entity
 function card_dynamic_damage(user)
-  return 30 + user:attack_level() * 20
+  return 80 + math.min(5, user:attack_level()) * 10
 end
 
 local function create_beam_spell()
@@ -20,7 +20,7 @@ local function create_beam_spell()
   animation:set_state("FORWARD")
   animation:set_playback(Playback.Loop)
 
-  local remaining_time = 50
+  local remaining_time = 40
   spell.on_update_func = function()
     spell:attack_tile()
 
@@ -72,7 +72,7 @@ function card_init(user, props)
 
   local startup_step = action:create_step()
 
-  local remaining_wait_time = 80
+  local remaining_wait_time = 30
   local wait_step = action:create_step()
   wait_step.on_update_func = function()
     remaining_wait_time = remaining_wait_time - 1

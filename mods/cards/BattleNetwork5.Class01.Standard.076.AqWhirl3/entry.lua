@@ -11,12 +11,10 @@ function card_init(user, props)
 		local team = user:team()
 		local spell = Spell.new(team)
 		local facing = user:facing()
+		local user_id = user:id()
 
 
-		local drag = Drag.None
-		if props.card_class == CardClass.Dark then drag = Drag.new(facing, 1) end
-
-		spell:set_hit_props(HitProps.from_card(props, user:context(), drag))
+		spell:set_hit_props(HitProps.from_card(props, user:context()))
 		spell:set_texture(spell_texture)
 
 		local spell_anim = spell:animation()
@@ -44,12 +42,21 @@ function card_init(user, props)
 		local tiles_moved_endstep_y = 0
 		local true_endstep_y = 0 -- this is how many tiles we need to move vertically to get back to the starting point
 		local was_y_clamped = false
+		-- Speed of the whirl
+		local slide_time = 7
 		spell.on_update_func = function(self)
 			local same_column_query = function(character)
-				if character:team() == spell:team() then return false end
-				if character:current_tile():x() ~= spell:current_tile():x() then return false end
-				if character:current_tile():y() == spell:current_tile():y() then return false end
-				return true
+				if team ~= Team.Other then
+					if character:team() == spell:team() then return false end
+					if character:current_tile():x() ~= spell:current_tile():x() then return false end
+					if character:current_tile():y() == spell:current_tile():y() then return false end
+					return true
+				else
+					if character:id() == user_id then return false end
+					if character:current_tile():x() ~= spell:current_tile():x() then return false end
+					if character:current_tile():y() == spell:current_tile():y() then return false end
+					return true
+				end
 			end
 			local target = Field.find_characters(same_column_query)[1]
 			local tile = self:current_tile()
@@ -81,7 +88,7 @@ function card_init(user, props)
 						-- this is here so we don't go off the map
 						next_tile = tile:get_tile(direction, 1)
 					end
-					self:slide(next_tile, 7)
+					self:slide(next_tile, slide_time)
 					tiles_moved_y = tiles_moved_y + 1
 				else
 					--since we're already done with tiles_moved_y, let's calculate how many tiles we'd need to move downwards later
@@ -99,7 +106,7 @@ function card_init(user, props)
 						-- only go forward if we haven't detected something in the same column
 						if target == nil then
 							local next_tile = tile:get_tile(direction, 1)
-							self:slide(next_tile, 7)
+							self:slide(next_tile, slide_time)
 							tiles_moved_x = tiles_moved_x + 1
 						end
 
@@ -109,7 +116,7 @@ function card_init(user, props)
 								print("hit enemy column")
 								hit_enemy_column = true
 								local next_tile = tile:get_tile(Direction.Up, 1)
-								self:slide(next_tile, 7)
+								self:slide(next_tile, slide_time)
 							end
 						end
 					else
@@ -120,22 +127,22 @@ function card_init(user, props)
 								hit_top_edge = true
 								print("hit top edge")
 								next_tile = tile:get_tile(user:facing_away(), 1)
-								self:slide(next_tile, 7)
+								self:slide(next_tile, slide_time)
 							else
-								self:slide(next_tile, 7)
+								self:slide(next_tile, slide_time)
 							end
 						else
 							-- we go back to the start_tile, using the information of how many tiles we've moved.
 							if not hit_start_column then
 								if tiles_moved_endstep_x < tiles_moved_x then
 									local next_tile = tile:get_tile(user:facing_away(), 1)
-									self:slide(next_tile, 7)
+									self:slide(next_tile, slide_time)
 									tiles_moved_endstep_x = tiles_moved_endstep_x + 1
 								else
 									-- none of this works
 									if tiles_moved_endstep_y < true_endstep_y then
 										local next_tile = tile:get_tile(Direction.Down, 1)
-										self:slide(next_tile, 7)
+										self:slide(next_tile, slide_time)
 										tiles_moved_endstep_y = tiles_moved_endstep_y + 1
 									else
 										self:delete()
@@ -147,11 +154,14 @@ function card_init(user, props)
 				end
 			end
 		end
-		spell.on_collision_func = function(self)
+
+		spell.on_collision_func = function(self, other)
 			local tile = self:current_tile()
 			if tile:state() ~= TileState.Sea and tile:can_set_state(TileState.Sea) then
 				tile:set_state(TileState.Sea)
 			end
+			local hit_fx = bn_assets.HitParticle.new("AQUA", math.random(-10, 10), math.random(-10, 10) - other:height()/2)
+        	Field.spawn(hit_fx, other:current_tile())
 		end
 
 

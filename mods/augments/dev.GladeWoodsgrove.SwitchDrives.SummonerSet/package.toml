@@ -28,7 +28,7 @@ TOTAL SET EFFECT:
 * Summons deal 40% extra damage.
 * Summons spend 20% less time afflicted by statuses that block movement.
 * Summons have a 10% chance to deal Critical Damage, granting +20% damage done.
-* The user can swap places with Summons and Players on their team for 7% of their maximum health.
+* The user can swap places with non-Obstacles on their team every 1/6 of a second.
 """
 
 [dependencies]

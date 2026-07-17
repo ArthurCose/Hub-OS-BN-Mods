@@ -12,7 +12,7 @@ local SFX = bn_assets.load_audio("thawk_swing.ogg")
 
 ---@param user Entity
 function card_dynamic_damage(user)
-  return 100 + user:attack_level() * 30
+  return 100 + math.min(5, user:attack_level()) * 20
 end
 
 local function create_spell(team, direction, hit_props)

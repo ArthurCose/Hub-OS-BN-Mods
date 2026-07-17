@@ -6,8 +6,10 @@ icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 dynamic_damage = true
 element = "elec"
+can_boost = true
 description = "Sing and paralyze the enemy"
 hit_flags = ["Flinch", "Flash", "Paralyze"]
+status_durations = [{ flag_name = "Paralyze", duration = 120 }]
 hidden = true
 
 [dependencies]

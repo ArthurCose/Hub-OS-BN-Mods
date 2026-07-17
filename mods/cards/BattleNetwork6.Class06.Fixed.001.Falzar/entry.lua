@@ -8,7 +8,7 @@ local DRIP_SHOWER_SFX = bn_assets.load_audio("drip_shower.ogg")
 
 ---@param user Entity
 function card_dynamic_damage(user)
-  return 20 + user:attack_level() * 10
+  return 35 + math.min(5, user:attack_level()) * 5
 end
 
 ---@param tile Tile?

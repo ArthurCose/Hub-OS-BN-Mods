@@ -3,26 +3,17 @@ local spell_palette_v1 = Resources.load_texture("ratton_bomb.palette.png")
 local spell_palette_v2 = Resources.load_texture("ratton_bomb_v2.palette.png")
 local spell_palette_v3 = Resources.load_texture("ratton_bomb_v2.palette.png")
 local spell_palette_SP = Resources.load_texture("ratton_bomb_v2.palette.png")
-local attack = 0
-local slide_speed = 20
-local angry_slide_speed = 10
-local move_before_attack = 0
-local pause_between_moves = 10
-local pause_between_moves_angry = 5
 local idle_state = "0"
 local angry_idle_state = "1"
 local attack_state = "2"
 local angry_attack_state = "3"
-local current_moves = 0
-local wait_after_bombing = 0
-local do_once, wait_before_moving
 
 -- Use a prebuilt function to build the ratton. While not necessary for this
 -- Particular enemy, I feel it should be standard practice to segment attacks
 -- In to other functions, as sometimes you need to create an attack multiple
 -- Times. So, you'll want it in a function that declares the code once,
 -- Instead of repeating the code each time.
-local function create_ratton(ratty)
+local function create_ratton(ratty, slide_speed, attack)
     -- Ratty itself is input as the argument, so we can get various facts about it.
     local spell = Obstacle.new(ratty:team())
 
@@ -97,6 +88,7 @@ local function create_ratton(ratty)
             local fx = bn_assets.MobMove.new("SMALL_END")
             Field.spawn(fx, tile)
         end
+
         self:erase()
     end
 
@@ -131,12 +123,12 @@ local function create_ratton(ratty)
             return
         end
 
-        -- If we're not sliding, then we need to slide.
-        if not self:is_sliding() then
+        -- If we're not moving, then we need to move.
+        if not self:is_moving() then
             -- The destination is the direction we're facing, 1 tile over at a time.
             local dest = self:get_tile(direction, 1)
 
-            if dest:is_edge() then
+            if not dest or dest:is_edge() then
                 use_mob_move = true
                 self:delete()
                 return
@@ -144,25 +136,23 @@ local function create_ratton(ratty)
 
             -- If we haven't turned, we can run the search. Don't run it if we have turned, as it would be a waste of processing power, however little.
             -- At least, a bigger one than checking a boolean, I feel.
-            if not has_turned then
-                if #Field.find_characters(same_column_query) > 0 then
-                    -- While I could write a sorting check for every character it finds in this list to determine who to turn towards
-                    -- In the case of multiple found characters, for now it's faster and easier to assume 1 player is the target and
-                    -- Target the first entry in the list.
-                    local target = Field.find_characters(same_column_query)[1]
-                    -- If the Y is less, they're above you. If it's more, they're below you.
-                    if target:current_tile():y() < cur_tile:y() then
-                        direction = Direction.Up
-                    else
-                        direction = Direction.Down
-                    end
-
-                    -- Change direction and thus destination.
-                    dest = self:get_tile(direction, 1)
-
-                    -- Set has_turned so that we don't do this again. If warp step is ever added it could confuse the rattons.
-                    has_turned = true
+            if not has_turned and #Field.find_characters(same_column_query) > 0 then
+                -- While I could write a sorting check for every character it finds in this list to determine who to turn towards
+                -- In the case of multiple found characters, for now it's faster and easier to assume 1 player is the target and
+                -- Target the first entry in the list.
+                local target = Field.find_characters(same_column_query)[1]
+                -- If the Y is less, they're above you. If it's more, they're below you.
+                if target:current_tile():y() < cur_tile:y() then
+                    direction = Direction.Up
+                else
+                    direction = Direction.Down
                 end
+
+                -- Change direction and thus destination.
+                dest = self:get_tile(direction, 1)
+
+                -- Set has_turned so that we don't do this again. If warp step is ever added it could confuse the rattons.
+                has_turned = true
             end
 
             -- Do the slide.
@@ -174,6 +164,7 @@ local function create_ratton(ratty)
     spell.can_move_to_func = function(tile)
         return tile:is_walkable()
     end
+
     return spell
 end
 
@@ -182,22 +173,21 @@ function character_init(self)
     local anim = self:animation()
     anim:load("ratty.animation")
     anim:set_state("0")
-    anim:apply(self:sprite())
     anim:set_playback(Playback.Loop)
     self:set_height(53)
     self:set_name("Ratty")
-    attack = 0
 
-    move_before_attack = 0
-    slide_speed = 20
-    angry_slide_speed = 10
-    pause_between_moves = 10
-    pause_between_moves_angry = 5
+    local attack = 0
+    local move_before_attack = 0
+    local slide_speed = 20
+    local angry_slide_speed = 10
+    local pause_between_moves = 10
+    local pause_between_moves_angry = 5
+    local current_moves = 0
     idle_state = "0"
     angry_idle_state = "1"
     attack_state = "2"
     angry_attack_state = "3"
-    current_moves = 0
 
     local rank = self:rank()
     if rank == Rank.V1 then
@@ -228,7 +218,7 @@ function character_init(self)
         self:set_palette(Resources.load_texture("ratty_sp.palette.png"))
     end
 
-    wait_after_bombing = 0
+    local wait_after_bombing = 0
 
     local is_occupied = function(ent)
         return Character.from(ent) ~= nil or Obstacle.from(ent) ~= nil
@@ -246,20 +236,20 @@ function character_init(self)
 
     local random_move_direction = Direction.None
 
-    do_once = true
+    local do_once = true
 
     local reserved_tiles = {}
 
-    wait_before_moving = 0;
+    local wait_before_moving = 0
 
     self:add_aux_prop(StandardEnemyAux.new())
 
-    self.on_spawn_func = function(self)
+    self.on_spawn_func = function()
         wait_before_moving = pause_between_moves
     end
 
     self.on_update_func = function(self)
-        if self:is_sliding() then return end
+        if self:is_moving() then return end
 
         if self:health() <= math.floor(self:max_health() / 2) and not has_changed_pattern then
             slide_speed = angry_slide_speed
@@ -298,24 +288,22 @@ function character_init(self)
                     end
                 end
             end)
-        else
-            if do_once then
-                anim:set_state(attack_state)
-                anim:set_playback(Playback.Once)
-                anim:on_frame(3, function()
-                    local ratton = create_ratton(self)
-                    local spawn_tile = self:get_tile(self:facing(), 1)
-                    Field.spawn(ratton, spawn_tile)
-                end)
-                anim:on_complete(function()
-                    anim:set_state(idle_state)
-                    anim:set_playback(Playback.Loop)
-                    current_moves = 0
-                    do_once = true
-                    wait_after_bombing = 10
-                end)
-                do_once = false
-            end
+        elseif do_once then
+            anim:set_state(attack_state)
+            anim:set_playback(Playback.Once)
+            anim:on_frame(3, function()
+                local ratton = create_ratton(self, slide_speed, attack)
+                local spawn_tile = self:get_tile(self:facing(), 1)
+                Field.spawn(ratton, spawn_tile)
+            end)
+            anim:on_complete(function()
+                anim:set_state(idle_state)
+                anim:set_playback(Playback.Loop)
+                current_moves = 0
+                do_once = true
+                wait_after_bombing = 10
+            end)
+            do_once = false
         end
     end
 end

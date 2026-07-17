@@ -21,7 +21,7 @@ panel_step:set_return_frame(26)
 
 ---@param user Entity
 function card_dynamic_damage(user)
-	return 30 + user:attack_level() * 10
+	return 125 + math.min(5, user:attack_level()) * 15
 end
 
 ---@param user Entity

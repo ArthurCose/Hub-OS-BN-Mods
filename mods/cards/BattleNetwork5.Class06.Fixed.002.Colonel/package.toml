@@ -7,7 +7,9 @@ preview_texture_path = "preview.png"
 dynamic_damage = true
 element = "sword"
 description = "Your shadow attacks"
+long_description = "Gain 180f of flashing on use. Split up and attack with shadow."
 hit_flags = ["Flinch", "Flash"]
+can_boost = true
 hidden = true
 
 [dependencies]

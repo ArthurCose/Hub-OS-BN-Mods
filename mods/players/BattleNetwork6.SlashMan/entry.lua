@@ -228,6 +228,8 @@ function player_init(player)
 
         spell.on_attack_func = function(self, other)
           if Character.from(other) then
+            other:cancel_movement()
+            other:cancel_actions()
               whiff = false
               enemy = other
             end

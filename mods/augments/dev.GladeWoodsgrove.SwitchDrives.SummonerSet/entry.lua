@@ -16,7 +16,12 @@ local function handle_head_drive(augment, owner, level)
     start_component.on_update_func = function(self)
         wait = wait - 1
         if wait > 0 then return end
-        Field.spawn(entity, Field.tile_at(Field.height(), 0))
+
+        local tile = Field.tile_at(Field.height(), Field.width() / 2)
+
+        -- make sure spawntile for the tracking entity exists
+        if tile then Field.spawn(entity, tile) end
+
         self:eject()
     end
 end
@@ -187,9 +192,11 @@ function augment_init(augment)
         end
 
         local increase_value = 0.05 * set_count
+
         local fragile_summoner = AuxProp.new()
             :require_hit_damage(Compare.GT, 0)
             :increase_hit_damage("DAMAGE * " .. tostring(increase_value))
+
         owner:add_aux_prop(fragile_summoner)
 
         local boost = 0.1 * set_count
@@ -199,7 +206,8 @@ function augment_init(augment)
 
             local defense = AuxProp.new()
                 :require_hit_damage(Compare.GT, 0)
-                :decrease_hit_damage("DAMAGE * " .. tostring(boost))
+                :decrease_hit_damage("clamp(DAMAGE, 1, DAMAGE * " .. tostring(boost) .. ")")
+
             target:add_aux_prop(defense)
 
             if set_count >= 4 then

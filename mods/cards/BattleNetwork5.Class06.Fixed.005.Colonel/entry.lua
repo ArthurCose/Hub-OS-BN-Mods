@@ -8,7 +8,7 @@ local LAUNCH_SFX = bn_assets.load_audio("canguard.ogg") -- is this correct?
 
 ---@param user Entity
 function card_dynamic_damage(user)
-  return 70 + user:attack_level() * 10
+  return 80 + math.min(5, user:attack_level()) * 20
 end
 
 ---@param user Entity

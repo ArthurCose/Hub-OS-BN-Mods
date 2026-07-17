@@ -15,7 +15,7 @@ local AUDIO = bn_assets.load_audio("sword.ogg")
 
 ---@param user Entity
 function card_dynamic_damage(user)
-  return 40 + user:attack_level() * 20
+  return 65 + math.min(5, user:attack_level()) * 15
 end
 
 ---@param user Entity

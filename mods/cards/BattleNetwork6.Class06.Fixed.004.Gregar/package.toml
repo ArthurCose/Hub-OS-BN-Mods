@@ -13,6 +13,7 @@ icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 hit_flags = ["Flinch", "Flash", "Paralyze", "PierceGuard", "PierceInvis"]
 dynamic_damage = true
+can_boost = true
 element = "cursor"
 hidden = true
 

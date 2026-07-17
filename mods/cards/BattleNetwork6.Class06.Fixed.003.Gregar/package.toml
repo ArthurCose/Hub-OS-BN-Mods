@@ -8,6 +8,7 @@ icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 hit_flags = ["Flinch", "Flash"]
 dynamic_damage = true
+can_boost = true
 element = "sword"
 hidden = true
 

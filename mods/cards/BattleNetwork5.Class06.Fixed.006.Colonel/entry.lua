@@ -8,7 +8,7 @@ local SING_SFX = bn_assets.load_audio("toad_recital.ogg")
 
 ---@param user Entity
 function card_dynamic_damage(user)
-  return 60 + user:attack_level() * 20
+  return 70 + math.min(5, user:attack_level()) * 10
 end
 
 local function create_spell(team, direction, hit_props)

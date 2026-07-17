@@ -1,6 +1,6 @@
 ---@param user Entity
 function card_dynamic_damage(user)
-  return 70 + user:attack_level() * 10
+  return 90 + math.min(5, user:attack_level()) * 30
 end
 
 function card_init(actor, props)

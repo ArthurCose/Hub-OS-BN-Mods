@@ -194,7 +194,7 @@ function player_init(player)
     spell:set_facing(player:facing())
     spell:set_elevation(16)
     spell:set_hit_props(HitProps.new(
-      100 + math.min(player:attack_level(), 5) * 20,
+      60 + player:attack_level() * 20,
       Hit.Flinch | Hit.Flash | Hit.PierceGuard,
       Element.Break,
       player:context()

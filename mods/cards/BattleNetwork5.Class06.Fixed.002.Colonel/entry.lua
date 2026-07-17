@@ -1,6 +1,6 @@
 ---@param user Entity
 function card_dynamic_damage(user)
-  return 20 + user:attack_level() * 20
+  return 70 + math.min(5, user:attack_level()) * 10
 end
 
 local SHADOW_TEXTURE = Resources.load_texture("shadow.png")
@@ -40,7 +40,7 @@ end
 function card_init(user, props)
   local action = Action.new(user)
   action:set_lockout(ActionLockout:new_sequence())
-
+  user:apply_status(Hit.Flash, 180)
   action.on_execute_func = function()
     local excluded_reservers = { user:id() }
     local enemies = Field.find_nearest_characters(user, function(o)
