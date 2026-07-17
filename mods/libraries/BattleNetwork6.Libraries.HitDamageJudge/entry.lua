@@ -322,12 +322,7 @@ function HitDamageJudge.init(encounter)
       return
     end
 
-    if TurnGauge.current_turn() == TurnGauge.turn_limit() then
-      -- count down to judgement
-      start_timer(artifact)
-      TurnGauge.set_enabled(false)
-      component:eject()
-    elseif TurnGauge.current_turn() == 1 then
+    if TurnGauge.current_turn() == 1 then
       -- init hit damage tracking on all characters at the start of battle
       Field.find_characters(function(player)
         local defense_rule = DefenseRule.new(DefensePriority.Last, DefenseOrder.Always)
@@ -361,6 +356,13 @@ function HitDamageJudge.init(encounter)
 
         return false
       end)
+    end
+
+    if TurnGauge.current_turn() == TurnGauge.turn_limit() then
+      -- count down to judgement
+      start_timer(artifact)
+      TurnGauge.set_enabled(false)
+      component:eject()
     end
   end
 end
