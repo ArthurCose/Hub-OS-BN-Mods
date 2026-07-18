@@ -89,8 +89,8 @@ function card_init(user, props)
 			local angle = angle_dir * math.pi * (time - 7) / 15
 
 			local CENTER_X_OFFSET = -74
-			local dist = (cols_scanned + 1) * Tile:width() - CENTER_X_OFFSET
-			local offset_x = math.cos(angle) * dist + CENTER_X_OFFSET
+			local dist = Tile:width() - CENTER_X_OFFSET
+			local offset_x = math.cos(angle) * dist + CENTER_X_OFFSET + cols_scanned * Tile:width()
 			local offset_y = math.sin(angle) * dist
 
 			offset_x = offset_x * facing_multiplier(user)
@@ -101,7 +101,18 @@ function card_init(user, props)
 			local tile = FieldMath.global_to_tile(global_x, global_y)
 
 			if tile then
-				cursor:attack_tile(tile)
+				local has_enemy = false
+
+				tile:find_characters(function(enemy)
+					if not enemy:is_team(user) and enemy:hittable() then
+						has_enemy = true
+					end
+					return false
+				end)
+
+				if has_enemy then
+					cursor:attack_tile(tile)
+				end
 			end
 
 			-- advance time
