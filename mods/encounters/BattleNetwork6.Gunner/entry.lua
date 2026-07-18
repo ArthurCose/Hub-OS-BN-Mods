@@ -1,15 +1,15 @@
 local character_id = "BattleNetwork6.Gunner.Enemy"
 
-function encounter_init(mob)
-  mob
-      :create_spawner(character_id, Rank.V2)
-      :spawn_at(6, 3)
+function encounter_init(encounter)
+    encounter
+        :create_spawner(character_id, Rank.V2)
+        :spawn_at(6, 3)
 
-  mob
-      :create_spawner(character_id, Rank.V1)
-      :spawn_at(4, 2)
+    encounter
+        :create_spawner(character_id, Rank.V1)
+        :spawn_at(4, 2)
 
-  mob
-      :create_spawner(character_id, Rank.V3)
-      :spawn_at(6, 1)
+    encounter
+        :create_spawner(character_id, Rank.V3)
+        :spawn_at(6, 1)
 end

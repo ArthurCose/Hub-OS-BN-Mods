@@ -4,7 +4,7 @@ local ids = {
     "BattleNetwork5.Dominerd3.Enemy",
 }
 
-function encounter_init(mob)
+function encounter_init(encounter)
     local id = ids[math.random(#ids)]
     local rank = Rank.V1
 
@@ -12,11 +12,11 @@ function encounter_init(mob)
         rank = Rank.EX
     end
 
-    mob
+    encounter
         :create_spawner(id, rank)
         :spawn_at(4, 3)
 
-    mob
+    encounter
         :create_spawner(id, rank)
         :spawn_at(6, 1)
 end
