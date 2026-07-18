@@ -8,7 +8,8 @@ preview_texture_path = "preview.png"
 codes = ["M", "K", "S"]
 damage = 70
 element = "cursor"
-description = "DoomerEX locks on 3 rows"
+description = "CanGuard locks on 3 rows"
+long_description = "CanGuard locks on 3 rows; pierces flashing on hit"
 limit = 4
 hit_flags = ["Flinch", "Flash", "PierceInvis"]
 
