@@ -9,11 +9,29 @@ function card_init(user, props)
 
 	action.on_execute_func = function()
 		local team = user:team()
-		local spell = Spell.new(team)
 		local facing = user:facing()
 
+		-- find the start tile
+		local spawn_tile
+
+		if facing == Direction.Left then
+			spawn_tile = Field.tile_at(Field.width() - 2, Field.height() - 2)
+		else
+			spawn_tile = Field.tile_at(1, Field.height() - 2)
+		end
+
+		if not spawn_tile then
+			-- avoid creating a spell if we can't spawn it
+			return
+		end
+
+		-- create the boomerang spell
+		local spell = Spell.new(team)
 		local drag = Drag.None
-		if props.card_class == CardClass.Dark then drag = Drag.new(facing, 1) end
+
+		if props.card_class == CardClass.Dark then
+			drag = Drag.new(facing, 1)
+		end
 
 		spell:set_hit_props(HitProps.from_card(props, user:context(), drag))
 		spell:set_texture(spell_texture)
@@ -30,70 +48,42 @@ function card_init(user, props)
 		spell:set_facing(facing)
 
 		local direction = facing
-		spell.on_update_func = function(self)
-			local tile = self:current_tile()
+		spell.on_update_func = function()
+			local tile = spell:current_tile()
 
-			if tile:state() ~= TileState.Grass and tile:can_set_state(TileState.Grass) then
+			if tile:state() ~= TileState.Grass then
 				tile:set_state(TileState.Grass)
 			end
 
-			self:attack_tile()
+			spell:attack_tile()
 
-			if self:is_sliding() == false then
-				local next_tile = tile:get_tile(direction, 1)
-				if next_tile == nil or next_tile:is_edge() then
-					next_tile = tile:get_tile(Direction.Up, 1)
-					if next_tile == nil or next_tile:is_edge() then
-						next_tile = tile:get_tile(self:facing_away(), 1)
-						if next_tile == nil then
-							self:erase()
-							return
-						else
-							direction = self:facing_away()
-						end
-					else
-						direction = Direction.Up
-					end
+			if spell:is_moving() then
+				return
+			end
+
+			local next_tile = tile:get_tile(direction, 1)
+
+			if not next_tile or next_tile:is_edge() then
+				-- try moving up
+				next_tile = tile:get_tile(Direction.Up, 1)
+				direction = Direction.Up
+
+				if not next_tile or next_tile:is_edge() then
+					-- try moving in the opposite direction as our starting direction
+					next_tile = tile:get_tile(spell:facing_away(), 1)
+					direction = spell:facing_away()
 				end
-
-				self:slide(next_tile, 5)
 			end
-		end
 
-		local start_tile;
-		local start_x = 1
-		local increment = 1
-		local goal = Field.width()
-		if facing == Direction.Left then
-			start_x = Field.width()
-			increment = -1
-			goal = 0
-		end
-
-		for x = start_x, goal, increment do
-			if start_tile ~= nil then break end
-			for y = Field.height(), 1, -1 do
-				if start_tile ~= nil then break end
-
-				local tile = Field.tile_at(x, y)
-
-				if not tile then goto continue end
-				if tile:is_edge() then goto continue end
-
-				local up_tile = tile:get_tile(Direction.Up, 1)
-
-				if not up_tile then goto continue end
-				if up_tile:is_edge() then goto continue end
-
-				start_tile = Field.tile_at(x, y)
-
-				::continue::
+			if not next_tile then
+				spell:erase()
+				return
 			end
+
+			spell:slide(next_tile, 5)
 		end
 
-		if start_tile ~= nil then
-			Field.spawn(spell, start_tile)
-		end
+		Field.spawn(spell, spawn_tile)
 	end
 
 	return action
