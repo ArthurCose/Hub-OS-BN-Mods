@@ -12,7 +12,6 @@ local SWORD_ANIM_PATH = bn_assets.fetch_animation_path("sword_slashes.animation"
 
 function card_init(user, props)
 	local action = Action.new(user, "CHARACTER_IDLE")
-
 	action:set_lockout(ActionLockout.new_sequence())
 
 	action:create_step()
@@ -33,7 +32,6 @@ function card_init(user, props)
 
 		local nightmare = Artifact.new(team)
 		nightmare:set_facing(facing)
-
 		nightmare:set_texture(TEXTURE)
 
 		local anim = nightmare:animation()
@@ -66,10 +64,6 @@ function card_init(user, props)
 			Resources.play_audio(APPEAR)
 		end
 
-		nightmare.can_move_to_func = function()
-			return true
-		end
-
 		anim:set_state("CHARACTER_SMALL")
 
 		anim:on_frame(5, function()
@@ -80,15 +74,25 @@ function card_init(user, props)
 			anim:set_state("CHARACTER_IDLE")
 
 			anim:on_complete(function()
+				local nightmare_x = nightmare:current_tile():x()
 				local targets = Field.find_nearest_characters(nightmare, function(c)
-					if c:id() == user:id() then return false end
-					if c:team() == team and team ~= Team.Other then return false end
+					if c:is_team(user) then
+						return false
+					end
 
 					local check_tile = c:get_tile(away, 1)
 
-					if #check_tile:find_obstacles(function() return true end) > 0 then return false end
+					if not check_tile or #check_tile:find_obstacles(function() return true end) > 0 then
+						return false
+					end
 
-					return true
+					local x = c:current_tile():x()
+
+					if user:facing() == Direction.Left then
+						return x < nightmare_x
+					else
+						return x > nightmare_x
+					end
 				end)
 
 				if #targets == 0 then
@@ -110,15 +114,18 @@ function card_init(user, props)
 					anim:set_state("ATTACK")
 
 					anim:on_frame(7, function()
-						local spell = Spell.new(team)
+						local spawn_tile = nightmare:get_tile(facing, 1)
 
+						if not spawn_tile then
+							return
+						end
+
+						local spell = Spell.new(team)
 						spell:set_facing(nightmare:facing())
 
 						hit_props.element = Element.Sword
-
 						spell:set_hit_props(hit_props)
 
-						local spawn_tile = nightmare:get_tile(facing, 1)
 
 						local tiles = {
 							spawn_tile,
@@ -138,7 +145,6 @@ function card_init(user, props)
 
 						local spell_anim = spell:animation()
 						spell_anim:load(SWORD_ANIM_PATH)
-
 						spell_anim:set_state("WIDE")
 
 						spell_anim:on_complete(function()

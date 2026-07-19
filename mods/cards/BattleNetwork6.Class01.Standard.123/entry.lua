@@ -184,8 +184,19 @@ function card_init(user, props)
   return Sword:create_action(user, function()
     local dragon = create_dragon(user, props)
 
+    local user_x = user:current_tile():x()
     local targets = Field.find_nearest_characters(user, function(character)
-      return character:team() ~= user:team() and character:hittable()
+      if not character:hittable() or character:is_team(user) then
+        return false
+      end
+
+      local x = character:current_tile():x()
+
+      if user:facing() == Direction.Left then
+        return x < user_x
+      else
+        return x > user_x
+      end
     end)
 
     local target = targets[1]

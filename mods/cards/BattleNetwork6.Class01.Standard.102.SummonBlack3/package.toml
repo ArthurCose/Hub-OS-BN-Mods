@@ -2,6 +2,7 @@
 category = "card"
 id = "BattleNetwork6.Class01.Standard.102.SummonBlack3"
 name = "SumnBlk3"
+long_name = "SummonBlack3"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["W", "Y", "Z"]
@@ -15,4 +16,4 @@ limit = 2
 hit_flags = ["Flinch", "Flash"]
 
 [dependencies]
-cards = [ "BattleNetwork6.Class01.Standard.100.SummonBlack1" ]
+cards = ["BattleNetwork6.Class01.Standard.100.SummonBlack1"]
