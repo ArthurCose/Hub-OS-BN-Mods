@@ -6,7 +6,8 @@ element = "sword"
 description = "There is nothing in the world my claws can't slice!"
 long_description = """
 Charged Attack = TripleEdge
-Spin kunai's infront above and below dealing 15+ATKx5 then shoot them forward dealing 10+ATKx10 damage.
+Spin kunai's infront above and below dealing 5+ATKx5 then shoot them forward dealing 10+ATKx15 damage.
+The top and bottom kunai fire on a delay.
 If an opponent is on the kunais while they are spinning this will hit up to 3 times.
 
 Passive(Cooking Mastery) = No-dim Sword Chips+50

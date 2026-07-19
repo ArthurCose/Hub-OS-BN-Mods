@@ -69,7 +69,7 @@ local function find_bomb_target_tile(team, x)
 
     local contains_opponent = false
     test_tile:find_characters(function(c)
-      if c:hittable() and c:team() ~= team then
+      if c:hittable() and (c:team() ~= team or team == Team.Other) then
         contains_opponent = true
       end
       return false
@@ -111,7 +111,7 @@ kero_kero_bomb.target_tile_func = function(user)
     for y = 0, Field.height() do
       local tile = Field.tile_at(x, y)
 
-      if tile and tile:team() ~= team and not tile:is_edge() then
+      if tile and (tile:team() ~= team or team == Team.Other) and not tile:is_edge() then
         has_opponent_tile = true
       end
     end
@@ -133,7 +133,7 @@ local function create_throw_kero_kero_action(player)
   local team = player:team()
   local direction = player:facing()
   local hit_props = HitProps.new(
-    player:attack_level() * 20,
+    player:attack_level() * 20 + 60,
     Hit.Flinch | Hit.Flash,
     Element.Aqua
   )

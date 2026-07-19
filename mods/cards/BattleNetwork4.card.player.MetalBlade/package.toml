@@ -1,0 +1,20 @@
+[package]
+category = "card"
+id = "BattleNetwork4.card.player.MetalBlade"
+name = "MetalBld"
+long_name = "MetalBlade"
+description = "Toss MetalBld at oppnt"
+long_description = """
+The user throws a guard-piercing Metal Blade that acts like a Boomer chip when used on the top or bottom rows, and acts as a standard forward-moving projectile when used in the center row.
+"""
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["*"]
+element = "sword"
+damage = 70
+limit = 2
+hidden = true
+hit_flags = ["Flinch", "Flash", "PierceGuard"]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]

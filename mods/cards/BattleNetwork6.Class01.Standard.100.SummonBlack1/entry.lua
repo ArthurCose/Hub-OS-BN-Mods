@@ -82,7 +82,7 @@ function card_init(user, props)
 
 					local check_tile = c:get_tile(away, 1)
 
-					if not check_tile or #check_tile:find_obstacles(function() return true end) > 0 then
+					if not check_tile or check_tile:is_reserved() then
 						return false
 					end
 

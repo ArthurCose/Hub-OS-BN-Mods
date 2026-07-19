@@ -1,0 +1,23 @@
+[package]
+category = "card"
+id = "BattleNetworkPoN.ProgramAdvance.025.RatMarch"
+name = "RatMarch"
+icon_texture_path = "icon.png"
+damage = 100
+class = "recipe"
+time_freeze = false
+element = "cursor"
+description = "Hit 6x, join the rat party"
+long_description = "Throw six rattons in a row."
+recipes = [
+  { mix = [
+    { name = "Ratton1" },
+    { name = "Ratton2" },
+    { name = "Ratton3" },
+  ], ordered = true }
+]
+hit_flags = ["Flinch"]
+tags = ["PROGRAM_ADVANCE"]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]

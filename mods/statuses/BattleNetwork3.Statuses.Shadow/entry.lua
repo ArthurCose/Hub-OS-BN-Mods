@@ -20,7 +20,7 @@ function status_init(status)
     -- Require Sword element to pierce.
     shadow_rule.element_weaknesses = { Element.Sword }
 
-    shadow_rule.hit_weaknesses = { Hit.Drain }
+    shadow_rule.hit_weaknesses = Hit.Drain
 
     component.on_update_func = function()
         sprite:set_color(color)

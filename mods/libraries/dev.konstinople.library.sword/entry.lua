@@ -166,6 +166,8 @@ local function build_attachments(self, action, state, user)
   if not self._use_hand then
     create_blade(self, hilt or action, user)
   end
+
+  return hilt
 end
 
 ---@param user Entity
@@ -193,14 +195,20 @@ function Sword:create_action_step(action, spell_callback)
     local user = action:owner()
     local state = resolve_state(self, user)
 
+    local hilt
+
     local animation = user:animation()
     animation:set_state(state, self._user_frame_data)
     animation:on_frame(self._spell_frame_index, spell_callback)
     animation:on_frame(2, function()
-      build_attachments(self, action, state, user)
+      hilt = build_attachments(self, action, state, user)
     end)
 
     local cleanup = function()
+      if hilt then
+        action:remove_attachment(hilt)
+      end
+
       step:complete_step()
     end
 
