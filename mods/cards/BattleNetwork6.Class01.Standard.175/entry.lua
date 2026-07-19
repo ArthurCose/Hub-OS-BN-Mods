@@ -16,7 +16,7 @@ function card_init(user)
   action.on_execute_func = function()
     -- Keep gauge consistent when changing times.
     local match_time = math.floor(256 * TurnGauge.progress())
-    TurnGauge.set_max_time(256)
+    TurnGauge.set_max_time(256, 1024)
     TurnGauge.set_time(match_time)
 
     -- reset animation
