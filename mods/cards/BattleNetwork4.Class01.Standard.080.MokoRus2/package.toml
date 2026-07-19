@@ -2,18 +2,17 @@
 category = "card"
 id = "BattleNetwork4.Class01.Standard.080.MokoRus2"
 name = "MokoRus2"
+long_name = "MokoRush2"
+description = "3 Molokos charge the enemy"
+long_description = "Three Molokos will run down the field from right to left in a random order. They will disappear on contact with a hole."
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["G", "K", "U"]
 damage = 110
-time_freeze = false
 element = "none"
-description = "3 Molokos charge the enemy"
-long_description = "Three Molokos will run down the field from right to left in a random order. They will disappear on contact with a hole."
-can_boost = true
 card_class = "standard"
 limit = 4
 hit_flags = ["Flinch", "Drag"]
 
 [dependencies]
-libraries = ["BattleNetwork.Assets"]
+libraries = ["BattleNetwork.Assets", "dev.konstinople.library.sword"]
