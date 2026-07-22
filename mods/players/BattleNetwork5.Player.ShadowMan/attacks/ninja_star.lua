@@ -74,11 +74,11 @@ local function create_shuriken_spell(user, hit_props, target_tile)
     else
       local tile = spell:current_tile()
 
+      tile:attack_entities(spell)
+
       if not tile:is_walkable() then
         spell:erase()
       else
-        tile:attack_entities(spell)
-
         spell.on_update_func = nil
 
         spell_anim:set_state("SHINE")

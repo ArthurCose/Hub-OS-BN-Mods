@@ -21,6 +21,7 @@ health = 1000
 element = "Wind"
 emotions_texture_path = "emotions.png"
 emotions_animation_path = "emotions.animation"
+emblem_texture_path = "emblem.png"
 
 [dependencies]
 cards = [

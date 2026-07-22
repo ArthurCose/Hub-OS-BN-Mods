@@ -6,7 +6,7 @@ local PanelStepLib = require("dev.konstinople.library.panel_step")
 
 local FIXED_CARD_ID = "BattleNetwork6.Class06.Fixed.003.Gregar"
 
-local CHARGE_TIMING = { 95, 85, 75, 70, 65 }
+local CHARGE_TIMING = { 100, 90, 80, 75, 70 }
 
 local KUNAI_TEXTURE = bn_assets.load_texture("bn6_kunai.png")
 local KUNAI_ANIMATION_PATH = bn_assets.fetch_animation_path("bn6_kunai.animation")
@@ -45,7 +45,7 @@ function player_init(player)
     action.on_execute_func = function()
       Resources.play_audio(SPIN_KUNAI_SFX)
 
-      local function spawn_kunai(tile)
+      local function spawn_kunai(tile, delay)
         if not tile or tile:is_edge() then
           return
         end
@@ -56,6 +56,13 @@ function player_init(player)
         spell:set_shadow(KUNAI_SHADOW)
         spell:set_elevation(20)
 
+        spell:set_hit_props(HitProps.new(
+          5 * player:attack_level() + 5,
+          Hit.Flinch,
+          Element.Sword,
+          player:context()
+        ))
+
         local spell_anim = spell:animation()
         spell_anim:load(KUNAI_ANIMATION_PATH)
         spell_anim:set_state("SPIN")
@@ -65,11 +72,11 @@ function player_init(player)
 
         local loops = 0
         spell_anim:on_frame(6, function()
-          if loops == 1 then
+          if loops == delay then
             spell_anim:set_state("POINT")
 
             spell:set_hit_props(HitProps.new(
-              10 * player:attack_level() + 10,
+              10 * player:attack_level() + 15,
               Hit.Flinch | Hit.Flash,
               Element.Sword,
               player:context()
@@ -77,16 +84,8 @@ function player_init(player)
           end
 
           spell:attack_tile()
-
-          loops = loops + 1
+          if loops ~= delay then loops = loops + 1 end
         end)
-
-        spell:set_hit_props(HitProps.new(
-          5 * player:attack_level() + 15,
-          Hit.Flinch,
-          Element.Sword,
-          player:context()
-        ))
 
         spell.on_spawn_func = function()
           spell:attack_tile()
@@ -94,17 +93,18 @@ function player_init(player)
 
         local time = 0
         spell.on_update_func = function()
-          time = time + 1
-
-          if loops == 2 then
-            spell:attack_tile()
+          if loops == delay then
+            time = time + 1
           end
 
           if time < 35 then
             return
           elseif time == 35 then
-            Resources.play_audio(THROW_KUNAI_SFX, AudioBehavior.NoOverlap)
+            Resources.play_audio(THROW_KUNAI_SFX)
           end
+
+          spell:attack_tile()
+
 
           if spell:is_moving() then
             return
@@ -121,7 +121,7 @@ function player_init(player)
         end
 
         spell.on_collision_func = function()
-          if loops == 2 then
+          if time >= 35 then
             spell:delete()
           end
         end
@@ -130,9 +130,14 @@ function player_init(player)
       end
 
       local facing = player:facing()
-      spawn_kunai(player:get_tile(facing, 1))
-      spawn_kunai(player:get_tile(Direction.Up, 1))
-      spawn_kunai(player:get_tile(Direction.Down, 1))
+      local rng = math.random(2,3)
+      spawn_kunai(player:get_tile(facing, 1), 1)
+      spawn_kunai(player:get_tile(Direction.Up, 1), rng)
+      if rng == 2 then
+        spawn_kunai(player:get_tile(Direction.Down, 1), 3)
+      else
+        spawn_kunai(player:get_tile(Direction.Down, 1), 2)
+      end
     end
 
     return action

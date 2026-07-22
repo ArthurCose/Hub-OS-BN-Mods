@@ -57,11 +57,11 @@ local function create_shuriken_spell(user, hit_props)
       local tile = spell:current_tile()
       spell:set_tile_highlight(Highlight.None)
 
+      tile:attack_entities(spell)
+
       if not tile:is_walkable() then
         spell:erase()
       else
-        tile:attack_entities(spell)
-
         spell.on_update_func = nil
 
         spell_anim:set_state("SHINE")
@@ -175,6 +175,10 @@ local function create_generator(owner)
   return function(hit_props)
     local action = Action.new(owner)
     action:set_lockout(ActionLockout.new_sequence())
+
+    if cooldown > 0 then
+      return action
+    end
 
     local time = 0
     local step = action:create_step()

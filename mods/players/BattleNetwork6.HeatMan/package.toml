@@ -13,6 +13,7 @@ mugshot_texture_path = "mug.png"
 mugshot_animation_path = "mug.animation"
 emotions_texture_path = "emotions.png"
 emotions_animation_path = "emotions.animation"
+emblem_texture_path = "emblem.png"
 
 [dependencies]
 cards = ["BattleNetwork6.Class06.Fixed.001.Gregar"]

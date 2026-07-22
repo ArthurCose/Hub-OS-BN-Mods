@@ -27,8 +27,13 @@ mugshot_animation_path = "mug.animation"
 health = 1000
 emotions_texture_path = "emotions.png"
 emotions_animation_path = "emotions.animation"
+emblem_texture_path = "emblem.png"
 
 [dependencies]
 cards = ["BattleNetwork6.Class06.Fixed.003.Gregar"]
 statuses = ["BattleNetwork6.Statuses.Cage"]
-libraries = ["BattleNetwork.Emotions", "BattleNetwork.Assets", "dev.konstinople.library.panel_step"]
+libraries = [
+  "BattleNetwork.Emotions",
+  "BattleNetwork.Assets",
+  "dev.konstinople.library.panel_step"
+]
