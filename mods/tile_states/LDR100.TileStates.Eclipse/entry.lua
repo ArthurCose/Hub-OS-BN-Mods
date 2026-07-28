@@ -14,7 +14,7 @@ function tile_state_init(custom_state)
 	
     local blind_prop = AuxProp.new()
       :require_negative_tile_interaction()
-      :apply_status(Hit.Blind, 75)
+      :apply_status(Hit.Blind, 30)
     entity:add_aux_prop(blind_prop)
 
     local no_flash_prop = AuxProp.new()

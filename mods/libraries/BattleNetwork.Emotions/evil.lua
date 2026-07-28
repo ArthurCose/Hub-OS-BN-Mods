@@ -80,10 +80,15 @@ local function force_evil(character)
 end
 
 ---Implements the EVIL emotion. Does not implement activation.
----@param player Entity
-function Evil:implement(player)
-  shared.detect_once(player, EMOTION_NAME, function()
-    force_evil(player)
+---@param character Entity
+function Evil:implement(character)
+  if shared.get_emotion(character) == EMOTION_NAME then
+    -- prevent evil from retaining between battles
+    shared.set_emotion(character, "DEFAULT")
+  end
+
+  shared.detect_once(character, EMOTION_NAME, function()
+    force_evil(character)
   end)
 end
 

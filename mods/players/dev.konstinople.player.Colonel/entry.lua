@@ -6,7 +6,7 @@ local EmotionsLib = require("BattleNetwork.Emotions")
 local SwordLib = require("dev.konstinople.library.sword")
 
 local FIXED_CARD_ID = "BattleNetwork5.Class06.Fixed.001.Colonel"
-local CHARGE_TIMING = { 120, 110, 100, 95, 90 }
+local CHARGE_TIMING = { 100, 90, 80, 70, 60 }
 local BLIND_DURATION = 3 * 60
 local BLIND_COOLDOWN = BLIND_DURATION * 2
 
@@ -18,11 +18,6 @@ local DIVIDE_ANIM_PATH = bn_assets.fetch_animation_path("colonel_slashes.animati
 local DIVIDE_SFX = bn_assets.load_audio("cross_slash.ogg")
 
 local CAPE_SFX = bn_assets.load_audio("panelthrow.ogg")
-
-local MISSILE_LAUNCH_SFX = bn_assets.load_audio("cannon.ogg") -- incorrect sfx
-local MISSILE_LAND_SFX = bn_assets.load_audio("explosion_defeatedboss.ogg")
-local EXPLOSION_TEXTURE = bn_assets.load_texture("spell_explosion.png")
-local EXPLOSION_ANIM_PATH = bn_assets.fetch_animation_path("spell_explosion.animation")
 
 local screen_divide = SwordLib.new_sword()
 
@@ -68,7 +63,7 @@ local function create_screen_divide_action(player)
     end)
 
     spell:set_hit_props(HitProps.new(
-      45 + player:attack_level() * 5,
+      70 + player:attack_level() * 10,
       Hit.Flinch | Hit.Flash,
       Element.Sword,
       player:context()

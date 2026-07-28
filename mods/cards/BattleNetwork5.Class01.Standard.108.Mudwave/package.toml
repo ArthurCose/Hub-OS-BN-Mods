@@ -8,7 +8,7 @@ codes = ["D", "N", "W", "*"]
 damage = 170
 time_freeze = false
 element = "wood"
-description = "Summon waves from grass panels!"
+description = "MudWave out of grass pnl"
 long_description = """Attack by summoning up to 3 waves from grass panels! \n
 One from each row!
 """

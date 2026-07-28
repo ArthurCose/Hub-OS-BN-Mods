@@ -1,4 +1,4 @@
-local TIMING = { 6, 4, 3 }
+local TIMING = { 30, 20, 10, 8, 6, 4, 3 }
 
 ---@param augment Augment
 function augment_init(augment)

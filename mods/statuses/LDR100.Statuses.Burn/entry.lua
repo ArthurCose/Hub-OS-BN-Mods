@@ -211,7 +211,8 @@ function spawn_fire(user, spawn_tile, tick)
   local time = tick
   fire.on_update_func = function(self)
     if TurnGauge.frozen() == true then return end
-    if time % 12 == 0 then self:current_tile():attack_entities(self) end
+    if self:current_tile():state() == TileState.Grass then self:current_tile():set_state(TileState.Normal) end
+    if time % 12 == 0 then self:attack_tile() end
     if time <= 0 then self:delete() end
     time = time - 1
   end

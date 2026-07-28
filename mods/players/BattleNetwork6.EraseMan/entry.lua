@@ -61,7 +61,20 @@ function player_init(player)
     -- targetting step
     local cursor_step = action:create_step()
     cursor_step.on_update_func = function()
-      if player:input_has(Input.Pressed.Use) or player:input_has(Input.Pressed.Shoot) then
+      local enemy_spotted = false
+      cursor:current_tile():find_characters(function(c)
+        if c:hittable() and not c:is_team(player) then
+          enemy_spotted = true
+        end
+
+        return false
+      end)
+
+      if
+          enemy_spotted or
+          player:input_has(Input.Pressed.Use) or
+          player:input_has(Input.Pressed.Shoot)
+      then
         local tile = cursor:current_tile()
         cursor:cancel_movement()
         tile:add_entity(cursor)
@@ -152,7 +165,7 @@ function player_init(player)
           end)
 
           spell:set_hit_props(HitProps.new(
-            50 + 20 * player:attack_level(),
+            50 + 20 * math.min(player:attack_level(), 5),
             Hit.Flinch,
             Element.Cursor,
             player:context()

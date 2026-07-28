@@ -135,6 +135,7 @@ function card_init(user, props)
     local action = Action.new(user, "CHARACTER_SHOOT")
     action:set_lockout(ActionLockout.new_animation())
     action:override_animation_frames(FRAMES)
+    user:set_counterable(true)
 
     local ray_of_sun
     action.on_execute_func = function()
@@ -158,6 +159,7 @@ function card_init(user, props)
 
         action:on_anim_frame(2, function()
             local tile = user:get_tile(user:facing(), 2)
+            user:set_counterable (false)
 
             if tile then
                 ray_of_sun = summon_sun(user, props, frame_wait)
@@ -167,10 +169,11 @@ function card_init(user, props)
     end
 
     action.on_action_end_func = function(self)
+        user:set_counterable(false)
         if ray_of_sun and not ray_of_sun:deleted() then
             ray_of_sun:erase()
         end
     end
-
+    
     return action
 end

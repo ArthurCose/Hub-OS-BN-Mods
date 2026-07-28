@@ -22,6 +22,7 @@ local function includes(list, value)
 end
 
 function card_init(user, props)
+	user:set_counterable(true)
 	local action = Action.new(user, "CHARACTER_SHOOT")
 
 	local is_recipe = props.card_class == CardClass.Recipe
@@ -67,6 +68,7 @@ function card_init(user, props)
 
 
 	local function create_projectile()
+		user:set_counterable(false)
 		local spell = Spell.new(user:team())
 
 		spell:set_facing(user:facing())
@@ -221,6 +223,7 @@ function card_init(user, props)
 		buster_anim:set_state("BUSTER", frame_times)
 
 		action.on_animation_end_func = function()
+			user:set_counterable(false)
 			action:end_action()
 		end
 

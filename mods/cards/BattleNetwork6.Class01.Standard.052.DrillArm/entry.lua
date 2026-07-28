@@ -5,7 +5,7 @@ local TEXTURE = bn_assets.load_texture("drill_arm.png")
 local ANIMATION_PATH = bn_assets.fetch_animation_path("drill_arm.animation")
 
 local AUDIO = bn_assets.load_audio("drillarm1.ogg")
-
+local countertimer = 0
 ---@param user Entity
 ---@param hit_props HitProps
 ---@param spells Entity[]
@@ -49,6 +49,7 @@ end
 ---@param user Entity
 ---@param props CardProperties
 function card_init(user, props)
+  user:set_counterable(true)
   local action = Action.new(user, "CHARACTER_SHOOT")
 
   action:override_animation_frames(
@@ -97,6 +98,10 @@ function card_init(user, props)
     local hit_props = HitProps.from_card(props, user:context(), drag)
 
     action.on_update_func = function()
+      countertimer = countertimer + 1
+      if countertimer >= 4 then
+        user:set_counterable(false)
+      end
       if #spells == max_spells then can_attack = false end
 
       if timer % 11 == 0 and can_attack == true then
@@ -105,7 +110,9 @@ function card_init(user, props)
 
       timer = timer + 1
     end
-
+    action.on_action_end_func = function(self)
+      user:set_counterable(false)
+    end
     Resources.play_audio(AUDIO)
   end
 

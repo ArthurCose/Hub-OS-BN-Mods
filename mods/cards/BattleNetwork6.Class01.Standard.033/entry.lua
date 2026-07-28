@@ -22,6 +22,7 @@ function card_init(actor, props)
 	action:set_lockout(ActionLockout.new_animation())
 
 	action.on_execute_func = function(self, user)
+		user:set_counterable(true)
 		local buster = self:create_attachment("BUSTER")
 		local buster_sprite = buster:sprite()
 		buster_sprite:set_texture(buster_texture)
@@ -49,7 +50,9 @@ function card_init(actor, props)
 			end
 		end)
 	end
-
+	action.on_action_end_func = function(self)
+		actor:set_counterable(false)
+	end
 	local cancel_timer = 0
 	action.on_update_func = function()
 		if start_cancel_timer == false then return end
@@ -65,6 +68,7 @@ function card_init(actor, props)
 end
 
 function create_pulse(user, props)
+	user:set_counterable(false)
 	local spell = Spell.new(user:team())
 
 	spell:set_facing(user:facing())

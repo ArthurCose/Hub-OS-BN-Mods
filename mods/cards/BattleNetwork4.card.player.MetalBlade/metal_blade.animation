@@ -1,5 +1,5 @@
 animation state="DEFAULT"
-frame duration="0.1" x="0" y="0" w="41" h="35" originx="19" originy="31"
-frame duration="0.1" x="0" y="35" w="42" h="35" originx="19" originy="31"
-frame duration="0.1" x="0" y="70" w="41" h="35" originx="19" originy="31"
+frame duration="2f" x="0" y="0" w="41" h="35" originx="19" originy="31"
+frame duration="2f" x="0" y="35" w="42" h="35" originx="19" originy="31"
+frame duration="2f" x="0" y="70" w="41" h="35" originx="19" originy="31"
 

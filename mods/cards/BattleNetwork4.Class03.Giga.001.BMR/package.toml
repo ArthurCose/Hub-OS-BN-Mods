@@ -13,7 +13,7 @@ limit = 1
 damage = 600
 card_class = "giga"
 can_boost = false
-description = "Blue moon drains 3 ahead"
+description = "BlueMoon drains 3 ahead"
 long_description = "This chip cannot be boosted. It rains beams down on the opponent, unleashes an uninstall attack 3 ahead, and causes a 3x3 explosion."
 hit_flags = [
     "Flinch",

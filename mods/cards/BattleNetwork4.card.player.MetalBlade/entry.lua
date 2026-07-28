@@ -3,18 +3,19 @@ local spell_texture = Resources.load_texture("metal_blade.png")
 local spell_anim_path = _folder_path .. ("metal_blade.animation")
 local spell_audio = bn_assets.load_audio("boomer.ogg")
 
----@param s string
-local function starts_with(s, substr)
-	return s:sub(1, #substr) == substr
-end
-
 ---@param user Entity
 ---@param props CardProperties
 function card_init(user, props)
 	local action = Action.new(user, "CHARACTER_SWING_HAND")
-	action:override_animation_frames({ { 1, 2 }, { 2, 2 }, { 3, 2 }, { 4, 6 } })
+	action:override_animation_frames({ { 1, 6 }, { 2, 2 }, { 3, 2 }, { 4, 15 } })
 
 	action.on_execute_func = function()
+		user:set_counterable(true)
+	end
+
+	action:on_anim_frame(3, function()
+		user:set_counterable(false)
+
 		local team = user:team()
 		local facing = user:facing()
 
@@ -80,12 +81,6 @@ function card_init(user, props)
 		end
 
 		Field.spawn(spell, user:current_tile())
-
-		user:set_counterable(true)
-	end
-
-	action:on_anim_frame(3, function()
-		user:set_counterable(false)
 	end)
 
 	action.on_action_end_func = function()

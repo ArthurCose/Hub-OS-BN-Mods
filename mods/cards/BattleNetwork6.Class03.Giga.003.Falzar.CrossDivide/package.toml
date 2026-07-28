@@ -1,0 +1,20 @@
+[package]
+category = "card"
+id = "BattleNetwork6.Class03.Giga.003.Falzar.CrossDivide"
+name = "CrossDiv"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["D"]
+damage = 250
+time_freeze = true
+element = "sword"
+description = "Colonel's cross-\nslice!"
+long_description = "Colonel appears and slices in a cross-slash pattern 3 panels ahead, dealing double damage to opponents in the center panel. If the user is in the same row as an opponent, the cross-slash will be centered on their panel."
+card_class = "giga"
+limit = 1
+can_boost = true
+hit_flags = ["Flinch", "Flash"]
+tags = ["BN6", "EXE6"]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets", "BattleNetwork6.Libraries.ChipNavi"]

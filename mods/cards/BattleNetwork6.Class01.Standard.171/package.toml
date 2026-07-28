@@ -12,6 +12,7 @@ description = "Chng all own panel to holy"
 card_class = "standard"
 limit = 1
 can_boost = false
+regular_allowed = false
 tags = ["JUMP:0_0_-1000_-1000", "KARMA: GOOD"]
 
 [dependencies]

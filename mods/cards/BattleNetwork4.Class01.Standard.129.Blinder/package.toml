@@ -1,0 +1,18 @@
+[package]
+category = "card"
+id = "BattleNetwork4.Class01.Standard.129.Blinder"
+name = "Blinder"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["*"]
+damage = 0
+time_freeze = true
+element = "none"
+description = "Blinds enemy w/ light"
+card_class = "standard"
+limit = 3
+can_boost = false
+hit_flags = ["Blind", "PierceInvis"]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]

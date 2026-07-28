@@ -10,13 +10,15 @@ local AUDIO = bn_helpers.load_audio("tankcannon_fire.ogg")
 local IMPACT_AUDIO = bn_helpers.load_audio("tankcannon_blast.ogg")
 
 local frame_data = ({ { 1, 37 } })
-
+--using special counter timing for this so this chip is not complete garbage
+local countertimer = 0
 function card_init(actor, props)
 	local action = Action.new(actor, "CHARACTER_SHOOT")
 	action:override_animation_frames(frame_data)
 	action:set_lockout(ActionLockout.new_animation())
 
 	action.on_execute_func = function(self, user)
+		user:set_counterable(true)
 		local buster = self:create_attachment("BUSTER")
 		local buster_sprite = buster:sprite()
 		buster_sprite:set_texture(TANKCAN_TEXTURE)
@@ -30,7 +32,7 @@ function card_init(actor, props)
 
 		buster_anim:on_frame(4, function()
 			local blast = create_attack(user, props)
-
+			actor:set_counterable(false)
 
 			Field.spawn(blast, actor:get_tile(actor:facing(), 1))
 			Field.shake(10, 0.5 * 60)
@@ -49,10 +51,18 @@ function card_init(actor, props)
 		buster_anim:on_frame(9, function()
 			actor:set_offset(0, 0)
 		end)
+		action.on_update_func = function()
+			countertimer = countertimer + 1
+			if countertimer >= 14 then
+				actor:set_counterable(false)
+			end
+	
+		end
 	end
 
 	action.on_action_end_func = function(self)
 		actor:set_offset(0, 0)
+		actor:set_counterable(false)
 	end
 
 	return action

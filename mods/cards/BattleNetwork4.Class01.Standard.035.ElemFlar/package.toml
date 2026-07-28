@@ -5,7 +5,7 @@ name = "ElemFlar"
 damage = 100
 time_freeze = false
 element = "fire"
-description = "Shoot a flame of fire forwards 3 squares! Whole row when on ice panel!"
+description = "3-sq atk Powerful on lava!"
 long_description = """
 Shoot a flame of fire 3 tiles forwards that hits 2 times! Standing on a
 lava panel transforms this attack to extend down the entire row!

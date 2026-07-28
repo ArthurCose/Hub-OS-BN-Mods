@@ -1,6 +1,7 @@
 [package]
 category = "card"
-id = "BattleNetwork4.Class01.Standard.036.ElemLeaf"
+id = "BattleNetwork4.Class01.Standard.037.ElemLeaf"
+past_ids = ["BattleNetwork4.Class01.Standard.036.ElemLeaf"]
 name = "ElemLeaf"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
@@ -8,7 +9,7 @@ codes = ["C","D","I"]
 damage = 80
 time_freeze = false
 element = "wood"
-description = "Shoot a flame of grass forwards 3 squares! Whole row when on grass pane!"
+description = "3-sq atk Powerful on grass!"
 long_description = """
 Shoot a flame of grass 3 tiles forwards that hits 2 times! Standing on a
 grass panel transforms this attack to extend down the entire row!

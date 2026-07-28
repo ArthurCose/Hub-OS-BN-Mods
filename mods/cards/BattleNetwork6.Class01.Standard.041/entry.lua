@@ -31,6 +31,7 @@ local direction_tests = {
 ---@param user Entity
 ---@param props CardProperties
 local function spawn_bees(user, props)
+  user:set_counterable(false)
   local spawn_tile = user:get_tile(user:facing(), 1)
 
   if not spawn_tile then
@@ -203,6 +204,7 @@ end
 ---@param user Entity
 ---@param props CardProperties
 function card_init(user, props)
+  user:set_counterable(true)
   local action = Action.new(user, "CHARACTER_SHOOT")
   action:override_animation_frames({ { 1, 36 } })
 
@@ -275,6 +277,7 @@ function card_init(user, props)
   end
 
   action.on_action_end_func = function()
+    user:set_counterable(false)
     if defense_rule then
       user:remove_defense_rule(defense_rule)
     end

@@ -21,6 +21,7 @@ end
 ---@param user Entity
 ---@param hit_props HitProps
 local function create_shot(user, hit_props)
+  user:set_counterable(false)
   local spell = Spell.new(user:team())
   spell:set_texture(SHOT_TEXTURE)
   spell:set_facing(user:facing())
@@ -166,6 +167,7 @@ end
 ---@param user Entity
 ---@param props CardProperties
 function card_init(user, props)
+  user:set_counterable(true)
   local action = Action.new(user, "CHARACTER_SHOOT")
   action:override_animation_frames(frame_data)
 
@@ -203,6 +205,7 @@ function card_init(user, props)
   end
 
   action.on_action_end_func = function()
+    user:set_counterable(false)
     if cursor then
       cursor:delete()
     end

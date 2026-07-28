@@ -311,6 +311,8 @@ function Bomb:create_action(user, spell_callback)
       Resources.play_audio(self._execute_sfx)
     end
 
+    user:set_counterable(true)
+
     -- create and spawn bomb
     bomb = create_bomb(self)
     bomb:set_facing(user:facing())
@@ -335,6 +337,8 @@ function Bomb:create_action(user, spell_callback)
       end
 
       if i == synced_frames then
+        user:set_counterable(false)
+
         -- release the bomb and play the animation
         if self.swap_bomb_func then
           -- swap the bomb
@@ -401,6 +405,7 @@ function Bomb:create_action(user, spell_callback)
 
   action.on_action_end_func = function()
     cancelled = true
+    user:set_counterable(false)
   end
 
   return action

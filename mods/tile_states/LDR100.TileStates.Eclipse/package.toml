@@ -6,4 +6,4 @@ state_name = "Eclipse"
 texture_path = "texture.png"
 animation_path = "animation.animation"
 max_lifetime = 540
-description = "Inflicts Blind (75f) and removes flashing while on this panel. Drain and invis piercing attacks deal an extra 25% more damage. Lasts for 540f"
+description = "Inflicts Blind (30f) and removes flashing while on this panel. Drain and invis piercing attacks deal an extra 25% more damage. Lasts for 540f"

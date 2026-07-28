@@ -66,6 +66,10 @@ Must be required as a Dependency under the 'libraries' section in a mod's packag
         ∙ Shouldn't be needed for regular usage. Only use if you know what you're doing.
     ∙ set_defense_rule(defense_rule)
         ∙ Sets a custom Defense Rule for the Barrier or Aura to use.
+    ∙ set_on_hit_func(function(defense, attacker, defender, hit_props))
+        ∙ Sets a function that runs when the Barrier or Aura is struck by an attack.
+        ∙ The function will not trigger against weaknesses.
+        ∙ Useful for things like LeafShield, which heals the user on being struck by non-Fire attacks.
     ∙ get_owner()
         ∙ Returns the entity that the defense is registered to.
     ∙ set_blocks_damage_on_destruction(boolean)

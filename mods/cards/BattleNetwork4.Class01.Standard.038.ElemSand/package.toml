@@ -8,7 +8,7 @@ codes = ["A","L","S","*"]
 damage = 100
 time_freeze = false
 element = "none"
-description = "Shoot a flame of sand forwards 3 squares! Whole row when on sand pane!"
+description = "3-sq atk Powerful on sand!"
 long_description = """
 Shoot a flame of sand 3 tiles forwards that hits 2 times! Standing on a
 sand panel transforms this attack to extend down the entire row!

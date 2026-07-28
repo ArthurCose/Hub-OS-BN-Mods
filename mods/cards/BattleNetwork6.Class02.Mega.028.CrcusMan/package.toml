@@ -14,7 +14,7 @@ damage = 30
 card_class = "mega"
 can_boost = true
 description = "Capture enmy in a ash attck"
-long_description = "Automatically changes attacks based on enemy position. Against enemies 3 squares ahead: 6 hits of Groom Cage with PierceInvis. Against enemies in the same column: Releases 3 Fearing. Against all other enemies: Attacks once with Happy Clap."
+long_description = "Automatically changes attacks based on enemy position. Against enemies 3 squares ahead: 6 hits of Gloom Cage with PierceInvis. Against enemies in the same column: Releases 3 Fearing. Against all other enemies: Attacks once with Happy Clap."
 hit_flags = [
     "Flinch",
     "Flash",

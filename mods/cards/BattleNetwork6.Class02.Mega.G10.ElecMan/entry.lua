@@ -179,10 +179,10 @@ function card_init(user, props)
                         end
 
                         local enemy_list = Field.find_characters(function(ch)
-                            return ch:team() ~= user:team() and in_range(ch)
+                            return not user:is_team(ch) and in_range(ch)
                         end)
                         local obstacle_list = Field.find_obstacles(function(ob)
-                            return ob:team() ~= user:team() and in_range(ob)
+                            return ob:owner() ~= nil and not user:is_team(ob) and in_range(ob)
                         end)
 
                         -- no enemies seen: shorten remaining loop to 40f

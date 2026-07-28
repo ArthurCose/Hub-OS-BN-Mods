@@ -13,6 +13,7 @@ local IMPACT_AUDIO = bn_assets.load_audio("explosion_defeatedboss.ogg")
 ---@param user Entity
 ---@param props CardProperties
 function card_init(user, props)
+  user:set_counterable(true)
   local action = Action.new(user, "CHARACTER_SHOOT")
   action:override_animation_frames({ { 1, 24 } })
 
@@ -151,6 +152,7 @@ function card_init(user, props)
     end
 
     buster_animation:on_frame(3, function()
+      user:set_counterable(false)
       log_logic()
 
       logs = logs + 1
@@ -162,6 +164,8 @@ function card_init(user, props)
       logs = logs + 1
     end)
   end
-
+  action.on_action_end_func = function(self)
+    user:set_counterable(false)
+  end
   return action
 end

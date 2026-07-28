@@ -94,12 +94,12 @@ function card_init(actor, props)
 	action:set_lockout(ActionLockout.new_animation())
 
 	action.on_execute_func = function(self, user)
+		user:set_counterable(true)
 		local buster = self:create_attachment("BUSTER")
 		local buster_sprite = buster:sprite()
 		buster_sprite:set_texture(BUSTER_TEXTURE)
 		buster_sprite:set_layer(-1)
 		buster_sprite:use_root_shader()
-
 		local buster_anim = buster:animation()
 		buster_anim:load(BUSTER_ANIM_PATH)
 		buster_anim:set_state("DEFAULT")
@@ -111,6 +111,11 @@ function card_init(actor, props)
 			Field.spawn(spell, tile)
 		end
 	end
-
+	action:on_anim_frame(4, function()
+		actor:set_counterable(false)
+	end)
+	action.on_action_end_func = function()
+		actor:set_counterable(false)
+	end
 	return action
 end

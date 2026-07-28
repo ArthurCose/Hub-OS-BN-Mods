@@ -188,12 +188,23 @@ function BarrierLib:set_defense_rule(defense_rule)
   self._defense_rule = defense_rule
 end
 
+function BarrierLib:on_hit(defense, attacker, defender, hit_props)
+  if self._on_hit_func == nil then return end
+  self._on_hit_func(defense, attacker, defender, hit_props)
+end
+
+function BarrierLib:set_on_hit_func(fun)
+  self._on_hit_func = fun
+end
+
 function BarrierLib:set_default_defense_barrier()
   self._defense_rule.defense_func = function(defense, attacker, defender, hit_props)
     if shared_weakness_check(self, hit_props) then
       if self:blocks_damage_on_weakness_hit() == true then defense:block_damage() end
       return
     end
+
+    self:on_hit(defense, attacker, defender, hit_props)
 
     self._health = math.max(0, self._health - hit_props.damage)
 

@@ -69,7 +69,7 @@ local function create_flame_spell(user, props)
         local tile = self:current_tile()
         if tile:state() == TileState.Cracked then
             tile:set_state(TileState.Broken)
-        elseif tile:can_set_state(TileState.Cracked) then
+        else
             tile:set_state(TileState.Cracked)
         end
         self:erase()
@@ -80,10 +80,7 @@ end
 
 local function despawn_flame(flame)
     -- Do nothing if the flame never appeared.
-    if flame:spawned() then
-        flame:erase()
-        return
-    end
+    if not flame:spawned() then return end
 
     -- Change the animation and delete on completion.
     local anim = flame:animation()
@@ -106,6 +103,7 @@ function card_init(actor, props)
     local flame1, flame2, flame3
 
     action.on_execute_func = function(self, user)
+        user:set_counterable(true)
         local self_tile = user:current_tile()
         local facing = user:facing()
 
@@ -154,6 +152,7 @@ function card_init(actor, props)
             time = time + 1
 
             if time == 5 then
+                actor:set_counterable(false)
                 if #tile_array > 1 then
                     -- queue spawn frame 5, should appear frame 6
                     Field.spawn(flame2, tile_array[2])
@@ -173,6 +172,7 @@ function card_init(actor, props)
         end
     end
     action.on_action_end_func = function(self)
+        actor:set_counterable(false)
         if not flame1:deleted() then flame1:erase() end
         if not flame2:deleted() then flame2:erase() end
         if not flame3:deleted() then flame3:erase() end

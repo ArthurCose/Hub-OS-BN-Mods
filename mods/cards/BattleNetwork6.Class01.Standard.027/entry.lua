@@ -17,6 +17,7 @@ Sword:use_hand()
 
 ---@param user Entity
 local function create_star(user, hit_props)
+  user:set_counterable(false)
   local spell = Spell.new(user:team())
   spell:set_texture(TEXTURE)
   spell:set_facing(user:facing())
@@ -148,7 +149,9 @@ end
 ---@param user Entity
 ---@param props CardProperties
 function card_init(user, props)
+  user:set_counterable(true)
   return Sword:create_action(user, function()
+    user:set_counterable(false)
     local tile = user:get_tile(user:facing(), 1)
 
     if tile then
