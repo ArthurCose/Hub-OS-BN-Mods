@@ -3,13 +3,13 @@ category = "card"
 id = "BattleNetwork6.Class01.Standard.071"
 name = "WideSwrd"
 long_name = "WideSword"
+description = "Cuts enmy in front! Range: 3"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["H", "L", "S", "*"]
 damage = 80
-hit_flags = ["Flinch", "Flash"]
 element = "sword"
-description = "Cuts enmy in front! Range: 3"
+hit_flags = ["Flinch", "Flash"]
 limit = 5
 tags = ["JUMP:-1_-1_-1_1"]
 

@@ -31,9 +31,9 @@ function card_init(user, props)
 		spell:set_facing(facing)
 		spell:set_hit_props(hit_props)
 
-		spell.on_update_func = function(self)
-			self:current_tile():attack_entities(self)
-			self:erase()
+		spell.on_update_func = function(spell)
+			spell:attack_tile()
+			spell:erase()
 		end
 
 		Field.spawn(spell, tile)

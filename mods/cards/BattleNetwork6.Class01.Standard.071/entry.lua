@@ -12,19 +12,7 @@ local SLASH_ANIM_PATH = bn_assets.fetch_animation_path("sword_slashes.animation"
 local AUDIO = bn_assets.load_audio("sword.ogg")
 
 ---@param user Entity
-function card_init(user, props)
-	return sword:create_action(user, function()
-		spawn_artifact(user, "WIDE")
-		create_spell(user, props, 1, -1)
-		create_spell(user, props, 1, 0)
-		create_spell(user, props, 1, 1)
-
-		Resources.play_audio(AUDIO)
-	end)
-end
-
----@param user Entity
-function create_spell(user, props, x_offset, y_offset)
+local function create_spell(user, props, x_offset, y_offset)
 	local h_tile = user:get_tile(user:facing(), x_offset)
 	if not h_tile then return end
 	local tile = h_tile:get_tile(Direction.Down, y_offset)
@@ -52,15 +40,16 @@ function create_spell(user, props, x_offset, y_offset)
 end
 
 ---@param user Entity
-function spawn_artifact(user, state)
+local function spawn_artifact(user, state)
 	local tile = user:get_tile(user:facing(), 1)
 	if not tile then return end
 
 	-- using spell to avoid weird time freeze quirks
 	local fx = Spell.new()
 	fx:set_facing(user:facing())
-	local anim = fx:animation()
 	fx:set_texture(SLASH_TEXTURE)
+
+	local anim = fx:animation()
 	anim:load(SLASH_ANIM_PATH)
 	anim:set_state(state)
 	anim:on_complete(function()
@@ -68,4 +57,16 @@ function spawn_artifact(user, state)
 	end)
 
 	Field.spawn(fx, tile)
+end
+
+---@param user Entity
+function card_init(user, props)
+	return sword:create_action(user, function()
+		spawn_artifact(user, "WIDE")
+		create_spell(user, props, 1, -1)
+		create_spell(user, props, 1, 0)
+		create_spell(user, props, 1, 1)
+
+		Resources.play_audio(AUDIO)
+	end)
 end

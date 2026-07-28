@@ -4,21 +4,16 @@ local BUSTER_TEXTURE = bn_assets.load_texture("spread_buster.png")
 local BUSTER_ANIM_PATH = bn_assets.fetch_animation_path("spread_buster.animation")
 local BURST_TEXTURE = bn_assets.load_texture("spread_impact.png")
 local BURST_ANIM_PATH = bn_assets.fetch_animation_path("spread_impact.animation")
-local AUDIO = bn_assets.load_audio("spreader.ogg")
+local SFX = bn_assets.load_audio("spreader.ogg")
 
-local function create_attack(user, props)
-	local spell = Spell.new(user:team())
+---@param user Entity
+---@param hit_props HitProps
+local function create_attack(user, hit_props)
 	local direction = user:facing()
 
+	local spell = Spell.new(user:team())
 	spell:set_facing(direction)
-
-	spell:set_hit_props(
-		HitProps.from_card(
-			props,
-			user:context(),
-			Drag.None
-		)
-	)
+	spell:set_hit_props(hit_props)
 
 	spell.on_update_func = function()
 		spell:attack_tile()
@@ -55,18 +50,21 @@ local function create_attack(user, props)
 				goto continue
 			end
 
-			local fx = Artifact.new()
-			fx:set_texture(BURST_TEXTURE)
-			fx:animation():load(BURST_ANIM_PATH)
-			fx:animation():set_state("DEFAULT")
-			fx:animation():on_complete(function()
-				fx:erase()
+			local burst = Artifact.new()
+			burst:set_texture(BURST_TEXTURE)
+
+			local burst_anim = burst:animation()
+			burst_anim:load(BURST_ANIM_PATH)
+			burst_anim:set_state("DEFAULT")
+			burst_anim:on_complete(function()
+				burst:erase()
 			end)
 
-			fx:set_elevation(8.0)
+			burst:set_elevation(8.0)
 
-			Field.spawn(fx, spawn_tile)
+			Field.spawn(burst, spawn_tile)
 
+			-- hit side tiles, avoid hitting the center tile twice
 			if spawn_tile ~= tile then
 				spell:attack_tile(spawn_tile)
 			end
@@ -77,29 +75,21 @@ local function create_attack(user, props)
 		spell:delete()
 	end
 
-	Resources.play_audio(AUDIO)
-
 	return spell
 end
 
+function card_init(user, props)
+	local action = Action.new(user, "CHARACTER_SHOOT")
+	action:override_animation_frames({
+		{ 1, 1 },
+		{ 2, 2 },
+		{ 3, 1 },
+		{ 4, 16 }
+	})
 
-function card_init(actor, props)
-	local action = Action.new(actor, "CHARACTER_SHOOT")
-
-	action:override_animation_frames(
-		{
-			{ 1, 1 },
-			{ 2, 2 },
-			{ 3, 1 },
-			{ 4, 16 }
-		}
-	)
-
-	action:set_lockout(ActionLockout.new_animation())
-
-	action.on_execute_func = function(self, user)
+	action.on_execute_func = function()
 		-- buster
-		local buster = self:create_attachment("BUSTER")
+		local buster = action:create_attachment("BUSTER")
 		local buster_sprite = buster:sprite()
 		buster_sprite:set_texture(user:texture())
 		buster_sprite:set_layer(-2)
@@ -120,10 +110,12 @@ function card_init(actor, props)
 		flare_anim:set_state("FLARE")
 
 		-- spawn attack
-		self:on_anim_frame(2, function()
+		action:on_anim_frame(2, function()
 			local tile = user:get_tile(user:facing(), 1)
 
 			if tile then
+				Resources.play_audio(SFX)
+
 				local spell = create_attack(user, props)
 				Field.spawn(spell, tile)
 			end
