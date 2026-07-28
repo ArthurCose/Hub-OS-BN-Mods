@@ -51,7 +51,7 @@ function card_init(user, props)
 		spell.on_update_func = function()
 			local tile = spell:current_tile()
 
-			if tile:state() ~= TileState.Grass then
+			if tile:state() ~= TileState.Grass and tile:state() ~= TileState.Broken then
 				tile:set_state(TileState.Grass)
 			end
 

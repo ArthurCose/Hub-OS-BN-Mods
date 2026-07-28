@@ -2,19 +2,20 @@
 category = "card"
 id = "BattleNetwork6.Class02.Mega.F12.TomahawkManSP"
 name = "TmhkMan\ue001"
+long_name = "TomahawkMan\ue001"
+description = "Slice 2sq side, 3sq vertical"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["T"]
 damage = 280
-time_freeze = true
 element = "wood"
 secondary_element = "sword"
-description = "Slice 2sq side, 3sq vertical"
 card_class = "Mega"
 limit = 1
+time_freeze = true
 can_boost = true
 hit_flags = ["Flinch"]
-tags = ["BN6", "EXE6", "NAVI"]
+tags = ["NAVI"]
 
 [dependencies]
-libraries = ["BattleNetwork.Assets", "BattleNetwork6.Libraries.ChipNavi"]
+cards = ["BattleNetwork6.Class02.Mega.F10.TomahawkMan"]

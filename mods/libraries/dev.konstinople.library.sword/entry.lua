@@ -178,6 +178,8 @@ function Sword:create_action(user, spell_callback)
   action:override_animation_frames(self._user_frame_data)
 
   action.on_execute_func = function()
+    user:set_counterable(true)
+
     action:on_anim_frame(self._spell_frame_index, function()
       user:set_counterable(false)
       spell_callback()
