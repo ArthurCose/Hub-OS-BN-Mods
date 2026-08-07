@@ -1,0 +1,51 @@
+animation state="IDLE_D"
+frame x="1" y="1" w="35" h="59" originx="18" originy="43" duration="0.1"
+
+animation state="IDLE_U"
+frame x="1" y="1" w="35" h="59" originx="17" originy="43" flipx="1" duration="0.1"
+
+animation state="IDLE_R"
+frame x="1" y="1" w="35" h="59" originx="17" originy="43" flipx="1" duration="0.1"
+
+animation state="IDLE_L"
+frame x="1" y="1" w="35" h="59" originx="18" originy="43" duration="0.1"
+
+animation state="WALK_D"
+frame x="38" y="32" w="40" h="28" originx="11" originy="25" flipx="1" duration="0.1"
+frame x="38" y="1" w="40" h="29" originx="11" originy="25" flipx="1" duration="0.1"
+frame x="80" y="1" w="40" h="28" originx="11" originy="25" flipx="1" duration="0.1"
+
+animation state="WALK_U"
+frame x="38" y="32" w="40" h="28" originx="11" originy="25" duration="0.1"
+frame x="38" y="1" w="40" h="29" originx="11" originy="25" duration="0.1"
+frame x="80" y="1" w="40" h="28" originx="11" originy="25" duration="0.1"
+
+animation state="WALK_R"
+frame x="38" y="32" w="40" h="28" originx="11" originy="25" duration="0.1"
+frame x="38" y="1" w="40" h="29" originx="11" originy="25" duration="0.1"
+frame x="80" y="1" w="40" h="28" originx="11" originy="25" duration="0.1"
+
+animation state="WALK_L"
+frame x="38" y="32" w="40" h="28" originx="11" originy="25" flipx="1" duration="0.1"
+frame x="38" y="1" w="40" h="29" originx="11" originy="25" flipx="1" duration="0.1"
+frame x="80" y="1" w="40" h="28" originx="11" originy="25" flipx="1" duration="0.1"
+
+animation state="RUN_D"
+frame x="38" y="32" w="40" h="28" originx="11" originy="25" flipx="1" duration="0.1"
+frame x="38" y="1" w="40" h="29" originx="11" originy="25" flipx="1" duration="0.1"
+frame x="80" y="1" w="40" h="28" originx="11" originy="25" flipx="1" duration="0.1"
+
+animation state="RUN_U"
+frame x="38" y="32" w="40" h="28" originx="11" originy="25" duration="0.1"
+frame x="38" y="1" w="40" h="29" originx="11" originy="25" duration="0.1"
+frame x="80" y="1" w="40" h="28" originx="11" originy="25" duration="0.1"
+
+animation state="RUN_R"
+frame x="38" y="32" w="40" h="28" originx="11" originy="25" duration="0.1"
+frame x="38" y="1" w="40" h="29" originx="11" originy="25" duration="0.1"
+frame x="80" y="1" w="40" h="28" originx="11" originy="25" duration="0.1"
+
+animation state="RUN_L"
+frame x="38" y="32" w="40" h="28" originx="11" originy="25" flipx="1" duration="0.1"
+frame x="38" y="1" w="40" h="29" originx="11" originy="25" flipx="1" duration="0.1"
+frame x="80" y="1" w="40" h="28" originx="11" originy="25" flipx="1" duration="0.1"

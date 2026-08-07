@@ -1,0 +1,27 @@
+[package]
+category = "player"
+id = "BattleNetwork3.Player.YamatoMan"
+past_ids = ["JT.player.Yamato.Man", "BattleNetwork3.player.YamatoMan"]
+name = "YamatoMan"
+health = 1300
+description = "Charged Attack = SwordFighter"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+overworld_animation_path = "overworld.animation"
+overworld_texture_path = "overworld.png"
+mugshot_texture_path = "mug.png"
+mugshot_animation_path = "mug.animation"
+emotions_texture_path = "emotions.png"
+emotions_animation_path = "emotions.animation"
+emblem_texture_path = "emblem.png"
+
+[dependencies]
+libraries = [
+  "BattleNetwork.Assets",
+  "BattleNetwork.Emotions",
+  "BattleNetwork.PlayerSkins"
+]
+cards = [
+  "SF3.Class01.Standard.020.02.Illegal.SwordFighter1",
+  "BattleNetwork6.Class03.Giga.004.Falzar.HubBatch"
+]

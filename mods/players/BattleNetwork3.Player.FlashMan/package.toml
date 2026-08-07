@@ -1,0 +1,24 @@
+[package]
+category = "player"
+id = "BattleNetwork3.player.FlashMan"
+past_ids = ["JT.player.Flash.Man", "BattleNetwork3.Player.FlashMan"]
+name = "FlashMan"
+element = "Elec"
+health = 1100
+description = "charge flash bomb/spark arm 1/2,elec elementchip+30atk"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+overworld_animation_path = "overworld.animation"
+overworld_texture_path = "overworld.png"
+mugshot_texture_path = "mug.png"
+mugshot_animation_path = "mug.animation"
+emotions_texture_path = "emotions.png"
+emotions_animation_path = "emotions.animation"
+emblem_texture_path = "emblem.png"
+
+[dependencies]
+libraries = ["BattleNetwork.Emotions", "BattleNetwork.PlayerSkins"]
+cards = [
+  "BattleNetwork6.Class01.Standard.062.FlashBomb1",
+  "dev.delta.card.sparkarm"
+]

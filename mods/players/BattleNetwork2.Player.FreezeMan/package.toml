@@ -1,0 +1,22 @@
+[package]
+category = "player"
+id = "BattleNetwork2.Player.FreezeMan"
+past_ids = ["BattleNetwork2.player.FreezeMan"]
+name = "FreezeMan"
+description = "Charged Attack = freezebmb"
+health = 1000
+element = "Aqua"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+overworld_animation_path = "overworld.animation"
+overworld_texture_path = "overworld.png"
+mugshot_texture_path = "mug.png"
+mugshot_animation_path = "mug.animation"
+emblem_texture_path = "emblem.png"
+emotions_texture_path = "emotions.png"
+emotions_animation_path = "emotions.animation"
+
+[dependencies]
+libraries = ["BattleNetwork.Emotions", "BattleNetwork.PlayerSkins"]
+cards = ["BattleNetwork2.Chip.252.FreezBom", "Tim.chip.mega.06.GlacialRain"]
+augments = ["BattleNetwork6.Program11.FloatShoes"]

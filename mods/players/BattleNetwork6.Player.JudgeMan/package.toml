@@ -1,0 +1,29 @@
+[package]
+category = "player"
+id = "BattleNetwork6.Player.JudgeMan"
+past_ids = ["JT.player.Judge.Man", "BattleNetwork6.Player.Judge.Man"]
+name = "JudgeMan"
+health = 1200
+description = "charge fireburn,golmhit,bubblestar 1/3"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+overworld_animation_path = "overworld.animation"
+overworld_texture_path = "overworld.png"
+mugshot_texture_path = "mug.png"
+mugshot_animation_path = "mug.animation"
+emotions_texture_path = "emotions.png"
+emotions_animation_path = "emotions.animation"
+emblem_texture_path = "emblem.png"
+
+[dependencies]
+libraries = [
+  "BattleNetwork.Assets",
+  "Battle.Helpers",
+  "BattleNetwork.Emotions",
+  "BattleNetwork.PlayerSkins",
+]
+cards = [
+  "BattleNetwork6.Class01.Standard.127",
+  "BattleNetwork6.Class01.Standard.021",
+  "BattleNetwork6.Class01.Standard.027"
+]

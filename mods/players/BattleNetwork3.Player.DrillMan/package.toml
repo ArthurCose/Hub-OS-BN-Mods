@@ -1,0 +1,20 @@
+[package]
+category = "player"
+id = "BattleNetwork3.Player.DrillMan"
+past_ids = ["JT.player.Drill.Man", "BattleNetwork3.player.DrillMan"]
+name = "DrillMan"
+health = 1200
+description = "charge DrillArm/nCharge Break Chip = x2"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+overworld_animation_path = "overworld.animation"
+overworld_texture_path = "overworld.png"
+mugshot_texture_path = "mug.png"
+mugshot_animation_path = "mug.animation"
+emotions_texture_path = "emotions.png"
+emotions_animation_path = "emotions.animation"
+emblem_texture_path = "emblem.png"
+
+[dependencies]
+libraries = ["BattleNetwork.Emotions", "BattleNetwork.PlayerSkins"]
+cards = ["BattleNetwork6.Class01.Standard.052.DrillArm"]

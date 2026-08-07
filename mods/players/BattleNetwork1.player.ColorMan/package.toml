@@ -1,8 +1,8 @@
 [package]
 category = "player"
-id = "BattleNetwork1.player.ColorMan"
-past_ids = ["JT.player.Color.Man"]
-name = "Color Man"
+id = "BattleNetwork1.Player.ColorMan"
+past_ids = ["JT.player.Color.Man", "BattleNetwork1.player.ColorMan"]
+name = "ColorMan"
 health = 1000
 description = "charge FireTower,AquaTower 1/2,fire/aqua elementchip+30atk"
 icon_texture_path = "icon.png"
@@ -16,5 +16,8 @@ emotions_animation_path = "emotions.animation"
 emblem_texture_path = "emblem.png"
 
 [dependencies]
-libraries = ["BattleNetwork.Assets", "Battle.Helpers", "BattleNetwork.Emotions"]
-cards = ["BattleNetwork1.Class01.Standard.026.FireTower", "BattleNetwork1.Class01.Standard.027.AquaTower"]
+libraries = ["BattleNetwork.Emotions", "BattleNetwork.PlayerSkins"]
+cards = [
+  "BattleNetwork1.Class01.Standard.026.FireTower",
+  "BattleNetwork1.Class01.Standard.027.AquaTower"
+]

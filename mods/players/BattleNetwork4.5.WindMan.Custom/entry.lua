@@ -1,10 +1,12 @@
 ---@type BattleNetwork.Emotions
 local EmotionsLib = require("BattleNetwork.Emotions")
+---@type BattleNetwork.PlayerSkins
+local SkinsLib = require("BattleNetwork.PlayerSkins")
+
+local skins = SkinsLib.new_skins()
+skins:add_skin({ texture = Resources.load_texture("battle2.png") })
 
 function player_init(player)
-    -- Set the element of this Navi. An Element determines if they are weak to certain attacks.
-    -- player:set_element(Element.Wind)
-
     -- Set the height of this Navi. This affects the display of the Battle Chip icons in combat.
     player:set_height(70.0)
 
@@ -16,12 +18,6 @@ function player_init(player)
     local AirShot = "BattleNetwork6.Class01.Standard.004"
     local WindRack = "BattleNetwork6.Class01.Standard.079"
 
-    -- Load the image for the Navi's texture.
-    
-
-    -- Save the animation path. Like the Package IDs above, this is not strictly necessary.
-    local base_animation_path = "battle.animation"
-
     -- Create and store the charge effect color.
     -- Storing it as a variable like this is slightly more efficient in some cases,
     -- as sometimes you will change the color, such as when changing forms.
@@ -32,22 +28,18 @@ function player_init(player)
     local special_cooldown = 0
 
     -- Set the texture so that the Navi can appear.
-   local random_type = math.random(1, 3)
-  if random_type == 3 then
-         player:set_texture("battle2.png")
-         player:set_name("WindMnSP")
-    
-    else
-     
-         player:set_texture("battle.png")
-         
-        
-    end
+    player:set_texture("battle.png")
+
+    skins:apply_on_input(player, function(alternate_index)
+        if alternate_index == 1 then
+            player:set_name("WindMan\u{e001}")
+        end
+    end)
 
     -- Set the animation path that the Navi will use by default.
     -- Determines animation state availability.
     -- Without this, the texture would be static and unmoving.
-    player:load_animation(base_animation_path)
+    player:load_animation("battle.animation")
 
     -- Set the color for when a charge shot is ready.
     player:set_fully_charged_color(base_charge_color)
@@ -58,12 +50,6 @@ function player_init(player)
     player:ignore_hole_tiles(true)
 
     -- emotions
-    local base_emotion_texture = Resources.load_texture("emotions.png")
-    local base_emotion_animation_path = "emotions.animation"
-
-    player:set_emotions_texture(base_emotion_texture)
-    player:load_emotions_animation(base_emotion_animation_path)
-
     EmotionsLib.implement_supported_full(player)
 
     player:boost_augment("BattleNetwork6.Program11.FloatShoes", 1)

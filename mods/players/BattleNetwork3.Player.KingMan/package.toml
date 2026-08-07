@@ -1,0 +1,25 @@
+[package]
+category = "player"
+id = "BattleNetwork3.Player.KingMan"
+past_ids = ["JT.player.King.Man", "BattleNetwork3.player.KingMan"]
+name = "KingMan"
+health = 1000
+description = "charge pawn at the first time,rest of it hero sword"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+overworld_animation_path = "overworld.animation"
+overworld_texture_path = "overworld.png"
+mugshot_texture_path = "mug.png"
+mugshot_animation_path = "mug.animation"
+emotions_texture_path = "emotions.png"
+emotions_animation_path = "emotions.animation"
+emblem_texture_path = "emblem.png"
+
+[dependencies]
+libraries = ["BattleNetwork.Emotions", "BattleNetwork.PlayerSkins"]
+cards = [
+  "BattleNetwork3.Class01.Standard.124.Pawn",
+  "BattleNetwork3.Class02.Mega.002",
+  "BattleNetwork6.Class06.Fixed.006",
+  "BattleNetwork6.Class01.Standard.071"
+]

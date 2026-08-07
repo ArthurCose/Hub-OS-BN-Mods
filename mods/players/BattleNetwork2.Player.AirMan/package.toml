@@ -1,0 +1,24 @@
+[package]
+category = "player"
+id = "BattleNetwork2.Player.AirMan"
+past_ids = ["BattleNetwork2.player.AirMan"]
+name = "AirMan"
+description = "Charged Attack = airspin,innative AirShoes,special northwind"
+health = 1000
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+overworld_animation_path = "overworld.animation"
+overworld_texture_path = "overworld.png"
+mugshot_texture_path = "mug.png"
+mugshot_animation_path = "mug.animation"
+emblem_texture_path = "emblem.png"
+emotions_texture_path = "emotions.png"
+emotions_animation_path = "emotions.animation"
+
+[dependencies]
+libraries = ["BattleNetwork.Emotions", "BattleNetwork.PlayerSkins"]
+cards = [
+  "BattleNetwork4.Class01.Standard.130",
+  "BattleNetwork6.Class01.Standard.131"
+]
+augments = ["BattleNetwork6.Program12.AirShoes"]

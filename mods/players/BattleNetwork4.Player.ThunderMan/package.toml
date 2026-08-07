@@ -1,0 +1,44 @@
+[package]
+category = "player"
+id = "BattleNetwork4.Player.ThunderMan"
+past_ids = ["JT.player.Thunder.Man", "BattleNetwork4.player.ThunderMan"]
+name = "ThundrMn"
+long_name = "ThunderMan"
+element = "Elec"
+health = 1000
+description = """
+Charged Attack: VoltTrack (65+ATK*15)
+Elec element only, doesn't inflict paralysis.
+Charge Time: 130f-110f
+
+Passives: 
+Storm Control
+Summon a cloud that encircles the field and inflicts paralysis(60f) on opponents it touches.
+
+Strong Thunder
+Non-Timefreeze elec chips deal +30 damage.
+
+Special: Shaking Clouds [ATKx10] (400f CD)
+Shoot a cloud in a wave motion that inflicts paralysis
+"""
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+overworld_animation_path = "overworld.animation"
+overworld_texture_path = "overworld.png"
+mugshot_texture_path = "mug.png"
+mugshot_animation_path = "mug.animation"
+emotions_texture_path = "emotions.png"
+emotions_animation_path = "emotions.animation"
+emblem_texture_path = "emblem.png"
+
+[dependencies]
+libraries = [
+    "BattleNetwork.Assets",
+    "Battle.Helpers",
+    "BattleNetwork.Emotions",
+    "BattleNetwork.PlayerSkins",
+]
+cards = [
+    "Tim.chip.standard.06.VoltTrack",
+    "BattleNetwork2.player.card.shaking.cloud"
+]
