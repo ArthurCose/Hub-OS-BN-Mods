@@ -1,0 +1,16 @@
+[package]
+category = "status"
+id = "LDR100.Statuses.FrstBite"
+name = "FrostBite Status"
+icon_texture_path = "icon.png"
+flag_name = "FrostLDR"
+description = "Start with 1 stack (300f), gain a stack if you: Take more than 100 damage, Hit with an Aqua element chip, Hit by FrostBite again. Aqua element chips dont cause flashing. Refresh status time. Upon reaching 4 stacks Freeze and take 50 damage. If you get aflicted by freeze during this status refresh the duration and reset the stacks."
+blocks_flags = []
+blocked_by = []
+blocks_actions = false
+blocks_mobility = false
+ailment = true
+durations = [300]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]

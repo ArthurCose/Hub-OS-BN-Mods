@@ -7,10 +7,16 @@ function player_init(player)
     player:set_charge_position(0, -30)
 
     local base_animation_path = "battle.animation"
-    local base_texture = Resources.load_texture("battle.png")
 
     player:load_animation(base_animation_path)
-    player:set_texture(base_texture)
+
+    local random_type = math.random(1, 3)
+    if random_type == 3 then
+        player:set_texture("battle2.png")
+        player:set_name("SrchMnSP")
+    else
+        player:set_texture("battle.png")
+    end
     player:set_fully_charged_color(Color.new(0, 128, 0, 255))
 
     -- emotions

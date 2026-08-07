@@ -1,0 +1,20 @@
+[package]
+category = "player"
+id = "BattleNetwork3.player.DesertMan"
+name = "DesertMan"
+description = "Charged Attack = windwirl,innative setsand"
+health = 1300
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+overworld_animation_path = "overworld.animation"
+overworld_texture_path = "overworld.png"
+mugshot_texture_path = "mug.png"
+mugshot_animation_path = "mug.animation"
+emblem_texture_path = "emblem.png"
+emotions_texture_path = "emotions.png"
+emotions_animation_path = "emotions.animation"
+[dependencies]
+libraries = ["BattleNetwork.Assets", "Battle.Helpers", "BattleNetwork.Emotions"]
+cards = ["dev.delta.card.sandwhirl"]
+tile_states = ["BattleNetwork3.TileStates.Sand"]
+augments = ["BattleNetwork3.Program07.SetSand"]

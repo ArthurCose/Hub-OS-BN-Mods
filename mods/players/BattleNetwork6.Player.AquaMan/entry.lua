@@ -86,7 +86,7 @@ function player_init(player)
       spell_anim:set_state("BLOB")
 
       local hit_props = HitProps.new(
-        20 * player:attack_level() + 20,
+        20 * math.min(player:attack_level(), 5) + 20,
         Hit.Flinch | Hit.Flash | Hit.PierceGround,
         Element.Aqua,
         player:context(),

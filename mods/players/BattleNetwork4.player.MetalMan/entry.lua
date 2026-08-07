@@ -5,6 +5,10 @@ local bn_assets = require("BattleNetwork.Assets")
 ---@type PanelStepLib
 local PanelStepLib = require("dev.konstinople.library.panel_step")
 
+---@type BattleNetwork.PlayerSkins
+local SkinsLib = require("BattleNetwork.PlayerSkins")
+
+
 local PANEL_DESTRUCTION_AUDIO = bn_assets.load_audio("paneldamage.ogg")
 local PANEL_HIT_AUDIO = bn_assets.load_audio("gaia_hammer.ogg")
 local SWAP_SFX = Resources.load_audio("swap_sound.ogg")
@@ -41,6 +45,7 @@ local same_row_lock_on = function(user)
             return false
         end
 
+
         if user:facing() == Direction.Left then
             return tile:x() < user_x
         else
@@ -56,12 +61,21 @@ local same_row_lock_on = function(user)
 end
 panel_step:set_dest_func(same_row_lock_on)
 
+local skins = SkinsLib.new_skins()
+skins:add_skin({ palette = Resources.load_texture("palette2.png") })
 ---@param player Entity
 function player_init(player)
     player:set_height(70.0)
-
+    player:set_texture("battle.png")
+    player:set_palette("palette1.png")
     player:load_animation("battle.animation")
-    player:set_texture(Resources.load_texture("battle.png"))
+
+    skins:apply_on_input(player, function(alternate_index)
+        if alternate_index == 1 then
+            player:set_name("MetalM\u{e001}")
+        end
+    end)
+
     player:set_emotions_texture(Resources.load_texture("emotions.png"))
     player:load_emotions_animation("emotions.animation")
     player:set_emotion("NORMAL")

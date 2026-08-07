@@ -1,20 +1,15 @@
-local battle_helpers = require("Battle.Helpers")
+---@type BattleNetwork.Assets
 local bn_assets = require("BattleNetwork.Assets")
 
-local attachment_texture = bn_assets.load_texture("vulcan_attachment.png")
-local attachment_animation_path = bn_assets.fetch_animation_path("vulcan_attachment.animation")
+local ATTACHMENT_TEXTURE = bn_assets.load_texture("vulcan_attachment.png")
+local ATTACHMENT_ANIM_PATH = bn_assets.fetch_animation_path("vulcan_attachment.animation")
 
-local vulcan_impact_texture = bn_assets.load_texture("vulcan_impact.png")
-local vulcan_impact_animation_path = bn_assets.fetch_animation_path("vulcan_impact.animation")
+local VULCAN_IMPACT_TEXTURE = bn_assets.load_texture("vulcan_impact.png")
+local VULCAN_IMPACT_ANIM_PATH = bn_assets.fetch_animation_path("vulcan_impact.animation")
 
-local bullet_hit_texture = bn_assets.load_texture("vulcan_bullet_hit.png")
-local bullet_hit_animation_path = bn_assets.fetch_animation_path("vulcan_bullet_hit.animation")
+local SFX = bn_assets.load_audio("vulcan.ogg")
 
-local gun_sfx = bn_assets.load_audio("vulcan.ogg")
-
-local Lib = {
-    PREFIX = "VULCANDATA:",
-}
+local TAG_PREFIX = "VULCANDATA:"
 
 ---@param s string
 ---@param separator string
@@ -30,10 +25,10 @@ end
 ---`*` is processed as either -infinity or infinity.
 ---@param tag string
 ---@return number shots, number shots_animated, string anim_state
-function Lib.data_from_tag(tag)
+local function data_from_tag(tag)
     local shots, shots_animated, anim_state
 
-    local remaining_tag = tag:sub(#Lib.PREFIX + 1)
+    local remaining_tag = tag:sub(#TAG_PREFIX + 1)
     local value_str
 
     value_str, remaining_tag = read_until(remaining_tag, "_")
@@ -43,25 +38,84 @@ function Lib.data_from_tag(tag)
     shots_animated = tonumber(string.match(value_str, "%d+")) or 4
 
     anim_state = tostring(remaining_tag) or "Vulcan1"
-    print(anim_state)
 
     return shots, shots_animated, anim_state
 end
 
+---@param user Entity
+---@param direction Direction
+---@param tile Tile
+---@param hit_props HitProps
+local function spawn_vulcan_attack(user, direction, tile, hit_props)
+    local hit_tiles = { tile }
+
+    if not tile:is_edge() then
+        hit_tiles[2] = tile:get_tile(direction, 1)
+    end
+
+    for _, new_tile in ipairs(hit_tiles) do
+        local spell = Spell.new(user:team())
+        spell:set_hit_props(hit_props)
+        spell.on_update_func = function(spell)
+            spell:attack_tile()
+            spell:delete()
+        end
+
+        Field.spawn(spell, new_tile)
+    end
+end
+
+---@param user Entity
+local function find_hittable_tile_ahead(user)
+    local facing = user:facing()
+    local tile = user:get_tile(facing, 1)
+
+    local found_hittable = false
+
+    ---@param e Entity
+    local hittable_test = function(e)
+        if not e:is_team(user) and e:hittable() and not e:intangible() then
+            found_hittable = true
+        end
+        return false
+    end
+
+    while tile do
+        tile:find_characters(hittable_test)
+
+        if found_hittable then
+            return tile
+        end
+
+        tile:find_obstacles(hittable_test)
+
+        if found_hittable then
+            return tile
+        end
+
+        tile = tile:get_tile(facing, 1)
+    end
+end
+
 function card_init(user, props)
+    local hit_props = HitProps.from_card(props, user:context())
+
     local action = Action.new(user, "CHARACTER_SHOOT")
+    local state_suffix = props.short_name
     local shots_animated = 1
     local hits = 0
-    local data
+    local data_tag
 
     for _, tag in ipairs(props.tags) do
         if string.find(tag, "VULCANDATA") then
-            data = tag
+            data_tag = tag
             break
         end
     end
 
-    if data == nil then
+    if data_tag then
+        hits, shots_animated, state_suffix = data_from_tag(data_tag)
+    else
         if props.short_name == "Vulcan1" then
             shots_animated = 4
             hits = 3
@@ -75,27 +129,23 @@ function card_init(user, props)
             shots_animated = 17
             hits = 10
         elseif props.short_name == "DarkVulc" then
-            shots_animated = 36;
+            shots_animated = 36
             hits = 24
         end
-    else
-        hits, shots_animated, props.short_name = Lib.data_from_tag(data)
     end
 
     local vulcan_direction = user:facing()
     local f_padding = { 1, 2 }
-    local frames = { f_padding, f_padding, f_padding, f_padding, f_padding, f_padding, f_padding }
+    local frames = {}
 
-    local hit_props = HitProps.from_card(
-        props,
-        user:context(),
-        Drag.None
-    )
+    for i = 1, 7 do
+        frames[i] = f_padding
+    end
 
     local f_flash = { 2, 2 }
     local f_between = { 3, 3 }
 
-    for i = 1, shots_animated, 1 do
+    for _ = 1, shots_animated, 1 do
         table.insert(frames, 3, f_between)
         table.insert(frames, 3, f_flash)
     end
@@ -103,76 +153,73 @@ function card_init(user, props)
     action:override_animation_frames(frames)
 
     action:set_lockout(ActionLockout.new_animation())
-    action.on_execute_func = function(self, user)
-        local facing = user:facing();
-        local attachment = self:create_attachment("BUSTER")
+    action.on_execute_func = function()
+        local attachment = action:create_attachment("BUSTER")
         local attachment_sprite = attachment:sprite()
-        attachment_sprite:set_texture(attachment_texture)
+        attachment_sprite:set_texture(ATTACHMENT_TEXTURE)
         attachment_sprite:set_layer(-2)
         attachment_sprite:use_root_shader()
 
         local attachment_animation = attachment:animation()
-        attachment_animation:load(attachment_animation_path)
-        attachment_animation:set_state("SPAWN_" .. props.short_name)
+        attachment_animation:load(ATTACHMENT_ANIM_PATH)
+        attachment_animation:set_state("SPAWN_" .. state_suffix)
 
         user:set_counterable(true)
 
-        self:on_anim_frame(2, function()
-            attachment_animation:set_state("ATTACK_" .. props.short_name)
+        action:on_anim_frame(2, function()
+            attachment_animation:set_state("ATTACK_" .. state_suffix)
             attachment_animation:set_playback(Playback.Loop)
         end)
 
         for i = 1, hits, 1 do
-            self:on_anim_frame(i * 3, function()
-                Resources.play_audio(gun_sfx)
-                local target = battle_helpers.get_first_target_ahead(user)
-                if not target then
-                    --ignore any hits beyond the first one
+            action:on_anim_frame(i * 3, function()
+                Resources.play_audio(SFX)
+                local hit_tile = find_hittable_tile_ahead(user)
+
+                if not hit_tile then
                     return
                 end
 
-                local hit_tile = target:current_tile()
-
                 -- Impact effect
-                battle_helpers.create_effect(facing, vulcan_impact_texture, vulcan_impact_animation_path, "IMPACT",
-                    -5, -15, -3, hit_tile, Playback.Once, true, nil)
+                local facing = user:facing()
+
+                local impact_artifact = Artifact.new()
+                impact_artifact:set_facing(facing)
+                impact_artifact:set_texture(VULCAN_IMPACT_TEXTURE)
+                impact_artifact:set_layer(-3)
+                impact_artifact:set_elevation(math.random(16, 32))
+
+                local impact_anim = impact_artifact:animation()
+                impact_anim:load(VULCAN_IMPACT_ANIM_PATH)
+                impact_anim:set_state("IMPACT")
+                impact_anim:on_complete(function()
+                    impact_artifact:delete()
+                end)
+
+                Field.spawn(impact_artifact, hit_tile)
 
                 -- Hit particle
-                battle_helpers.create_effect(facing, bullet_hit_texture, bullet_hit_animation_path, "HIT",
-                    math.random(-10, 10), math.random(-15, -15), -3, hit_tile, Playback.Once, true, nil)
+                local hit_artifact = bn_assets.HitParticle.new("PEASHOT")
+                hit_artifact:set_facing(facing)
+                hit_artifact:set_offset(math.random(-10, 10), math.random(-15, -15))
 
-                create_vulcan_damage(user, vulcan_direction, hit_tile, hit_props)
+                spawn_vulcan_attack(user, vulcan_direction, hit_tile, hit_props)
             end)
         end
 
-        self:on_anim_frame(5, function()
+        action:on_anim_frame(5, function()
             user:set_counterable(false)
         end)
 
-        self:on_anim_frame(#frames - 5, function()
+        action:on_anim_frame(#frames - 5, function()
             --show lag animation for last 5 overriden frames
-            attachment_animation:set_state("END_" .. props.short_name)
+            attachment_animation:set_state("END_" .. state_suffix)
         end)
     end
+
     action.on_action_end_func = function()
         user:set_counterable(false)
     end
-    return action
-end
 
-function create_vulcan_damage(user, direction, tile, hit_props)
-    local hit_tiles = { tile }
-    if not hit_tiles[1]:is_edge() then
-        hit_tiles[2] = hit_tiles[1]:get_tile(direction, 1)
-    end
-    for index, new_tile in ipairs(hit_tiles) do
-        local spell = Spell.new(user:team())
-        spell:set_hit_props(hit_props)
-        spell.on_update_func = function(self)
-            local current_tile = self:current_tile()
-            current_tile:attack_entities(self)
-            self:delete()
-        end
-        Field.spawn(spell, new_tile)
-    end
+    return action
 end

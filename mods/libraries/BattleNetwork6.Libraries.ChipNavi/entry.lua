@@ -8,6 +8,11 @@ local Lib = {}
 ---@param navi Entity navi to hide
 ---@param callback fun() called as soon as the animation completes
 function Lib.enter(navi, callback)
+  if navi:deleted() then
+    callback()
+    return
+  end
+
   navi:reveal()
 
   local animation = navi:animation()
@@ -19,6 +24,11 @@ end
 ---@param navi Entity navi to hide
 ---@param callback fun() called after the animation completes
 function Lib.exit(navi, callback)
+  if navi:deleted() then
+    callback()
+    return
+  end
+
   -- animate and hide navi_out
   local animation = navi:animation()
   animation:set_state("CHARACTER_MOVE", MOVE_START_FRAMES)
@@ -60,7 +70,9 @@ end
 ---@param callback fun()
 function Lib.swap_in(navi_in, navi_out, callback)
   -- make sure this character is hidden
-  navi_in:hide()
+  if not navi_in:deleted() then
+    navi_in:hide()
+  end
 
   Lib.exit(navi_out, function()
     Lib.delay_for_swap(function()
@@ -96,7 +108,9 @@ function Lib.create_idle_step(action, navi, delay)
   end
 
   step.on_update_func = function()
-    navi:set_idle()
+    if not navi:deleted() then
+      navi:set_idle()
+    end
 
     step.on_update_func = tick
     tick()

@@ -1,0 +1,20 @@
+[package]
+category = "player"
+id="BattleNetwork2.player.PlanetMan"
+past_ids = ["JT.player.Planet.Man"]
+name = "PlanetMan"
+element = "Wood"
+health = 1300
+description = "Charged Attack = SeekPlanet: Shoot a homing non-flinching, non-flashing Wood, Elec, Aqua, or Fire-element planetoid that travels toward the opponent's panel. (1/4 chance for each element)\n\nFire/Aqua/Elec Chips +20\nCharge Wood Chip = x2"
+preview_texture_path = "preview.png"
+overworld_animation_path = "overworld.animation"
+overworld_texture_path = "overworld.png"
+mugshot_texture_path = "mug.png"
+mugshot_animation_path = "mug.animation"
+emotions_texture_path = "emotions.png"
+emotions_animation_path = "emotions.animation"
+emblem_texture_path = "emblem.png"
+
+[dependencies]
+libraries = ["BattleNetwork.Assets", "BattleNetwork.Emotions", "Battle.Helpers", "BattleNetwork.PlayerSkins"]
+cards = ["BattleNetwork2.card.player.SeekPlanet"]

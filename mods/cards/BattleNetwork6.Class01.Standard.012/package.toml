@@ -12,10 +12,5 @@ description = "3sqr blst if hits end row"
 hit_flags = ["Flinch", "Flash", "Drag"]
 limit = 5
 
-[defines]
-characters = []
-
 [dependencies]
-characters = []
 libraries = ["BattleNetwork.Assets"]
-cards = []

@@ -87,7 +87,8 @@ end
 
 ---@param self Shield
 ---@param action Action
-local function spawn_shield_artifact(self, action)
+---@param can_fade fun(): boolean
+local function spawn_shield_artifact(self, action, can_fade)
   local user = action:owner()
 
   local shield = Artifact.new()
@@ -95,7 +96,6 @@ local function spawn_shield_artifact(self, action)
 
   local shield_sprite = shield:sprite()
   shield_sprite:set_layer(-1)
-
   shield_sprite:set_offset(Tile:width() / 2, 0)
 
   local shield_anim = shield:animation()
@@ -130,16 +130,8 @@ local function spawn_shield_artifact(self, action)
     shield:erase()
   end)
 
-  local remaining_time = self._duration
-
-  action:on_end(function()
-    remaining_time = 0
-  end)
-
   shield.on_update_func = function()
-    remaining_time = remaining_time - 1
-
-    if remaining_time > 0 or TurnGauge.frozen() then
+    if not can_fade() or TurnGauge.frozen() then
       shield_anim:pause()
     else
       shield_anim:resume()
@@ -189,6 +181,10 @@ function Shield:create_action(user, response_callback)
   action:set_lockout(ActionLockout.new_sequence())
 
   local defense_rule
+  local can_fade = false
+  local function can_fade_func()
+    return can_fade
+  end
 
   action.on_execute_func = function()
     if self._execute_sfx then
@@ -202,6 +198,7 @@ function Shield:create_action(user, response_callback)
         -- pierced
         user:remove_defense_rule(defense_rule)
         defense_rule = nil
+        can_fade = true
         action:end_action()
         return
       end
@@ -224,7 +221,7 @@ function Shield:create_action(user, response_callback)
 
     user:add_defense_rule(defense_rule)
 
-    spawn_shield_artifact(self, action)
+    spawn_shield_artifact(self, action, can_fade_func)
   end
 
   local step = action:create_step()
@@ -244,6 +241,7 @@ function Shield:create_action(user, response_callback)
       if defense_rule then
         user:remove_defense_rule(defense_rule)
         defense_rule = nil
+        can_fade = true
       end
 
       if remaining_time > 0 then
@@ -257,6 +255,7 @@ function Shield:create_action(user, response_callback)
   action.on_action_end_func = function()
     if defense_rule then
       user:remove_defense_rule(defense_rule)
+      can_fade = true
     end
   end
 

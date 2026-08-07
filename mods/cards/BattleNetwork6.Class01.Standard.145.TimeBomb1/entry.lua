@@ -134,11 +134,11 @@ function card_init(user, props)
 		bomb:add_defense_rule(break_defense)
 
 		bomb.can_move_to_func = function(tile)
-			return tile:is_walkable()
+			return tile:is_walkable() and not tile:is_reserved()
 		end
 
 		local main_goal = false
-		local bomb_health = 10
+		local bomb_health = 50
 
 		local state_prefix = "TIMEBOMB_"
 		if props.card_class == CardClass.Recipe then

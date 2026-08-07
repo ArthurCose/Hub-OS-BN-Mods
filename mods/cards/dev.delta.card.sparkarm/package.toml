@@ -1,0 +1,17 @@
+[package]
+category = "card"
+id = "dev.delta.card.sparkarm"
+name = "SparkArm"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["F"]
+damage = 140
+hit_flags = ["Flash", "Flinch"]
+element = "elec"
+description = "Zap enmy in longwide"
+long_description = "Chip version of Flashman's close ranged attack. NaviElec's chip charge."
+limit = 0
+hidden = true
+
+[dependencies]
+libraries = ["BattleNetwork.Assets", "dev.konstinople.library.sword"]

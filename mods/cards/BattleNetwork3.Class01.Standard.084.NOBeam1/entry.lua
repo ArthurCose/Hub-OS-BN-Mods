@@ -7,8 +7,8 @@ local AUDIO = bn_assets.load_audio("laser.ogg")
 local NOBeam = Resources.load_texture("beam.png")
 local anim_path = "beam.animation"
 
-function card_init(actor, props)
-	local action = Action.new(actor, "CHARACTER_HIT")
+function card_init(user, props)
+	local action = Action.new(user, "CHARACTER_HIT")
 
 	action:override_animation_frames({ { 1, 40 } })
 

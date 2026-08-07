@@ -63,7 +63,7 @@ local function create_screen_divide_action(player)
     end)
 
     spell:set_hit_props(HitProps.new(
-      70 + player:attack_level() * 10,
+      70 + math.min(player:attack_level(), 5) * 10,
       Hit.Flinch | Hit.Flash,
       Element.Sword,
       player:context()

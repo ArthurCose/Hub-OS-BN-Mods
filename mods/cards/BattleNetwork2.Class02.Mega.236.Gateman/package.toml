@@ -1,0 +1,26 @@
+[package]
+category = "card"
+id = "BattleNetwork2.Class02.Mega.236.Gateman"
+name = "GateMan"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["G", "*"]
+damage = 60
+time_freeze = true
+element = "none"
+description = "3 soldiers charge forward!"
+long_description = """
+3 soldiers charge forward!
+"""
+card_class = "Mega"
+limit = 3
+can_boost = true
+hit_flags = ["Flash", "Flinch", "PierceGuard"]
+tags = ["NAVI"]
+
+
+
+
+[dependencies]
+libraries = ["BattleNetwork.Assets", "BattleNetwork6.Libraries.ChipNavi"]
+

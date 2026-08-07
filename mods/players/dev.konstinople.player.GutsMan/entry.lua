@@ -398,7 +398,7 @@ function player_init(player)
 
   player.charged_attack_func = function()
     cooldown = MAX_COOLDOWN * 2 // 3
-    return create_guts_punch_action(player, player:attack_level(), player:attack_level() * 20)
+    return create_guts_punch_action(player, player:attack_level(), math.min(player:attack_level(), 5) * 20)
   end
 
   player.calculate_card_charge_time_func = function(self, card)

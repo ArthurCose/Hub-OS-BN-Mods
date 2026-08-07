@@ -1,0 +1,15 @@
+[package]
+category = "status"
+id = "LDR100.Statuses.Sleep"
+name = "Sleep Status"
+icon_texture_path = "icon.png"
+flag_name = "SleepLDR"
+description = "Heal for  5 every 10 frames for 150 frames. Immune to flashing and flinching during this state. Damage over 100 deals 1.5x Damage and wakes up."
+blocks_flags = ["Flash"]
+blocks_actions = true
+blocks_mobility = true
+ailment = true
+durations = [150]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]

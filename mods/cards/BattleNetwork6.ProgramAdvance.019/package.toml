@@ -3,7 +3,6 @@ category = "card"
 id = "BattleNetwork6.ProgramAdvance.019"
 name = "H-Burst"
 icon_texture_path = "icon.png"
-codes = ["*"]
 damage = 50
 time_freeze = false
 element = "none"
@@ -17,11 +16,7 @@ recipes = [
   { id = "BattleNetwork6.Class01.Standard.011", codes = ["Q", "R", "S"] },
 ]
 
-[defines]
-characters = []
-
 [dependencies]
-characters = []
 libraries = ["BattleNetwork.Assets"]
 cards = [
   "BattleNetwork6.Class01.Standard.009",

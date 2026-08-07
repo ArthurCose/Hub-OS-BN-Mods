@@ -1,0 +1,56 @@
+animation state="CHARACTER_IDLE"
+frame x="77" y="60" w="40" h="68" originx="24" originy="60" flipx="1" duration="4f"
+
+
+animation state="CHARACTER_HIT"
+frame x="577" y="174" w="43" h="59" originx="19" originy="50" flipx="1" duration="15f"
+
+
+animation state="CHARACTER_MOVE"
+frame x="77" y="60" w="40" h="68" originx="24" originy="60" flipx="1" duration="4f"
+frame x="124" y="60" w="40" h="69" originx="24" originy="61" flipx="1" duration="4f"
+frame x="221" y="60" w="41" h="68" originx="24" originy="61" flipx="1" duration="4f"
+
+animation state="CHARACTER_SWING_HILT"
+frame x="431" y="230" w="48" h="75" originx="29" originy="60" flipx="1" duration="5f"
+frame x="494" y="240" w="56" h="77" originx="29" originy="69"flipx="1"  duration="4f"
+frame x="353" y="297" w="65" h="111" originx="44" originy="101" flipx="1" duration="3f"
+frame x="447" y="308" w="44" h="105" originx="28" originy="98" flipx="1" duration="3f"
+
+
+animation state="CHARACTER_SWING_HAND"
+frame x="77" y="60" w="40" h="68" originx="24" originy="60" flipx="1" duration="4f"
+frame x="124" y="60" w="40" h="69" originx="24" originy="61" flipx="1" duration="4f"
+frame x="221" y="60" w="41" h="68" originx="24" originy="61" flipx="1" duration="4f"
+frame x="124" y="60" w="40" h="69" originx="24" originy="61" flipx="1" duration="4f"
+frame x="77" y="60" w="40" h="68" originx="24" originy="60" flipx="1" duration="4f"
+
+animation state="CHARACTER_THROW"
+frame x="123" y="319" w="39" h="79" originx="20" originy="67"flipx="1"  duration="3f"
+point label="HAND" x="29" y="24"
+frame x="175" y="319" w="51" h="79" originx="32" originy="65" flipx="1" duration="2f"
+point label="HAND" x="26" y="29"
+frame x="230" y="319" w="53" h="79" originx="33" originy="63" flipx="1" duration="4f"
+point label="HAND" x="28" y="26"
+frame x="175" y="319" w="51" h="79" originx="32" originy="65" flipx="1" duration="5f"
+frame x="123" y="319" w="39" h="79" originx="20" originy="67"flipx="1"  duration="3f"
+
+animation state="CHARACTER_SHOOT"
+frame x="101" y="232" w="49" h="70" originx="30" originy="60" flipx="1"  duration="1f"
+point label="BUSTER" x="33" y="26"
+frame x="20" y="59" w="41" h="69" originx="25" originy="60" flipx="1" duration="3f"
+point label="BUSTER" x="34" y="33"
+frame x="20" y="59" w="41" h="69" originx="25" originy="60" flipx="1" duration="3f"
+point label="BUSTER" x="33" y="26"
+frame x="101" y="232" w="49" h="70" originx="30" originy="60" flipx="1"  duration="1f"
+point label="BUSTER" x="33" y="26"
+
+animation state="BUSTER"
+frame x="39" y="527" w="18" h="9" originy="3" duration="1f"
+point label="ENDPOINT" x="18" y="5"
+frame x="40" y="544" w="18" h="9" originy="3" duration="1f"
+point label="ENDPOINT" x="18" y="5"
+frame x="40" y="544" w="18" h="9" originy="3" duration="1f"
+point label="ENDPOINT" x="18" y="5"
+frame x="40" y="561" w="18" h="9" originy="3" duration="1f"
+point label="ENDPOINT" x="18" y="5"

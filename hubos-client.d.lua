@@ -2192,6 +2192,12 @@ function Entity:mark_charging(bool) end
 
 --- Returns the amount of time in game frames, the `Shoot` button would need to be held for a fully charged attack if the [player.calculate_charge_time](https://docs.hubos.dev/client/lua-api/entity-api/player#playercalculate_charge_time) function was not set.
 ---
+--- The result is based on [player:charge_level()](https://docs.hubos.dev/client/lua-api/entity-api/player#playercharge_level), and corresponds to the chart below.
+---
+--- | Level  | 1   | 2   | 3   | 4   | 5+  |
+--- | ------ | --- | --- | --- | --- | --- |
+--- | Frames | 100 | 90  | 80  | 70  | 60  |
+---
 --- Throws if the Entity doesn't pass [Player.from()](https://docs.hubos.dev/client/lua-api/entity-api/player)
 ---@return number
 function Entity:calculate_default_charge_time() end
@@ -4425,7 +4431,7 @@ function AuxProp:require_card_class(card_class) end
 --- The AuxProp will check the next card on the attached entity for a non-matching class.
 ---@param card_class CardClass
 ---@return AuxProp
-function AuxProp:require_card_not_class(card_class) end
+function AuxProp:require_card_class_absent(card_class) end
 
 --- - Body priority
 --- - `time_freeze`: bool
@@ -4449,7 +4455,7 @@ function AuxProp:require_card_tag(tag) end
 --- The AuxProp will check the next card on the attached entity for matching tag.
 ---@param tag string
 ---@return AuxProp
-function AuxProp:require_card_not_tag(tag) end
+function AuxProp:require_card_tag_absent(tag) end
 
 --- - Body priority
 --- - `hit_flags`: [Hit](https://docs.hubos.dev/client/lua-api/attack-api/hit-props#hit_propsflags)

@@ -15,5 +15,5 @@ emotions_animation_path = "emotions.animation"
 emblem_texture_path = "emblem.png"
 
 [dependencies]
-libraries = ["BattleNetwork.Emotions", "BattleNetwork.Assets", "dev.konstinople.library.panel_step"]
+libraries = ["BattleNetwork.Emotions", "BattleNetwork.Assets", "dev.konstinople.library.panel_step", "BattleNetwork.PlayerSkins"]
 cards = ["BattleNetwork4.card.player.MetalBlade"]

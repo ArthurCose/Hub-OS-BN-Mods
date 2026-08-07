@@ -21,17 +21,17 @@ function augment_init(augment)
 
 	local function create_mood_restore_prop(character)
 		local character_aux_prop = AuxProp.new()
-			:require_hit_damage(Compare.GT, 0)
-			:require_hit_flags_absent(Hit.Drain)
-			:intercept_action(function(action)
-				local karma = player:recall("KARMA_VALUE")
-				local props = action:copy_card_properties()
-				local gain = math.max(1, math.floor(props.damage / 10))
+				:require_hit_damage(Compare.GT, 0)
+				:require_hit_flags_absent(Hit.Drain)
+				:intercept_action(function(action)
+					local karma = player:recall("KARMA_VALUE")
+					local props = action:copy_card_properties()
+					local gain = math.max(1, math.floor(props.damage / 10))
 
-				if player:recall("PAUSE_KARMA_GAIN") ~= true then player:remember("KARMA_VALUE", karma + gain) end
+					if player:recall("PAUSE_KARMA_GAIN") ~= true then player:remember("KARMA_VALUE", karma + gain) end
 
-				return action
-			end)
+					return action
+				end)
 
 		character:add_aux_prop(character_aux_prop)
 
@@ -48,34 +48,34 @@ function augment_init(augment)
 	local normal_state = "DEFAULT";
 
 	local become_evil = AuxProp.new()
-		:require_action(ActionType.Card)
-		:require_card_class(CardClass.Dark)
-		:intercept_action(function(action)
-			player:remember("KARMA_VALUE", 0)
-			return action
-		end)
-		:once()
+			:require_action(ActionType.Card)
+			:require_card_class(CardClass.Dark)
+			:intercept_action(function(action)
+				player:remember("KARMA_VALUE", 0)
+				return action
+			end)
+			:once()
 
 	local mood_damage = AuxProp.new()
-		:require_hit_flags_absent(Hit.NoCounter)
-		:require_hit_damage(Compare.GT, 0)
-		:with_callback(function()
-			if player:emotion() == evil_state then return end
-			if player:recall("PAUSE_KARMA_LOSS") == true then return end
-			local karma = player:recall("KARMA_VALUE")
-			local new_karma = math.max(1, karma - 20)
-			player:remember("KARMA_VALUE", math.max(0, new_karma))
-		end)
+			:require_hit_flags_absent(Hit.NoCounter)
+			:require_hit_damage(Compare.GT, 0)
+			:with_callback(function()
+				if player:emotion() == evil_state then return end
+				if player:recall("PAUSE_KARMA_LOSS") == true then return end
+				local karma = player:recall("KARMA_VALUE")
+				local new_karma = math.max(1, karma - 20)
+				player:remember("KARMA_VALUE", math.max(0, new_karma))
+			end)
 
 	local synchro_karma_reset = AuxProp.new()
-		:require_action(ActionType.Card)
-		:require_emotion(synchro_state)
-		:intercept_action(function(action)
-			return action
-		end)
-		:with_callback(function()
-			player:remember("KARMA_VALUE", 128)
-		end)
+			:require_action(ActionType.Card)
+			:require_emotion(synchro_state)
+			:intercept_action(function(action)
+				return action
+			end)
+			:with_callback(function()
+				player:remember("KARMA_VALUE", 128)
+			end)
 
 	player:add_aux_prop(become_evil)
 
@@ -83,29 +83,29 @@ function augment_init(augment)
 	player:add_aux_prop(synchro_karma_reset)
 
 	local mood_recovery = AuxProp.new()
-		:require_card_recover(Compare.GT, 0)
-		:require_action(ActionType.Card)
-		:require_card_not_class(CardClass.Dark)
-		:intercept_action(function(action)
-			if player:emotion() == evil_state then return action end
-			if player:recall("PAUSE_KARMA_GAIN") == true then return action end
-			local karma = player:recall("KARMA_VALUE")
-			local gain = 0
-			local props = action:copy_card_properties()
+			:require_card_recover(Compare.GT, 0)
+			:require_action(ActionType.Card)
+			:require_card_class_absent(CardClass.Dark)
+			:intercept_action(function(action)
+				if player:emotion() == evil_state then return action end
+				if player:recall("PAUSE_KARMA_GAIN") == true then return action end
+				local karma = player:recall("KARMA_VALUE")
+				local gain = 0
+				local props = action:copy_card_properties()
 
-			if props.recover <= 30 then
-				gain = 30
-			elseif props.recover <= 80 then
-				gain = 40
-			elseif props.recover <= 300 then
-				gain = 50
-			else
-				gain = 20
-			end
+				if props.recover <= 30 then
+					gain = 30
+				elseif props.recover <= 80 then
+					gain = 40
+				elseif props.recover <= 300 then
+					gain = 50
+				else
+					gain = 20
+				end
 
-			player:remember("KARMA_VALUE", math.min(255, karma + gain))
-			return action
-		end)
+				player:remember("KARMA_VALUE", math.min(255, karma + gain))
+				return action
+			end)
 
 	player:add_aux_prop(mood_recovery)
 

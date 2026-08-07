@@ -1,0 +1,21 @@
+[package]
+category = "player"
+id = "BattleNetwork4.player.starman"
+name = "StarMan.EXE"
+description = "Twinkle Twinkle! With my astrology, I can read your future!"
+long_description = "StarMan.EXE, sprites ripped from 4.5 Real Operation. Has FloatShoes and uninstallable AirShoes, as well as LDR100's Gambler augment, granting a random positive and negative effect each turn."
+health = 1000
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+overworld_animation_path = "overworld.animation"
+overworld_texture_path = "overworld.png"
+mugshot_texture_path = "mug.png"
+mugshot_animation_path = "mug.animation"
+emotions_texture_path = "emotions.png"
+emotions_animation_path = "emotions.animation"
+emblem_texture_path = "emblem.png"
+
+[dependencies]
+augments = ["BattleNetwork6.Program12.AirShoes", "LDR100.SwitchDrives.Gambler"]
+libraries = ["BattleNetwork.Emotions"]
+cards = ["BattleNetwork5.Class01.Standard.060"]

@@ -1,0 +1,23 @@
+[package]
+category = "card"
+id = "BattleNetwork2.Class02.Mega.222.FreezeManV2"
+name = "FrzMan\ue012"
+long_name = "FreezeMan\ue012"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["F"]
+damage = 60
+time_freeze = true
+element = "aqua"
+description = "Rains icicles on enemies"
+long_description = "Rains 8 icicles on the enemy field. Icicle can guarantee at least 1 icicle on each enemy on the field."
+card_class = "mega"
+limit = 1
+can_boost = true
+regular_allowed = false
+hit_flags = ["Flinch", "Flash"]
+tags = ["BN2", "EXE2", "NAVI"]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets", "BattleNetwork6.Libraries.ChipNavi"]
+cards = ["BattleNetwork2.Class02.Mega.221.FreezeMan"]

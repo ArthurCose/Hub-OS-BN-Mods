@@ -8,7 +8,7 @@ local FIRE_SFX = bn_assets.load_audio("dragon1.ogg")
 
 ---@param user Entity
 function card_dynamic_damage(user)
-  return 75 + math.min(5, user:attack_level()) * 15
+  return 50 + math.min(5, user:attack_level()) * 15
 end
 
 ---@param spell Entity
@@ -94,7 +94,7 @@ function card_init(user, props)
   contact_props.flags = contact_props.flags | Hit.PierceGuard
 
   local contact_spell = Spell.new()
-  contact_spell:set_hit_props(hit_props)
+  contact_spell:set_hit_props(contact_props)
   contact_spell.on_attack_func = on_attack_func
   Field.spawn(contact_spell, 0, 0)
 

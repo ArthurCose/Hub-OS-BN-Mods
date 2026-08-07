@@ -1,0 +1,5 @@
+animation state="ENABLED"
+frame x="23" w="22" h="14" originx="11" originy="7"
+
+animation state="DISABLED"
+frame w="22" h="14" originx="11" originy="7"

@@ -1,0 +1,25 @@
+[package]
+category = "card"
+id = "BattleNetwork2.Chip.251.BgRedWav"
+name = "BgRedWav"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["F", "H", "P", "R", "S"]
+damage = 220
+time_freeze = false
+element = "fire"
+description = "Heat chip Creates a lava wave!"
+long_description = """Attack by summoning up to 3 ground-piercing waves, one in each row."""
+can_boost = true
+card_class = "mega"
+limit = 1
+hit_flags = ["Flinch", "Flash", "PierceGround"]
+
+
+[dependencies]
+characters = []
+libraries = [
+    "Battle.Helpers",
+    "BattleNetwork.Assets",
+]
+

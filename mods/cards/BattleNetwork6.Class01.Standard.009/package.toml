@@ -13,10 +13,5 @@ description = "Spreads damg to adj panls"
 hit_flags = []
 limit = 5
 
-[defines]
-characters = []
-
 [dependencies]
-characters = []
 libraries = ["BattleNetwork.Assets"]
-cards = []

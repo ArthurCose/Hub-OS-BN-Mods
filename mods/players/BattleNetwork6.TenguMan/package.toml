@@ -1,0 +1,25 @@
+[package]
+category = "player"
+id = "BattleNetwork6.Player.TenguMan"
+name = "TenguMan"
+description = "Feel the wind."
+long_description = "Charged Attack =\nThrustTengu\n\nSpecial =\nWind Gust\n\nWind Chips+10\n\nAirShoes\nFloatShoes (affected by Uninstall)"
+health = 1000
+element = "wind"
+preview_texture_path = "preview.png"
+overworld_animation_path = "overworld.animation"
+overworld_texture_path = "overworld.png"
+mugshot_texture_path = "mug.png"
+mugshot_animation_path = "mug.animation"
+emotions_texture_path = "emotions.png"
+emotions_animation_path = "emotions.animation"
+emblem_texture_path = "emblem.png"
+
+[dependencies]
+cards = ["BattleNetwork6.Class06.Fixed.003.Falzar"]
+augments = ["BattleNetwork6.Program11.FloatShoes"]
+libraries = [
+  "BattleNetwork.Assets",
+  "BattleNetwork.Emotions",
+  "BattleNetwork.WindGust"
+]

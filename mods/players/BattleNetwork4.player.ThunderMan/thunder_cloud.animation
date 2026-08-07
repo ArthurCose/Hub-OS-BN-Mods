@@ -1,0 +1,11 @@
+animation state="CLOUD_SPARK"
+frame duration="0.067" x="44" y="37" w="46" h="33" originx="23" originy="29"
+frame duration="0.067" x="44" y="0" w="56" h="35" originx="28" originy="31"
+
+animation state="CLOUD"
+frame duration="0.033" x="0" y="72" w="44" h="30" originx="22" originy="26"
+frame duration="0.033" x="44" y="72" w="44" h="30" originx="22" originy="26"
+frame duration="0.033" x="0" y="102" w="44" h="29" originx="22" originy="25"
+frame duration="0.033" x="0" y="37" w="44" h="35" originx="22" originy="31"
+frame duration="0.033" x="0" y="0" w="44" h="37" originx="22" originy="33"
+

@@ -16,12 +16,12 @@ function card_mutate(player, index)
     end
 end
 
-function card_init(actor, props)
-    local action = Action.new(actor, "CHARACTER_IDLE")
-    action.on_execute_func = function(self, user)
+function card_init(user, props)
+    local action = Action.new(user, "CHARACTER_IDLE")
+    action.on_execute_func = function()
         local fx = bn_assets.ParticlePoof.new()
         fx:set_elevation(user:height() + 20)
-        Field.spawn(fx, actor:current_tile())
+        Field.spawn(fx, user:current_tile())
     end
     return action
 end

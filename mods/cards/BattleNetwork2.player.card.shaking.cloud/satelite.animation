@@ -1,0 +1,4 @@
+animation state="DEFAULT"
+frame x="1" y="14" w="44" h="29" originx="14" originy="38" duration="0.05" flipx="1"
+frame x="51" y="6" w="44" h="37" originx="14" originy="38" duration="0.033" flipx="1"
+frame x="102" y="8" w="44" h="35" originx="20" originy="38" duration="0.05" flipx="1"

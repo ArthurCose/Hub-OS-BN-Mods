@@ -1,0 +1,51 @@
+animation state="CHARACTER_IDLE"
+frame x="137" y="5" w="51" h="67" originx="28" originy="56" flipx="1" duration="4f"
+
+
+animation state="CHARACTER_HIT"
+frame x="97" y="235" w="50" h="62" originx="28" originy="56" flipx="1" duration="15f"
+
+
+animation state="CHARACTER_MOVE"
+frame x="189" y="5" w="53" h="69" originx="26" originy="56" flipx="1" duration="15f"
+frame x="244" y="5" w="48" h="71" originx="26" originy="56" flipx="1" duration="15f"
+
+animation state="CHARACTER_SWING_HILT"
+frame x="12" y="17" w="45" h="62" originx="25" originy="51" flipx="1" duration="5f"
+frame x="331" y="306" w="45" h="62" originx="25" originy="51"flipx="1"  duration="4f"
+frame x="15" y="305" w="59" h="60" originx="25" originy="51" flipx="1" duration="3f"
+frame x="335" y="237" w="40" h="62" originx="23" originy="51" flipx="1" duration="3f"
+
+
+animation state="CHARACTER_SWING_HAND"
+frame x="137" y="5" w="51" h="67" originx="28" originy="56" flipx="1" duration="6f"
+
+animation state="CHARACTER_THROW"
+frame x="318" y="11" w="43" h="74" originx="23" originy="60"flipx="1"  duration="3f"
+point label="HAND" x="29" y="24"
+frame x="64" y="90" w="40" h="57" originx="20" originy="50" flipx="1" duration="2f"
+point label="HAND" x="26" y="29"
+frame x="3" y="174" w="44" h="52" originx="24" originy="40" flipx="1" duration="4f"
+point label="HAND" x="28" y="26"
+frame x="3" y="174" w="44" h="52" originx="24" originy="40" flipx="1" duration="5f"
+frame x="318" y="11" w="43" h="74" originx="23" originy="60"flipx="1"  duration="6f"
+
+animation state="CHARACTER_SHOOT"
+frame x="154" y="156" w="49" h="69" originx="32" originy="56" flipx="1"  duration="1f"
+point label="BUSTER" x="33" y="26"
+frame x="211" y="156" w="55" h="69" originx="38" originy="56" flipx="1" duration="3f"
+point label="BUSTER" x="34" y="33"
+frame x="275" y="156" w="55" h="69"  originx="38" originy="56" flipx="1" duration="3f"
+point label="BUSTER" x="33" y="26"
+frame x="349" y="156" w="47" h="69" originx="32" originy="56" flipx="1"  duration="1f"
+point label="BUSTER" x="33" y="26"
+
+animation state="BUSTER"
+frame x="39" y="527" w="18" h="9" originy="3" duration="1f"
+point label="ENDPOINT" x="18" y="5"
+frame x="40" y="544" w="18" h="9" originy="3" duration="1f"
+point label="ENDPOINT" x="18" y="5"
+frame x="40" y="544" w="18" h="9" originy="3" duration="1f"
+point label="ENDPOINT" x="18" y="5"
+frame x="40" y="561" w="18" h="9" originy="3" duration="1f"
+point label="ENDPOINT" x="18" y="5"

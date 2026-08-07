@@ -1,0 +1,29 @@
+[package]
+category = "card"
+id = "BattleNetwork2.player.card.shaking.cloud"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+name = "Shakcloud"
+long_name = "Shakingcloud"
+description = "A floating & spinning satellite"
+long_description = "Throws a shaking cloud. thunderman only."
+codes = ["*"]
+element = "elec"
+hit_flags = ["Flinch", "Paralyze"]
+damage = 40
+limit = 5
+tags = [
+  "JUMP:-3_-3_-1_1",
+  "JUMP:-2_-2_-1_1",
+  "JUMP:-1_-1_0_1",
+  "JUMP:*_-1_-1_1"
+]
+
+[dependencies]
+libraries = [
+  "BattleNetwork.Assets",
+  "dev.konstinople.library.sword",
+  "dev.konstinople.library.field_math"
+]
+
+cards = ["BattleNetwork2.Class01.Standard.066.Satelit1", "BattleNetwork6.Class01.Standard.029.Thunder"]

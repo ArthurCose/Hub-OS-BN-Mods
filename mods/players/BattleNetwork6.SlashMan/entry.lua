@@ -57,7 +57,7 @@ function player_init(player)
         spell:set_elevation(20)
 
         spell:set_hit_props(HitProps.new(
-          5 * player:attack_level() + 5,
+          5 * math.min(player:attack_level(), 5) + 5,
           Hit.Flinch,
           Element.Sword,
           player:context()
@@ -130,7 +130,7 @@ function player_init(player)
       end
 
       local facing = player:facing()
-      local rng = math.random(2,3)
+      local rng = math.random(2, 3)
       spawn_kunai(player:get_tile(facing, 1), 1)
       spawn_kunai(player:get_tile(Direction.Up, 1), rng)
       if rng == 2 then
@@ -150,14 +150,14 @@ function player_init(player)
   local function slice_dice(card_properties, elem, target_tile)
     panel_step:set_return_frame(85)
     panel_step:set_dest_func(function(player)
-        return target_tile:get_tile(player:facing_away(), 1)
+      return target_tile:get_tile(player:facing_away(), 1)
     end)
     local whiff = true
     local enemy = nil
     --local obj_props = HitProps.new(0, Hit.None, Element.None, player:context())
 
     local action = Action.new(player, "SLICE_DICE")
-    action:override_animation_frames({ { 1, 1 }, { 2, 3 }, { 3, 5 }, { 4, 3 }, { 5, 8 }, { 6, 4 }, { 7, 3 }, { 8, 20 }, { 8, 15}, { 9, 2}, { 10, 2}, { 11, 2}, { 12, 20} })
+    action:override_animation_frames({ { 1, 1 }, { 2, 3 }, { 3, 5 }, { 4, 3 }, { 5, 8 }, { 6, 4 }, { 7, 3 }, { 8, 20 }, { 8, 15 }, { 9, 2 }, { 10, 2 }, { 11, 2 }, { 12, 20 } })
 
     action.on_execute_func = function(self, player)
       player:set_counterable(true)
@@ -167,7 +167,7 @@ function player_init(player)
         Resources.play_audio(SLASH_SFX)
         local spell = Spell.new(player:team())
         spell:set_facing(player:facing())
-        local props_one = HitProps.new(math.floor(card_properties.damage/16)*5, Hit.Flinch, Element.Sword, player:context())
+        local props_one = HitProps.new(math.floor(card_properties.damage / 16) * 5, Hit.Flinch, Element.Sword,player:context())
         --spell:set_hit_props(obj_props)
         spell:set_hit_props(props_one)
         local time = 0
@@ -187,7 +187,14 @@ function player_init(player)
           end
         end
 
-        spell.on_collision_func = function (self, other)
+        spell.on_attack_func = function(self, other)
+          if Character.from(other) and other:current_tile() ~= target_tile then
+            other:cancel_movement()
+            other:slide(target_tile, 4)
+          end
+        end
+
+        spell.on_collision_func = function(self, other)
           --[[
           if Character.from(other) then
             local hitbox = Hitbox.new(spell:team())
@@ -199,15 +206,16 @@ function player_init(player)
 
         Field.spawn(spell, target_tile)
       end)
-      
+
       -- Second slash happens here
       self:on_anim_frame(5, function()
         Resources.play_audio(SLASH_SFX)
         local spell = Spell.new(player:team())
         spell:set_facing(player:facing())
-        local damage = math.floor(card_properties.damage/10)*5 + math.min(5, player:attack_level()) * 5
-        local drainD = math.max(1, card_properties.damage//25)
-        local props_two = HitProps.new(damage, card_properties.hit_flags & ~Hit.Flash | Hit.Cage, Element.Sword, elem, player:context())
+        local damage = math.floor(card_properties.damage / 10) * 5 + math.min(5, player:attack_level()) * 5
+        local drainD = math.max(1, card_properties.damage // 25)
+        local props_two = HitProps.new(damage, card_properties.hit_flags & ~Hit.Flash | Hit.Cage, Element.Sword, elem,
+          player:context())
         local drain_prop = HitProps.new(drainD, Hit.Drain | Hit.PierceInvis, Element.None, player:context())
         props_two.status_durations[Hit.Cage] = 60
         --spell:set_hit_props(obj_props)
@@ -235,9 +243,9 @@ function player_init(player)
           if Character.from(other) then
             other:cancel_movement()
             other:cancel_actions()
-              whiff = false
-              enemy = other
-            end
+            whiff = false
+            enemy = other
+          end
           player:enable_hitbox(false)
           if not hit then
             other:cancel_movement()
@@ -246,7 +254,7 @@ function player_init(player)
           end
         end
 
-        spell.on_collision_func = function (self, other)
+        spell.on_collision_func = function(self, other)
           --[[
           if Character.from(other) then
             local hitbox = Hitbox.new(spell:team())
@@ -263,7 +271,8 @@ function player_init(player)
         if enemy then
           player:get_tile(player:facing(), 1):add_entity(enemy)
           enemy:set_elevation(15)
-          local hit_fx = bn_assets.HitParticle.new("BLOOD", math.random(-10, 10), math.random(-10, 10) - enemy:height()/2)
+          local hit_fx = bn_assets.HitParticle.new("BLOOD", math.random(-10, 10), math.random(-10, 10) - enemy:height() /
+          2)
           Field.spawn(hit_fx, enemy:current_tile())
         end
       end)
@@ -273,13 +282,14 @@ function player_init(player)
         -- Cancel if you whiffed
         if whiff then player:cancel_actions() end
       end)
-      
+
       -- Start of throw
       self:on_anim_frame(11, function()
         Resources.play_audio(SLASH_SFX)
         local spell = Spell.new(player:team())
         spell:set_facing(player:facing())
-        local props_three = HitProps.new(player:attack_level() * 5, Hit.Flinch | Hit.Drag | Hit.PierceInvis, Element.None, player:context(), Drag.new(player:facing(), Field.width()))
+        local props_three = HitProps.new(player:attack_level() * 5, Hit.Flinch | Hit.Drag | Hit.PierceInvis, Element
+        .None, player:context(), Drag.new(player:facing(), Field.width()))
         --local finl_props = HitProps.new(0, Hit.Drag, Element.None, player:context(), Drag.new(player:facing(), Field.width()))
         --spell:set_hit_props(finl_props)
         spell:set_hit_props(props_three)
@@ -294,7 +304,7 @@ function player_init(player)
           end
         end
 
-        spell.on_collision_func = function (self, other)
+        spell.on_collision_func = function(self, other)
           --[[
           if Character.from(other) then
             local hitbox = Hitbox.new(spell:team())
@@ -306,10 +316,9 @@ function player_init(player)
 
         Field.spawn(spell, target_tile)
       end)
-
     end
 
-    action.on_action_end_func = function ()
+    action.on_action_end_func = function()
       player:enable_hitbox(true)
       if enemy ~= nil then
         enemy:set_elevation(0)
@@ -340,7 +349,7 @@ function player_init(player)
         spell_anim:load(KUNAI_ANIMATION_PATH)
         spell_anim:set_state("POINT")
         spell_anim:set_playback(Playback.Loop)
-        
+
         local props = HitProps.new(math.min(5, player:attack_level()) * 5, Hit.Flinch, Element.Sword, player:context())
         --local obj_props = HitProps.new(0, Hit.None, Element.None, player:context())
         spell:set_hit_props(props)
@@ -372,7 +381,7 @@ function player_init(player)
             return
           end
 
-          spell:slide(next_tile, 5)
+          spell:slide(next_tile, 7)
         end
 
         spell.on_collision_func = function(self, other)

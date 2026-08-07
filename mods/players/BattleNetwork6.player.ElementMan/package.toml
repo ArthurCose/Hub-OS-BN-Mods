@@ -1,0 +1,20 @@
+[package]
+category = "player"
+id="BattleNetwork6.player.ElementMan"
+past_ids = ["JT.player.Element.Man"]
+name = "ElementMan"
+health = 1200
+description = "Charged Attack = meteors, blizzard, Thunder, tornado and WoodTower (1/5 chance for each attack)\nCharge Wind Chip = x2"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+overworld_animation_path = "overworld.animation"
+overworld_texture_path = "overworld.png"
+mugshot_texture_path = "mug.png"
+mugshot_animation_path = "mug.animation"
+emotions_texture_path = "emotions.png"
+emotions_animation_path = "emotions.animation"
+emblem_texture_path = "emblem.png"
+
+[dependencies]
+libraries = ["BattleNetwork.Assets", "Battle.Helpers", "BattleNetwork.Emotions"]
+cards = ["BattleNetwork4.Class01.Standard.027", "BattleNetwork1.Class01.Standard.028.WoodTower", "BattleNetwork6.Class01.Standard.029.Thunder", "BattleNetwork6.Class01.Standard.053","BattleNetwork6.Class01.Standard.111.Meteors"]

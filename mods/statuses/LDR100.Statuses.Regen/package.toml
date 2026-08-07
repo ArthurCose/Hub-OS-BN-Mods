@@ -1,0 +1,14 @@
+[package]
+category = "status"
+id = "LDR100.Statuses.Regen"
+name = "Regen Status"
+icon_texture_path = "icon.png"
+flag_name = "RegenLDR"
+description = "Heal Regen amount every 30 frames for 600 frames. This heals 20 times before disappearing. If you take damage reduce it by 25% and deduct the remainder from the remaining regen."
+blocks_flags = []
+blocked_by = []
+blocks_actions = false
+blocks_mobility = false
+durations = [100]
+
+[dependencies]

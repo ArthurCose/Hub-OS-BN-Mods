@@ -17,5 +17,5 @@ emotions_animation_path = "emotions.animation"
 emblem_texture_path = "emblem.png"
 
 [dependencies]
-libraries = ["BattleNetwork.Assets", "BattleNetwork.Emotions"]
+libraries = ["BattleNetwork.Assets", "BattleNetwork.Emotions", "BattleNetwork.PlayerSkins"]
 cards = ["BattleNetwork5.Class06.Fixed.002.Colonel"]

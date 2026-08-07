@@ -11,7 +11,7 @@ frame duration="0.1" x="0" y="0" w="45" h="82" originx="22" originy="78"
 frame duration="0.1" x="0" y="0" w="45" h="82" originx="22" originy="78"
 
 animation state="CHARACTER_SHOOT"
-frame duration="0.1" x="176" y="156" w="48" h="62" originx="28" originy="58"
+frame duration="0.1" x="272" y="156" w="48" h="62" originx="27" originy="58"
 point label="BUSTER" x="45" y="22"
 frame duration="0.1" x="224" y="156" w="48" h="62" originx="27" originy="58"
 point label="BUSTER" x="45" y="22"

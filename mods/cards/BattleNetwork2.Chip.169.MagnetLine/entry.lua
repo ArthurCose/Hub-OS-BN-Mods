@@ -2,24 +2,18 @@ local bn_assets = require("BattleNetwork.Assets")
 local AUDIO = bn_assets.load_audio("panel_change_indicate.ogg")
 local FINISH_AUDIO = bn_assets.load_audio("panel_change_finish.ogg")
 
-function card_init(actor, props)
-	local action = Action.new(actor, "CHARACTER_IDLE")
+function card_init(user, props)
+	local action = Action.new(user, "CHARACTER_IDLE")
 
 	action:set_lockout(ActionLockout.new_sequence())
 
-	action.on_execute_func = function(self, user)
-		self._dir = actor:facing()
-		self._count = 0
-		self._max = Field.width()
-
+	action.on_execute_func = function(self)
 		local step1 = self:create_step()
 
-		local ref = self
-		local tile = nil
 		local k = 0;
 		local cooldown = 0
 		local tracked_states = {}
-		local y = actor:current_tile():y()
+		local y = user:current_tile():y()
 
 		local tiles = Field.find_tiles(function(tile)
 			if not tile then return false end

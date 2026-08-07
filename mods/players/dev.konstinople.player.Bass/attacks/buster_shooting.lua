@@ -90,7 +90,7 @@ end
 ---@param user Entity
 return function(user)
     local hit_props = HitProps.new(
-        user:attack_level() * 3,
+        math.min(user:attack_level(), 5) * 3,
         Hit.PierceGround,
         Element.None,
         user:context()

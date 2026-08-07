@@ -1,29 +1,45 @@
-local bn_helpers = require("BattleNetwork.Assets")
+local bn_assets = require("BattleNetwork.Assets")
+-- TODO: remove all uses
 local battle_helpers = require("Battle.Helpers")
 
-local attachment_animation_path = bn_helpers.fetch_animation_path("cannon_series_bn6.animation")
-local explosion_animation_path = bn_helpers.fetch_animation_path("spell_explosion.animation")
+local ATTACHMENT_TEXTURE = bn_assets.load_texture("cannon_series_bn6.png")
+local ATTACHMENT_ANIM_PATH = bn_assets.fetch_animation_path("cannon_series_bn6.animation")
 
-local BUSTER_TEXTURE = bn_helpers.load_texture("cannon_series_bn6.png")
-local IMPACT_TEXTURE = bn_helpers.load_texture("spell_explosion.png")
+local EXPLOSION_TEXTURE = bn_assets.load_texture("spell_explosion.png")
+local EXPLOSION_ANIM_PATH = bn_assets.fetch_animation_path("spell_explosion.animation")
+
 -- TODO: Implement proper explosion
-local AUDIO = bn_helpers.load_audio("cannon.ogg")
+local SFX = bn_assets.load_audio("cannon.ogg")
 
 ---@param spell Entity
 ---@param target Entity?
 ---@param tile Tile?
 local function explode(spell, target, tile)
 	if tile == nil then
-		if target ~= nil then tile = target:current_tile() else tile = spell:current_tile() end
+		if target ~= nil then
+			tile = target:current_tile()
+		else
+			tile = spell:current_tile()
+		end
 	end
 
 	local facing = spell:facing()
 
-	local offset_x = math.floor(math.random(-10, 10))
-	local offset_y = math.floor(math.random(-10, -25))
-	local explosion = battle_helpers.create_effect(facing, IMPACT_TEXTURE, explosion_animation_path, "Default",
-		offset_x, offset_y, -3, tile, Playback.Once, true, nil)
+	local explosion = Artifact.new()
+	explosion:set_facing(facing)
+	explosion:set_texture(EXPLOSION_TEXTURE)
+	explosion:set_layer(-3)
+	explosion:set_offset(
+		math.floor(math.random(-10, 10)),
+		math.floor(math.random(-10, -25))
+	)
 
+	local explosion_anim = explosion:animation()
+	explosion_anim:load(EXPLOSION_ANIM_PATH)
+	explosion_anim:set_state("DEFAULT")
+	explosion_anim:on_complete(function()
+		explosion:delete()
+	end)
 
 	-- spawn the explosion
 	Field.spawn(explosion, tile)
@@ -51,18 +67,12 @@ end
 
 local function create_attack(user, props, context, facing, is_recipe)
 	local spell = Spell.new(user:team())
-
 	spell:set_facing(facing)
+
 	spell:set_hit_props(
-		HitProps.new(
-			props.damage,
-			props.hit_flags,
-			props.element,
-			props.secondary_element,
-			context,
-			Drag.None
-		)
+		HitProps.from_card(props, context)
 	)
+
 	-- store starting tile as the user's own tile
 	local tile = user:current_tile()
 
@@ -75,50 +85,62 @@ local function create_attack(user, props, context, facing, is_recipe)
 	local has_collided = false
 
 	-- Spell cycles this every frame.
-	spell.on_update_func = function(self)
+	spell.on_update_func = function(spell)
 		-- If the current tile is an edge tile, immediately remove the spell and do nothing else.
-		if tile:is_edge() then return self:erase() end
+		if tile:is_edge() then
+			spell:erase()
+			return
+		end
 
-		if has_collided == true then
+		if has_collided then
 			wait = wait + 1
-			if wait >= 6 then self:delete() end
+
+			if wait >= 6 then
+				spell:delete()
+			end
+
 			return
 		end
 
 		-- Remember your ABCs: Always Be Casting.
 		-- Most attacks try to land a hit every frame!
-		tile:attack_entities(self)
+		tile:attack_entities(spell)
 
 		-- Perform first movement
-		if first_move == false then
-			local dest = self:get_tile(self:facing(), 1)
-			self:teleport(dest, function()
+		if not first_move then
+			local dest = spell:get_tile(spell:facing(), 1)
+			spell:teleport(dest, function()
 				tile = dest
 				first_move = true
 			end)
+
+			return
+		end
+
+		-- Begin counting up the wait timer
+		wait = wait + 1
+
+		if wait < 2 then
+			return
+		end
+
+		-- When it hits 2, teleport it.
+
+		-- Obtain a destination tile
+		local dest = spell:get_tile(spell:facing(), 1)
+
+		if is_recipe and (not dest or dest:is_edge()) then
+			explode(spell, nil, tile)
+			splash_explosion(spell, nil, tile)
+			has_collided = true
+			wait = 0
 		else
-			-- Begin counting up the wait timer
-			wait = wait + 1
-
-			-- When it hits 2, teleport it.
-			if wait == 2 then
-				-- Obtain a destination tile
-				local dest = self:get_tile(self:facing(), 1)
-
-				if is_recipe and (not dest or dest:is_edge()) then
-					explode(self, nil, tile)
-					splash_explosion(self, nil, tile)
-					has_collided = true
-					wait = 0
-				else
-					-- Initiate teleport
-					self:teleport(dest, function()
-						-- Set current tile property and reset wait timer
-						tile = dest
-						wait = 0
-					end)
-				end
-			end
+			-- Initiate teleport
+			spell:teleport(dest, function()
+				-- Set current tile property and reset wait timer
+				tile = dest
+				wait = 0
+			end)
 		end
 	end
 
@@ -129,7 +151,11 @@ local function create_attack(user, props, context, facing, is_recipe)
 			wait = 0
 
 			explode(self, other, nil)
-			if is_recipe then splash_explosion(self, other, tile) end
+
+			if is_recipe then
+				splash_explosion(self, other, tile)
+			end
+
 			has_collided = true
 		end
 	end
@@ -147,13 +173,18 @@ function card_init(actor, props)
 	local lagging_ghost = nil
 
 	local is_recipe = false
-	for index, value in ipairs(props.tags) do
-		if value == "PROGRAM_ADVANCE" then is_recipe = true end
+
+	for _, value in ipairs(props.tags) do
+		if value == "PROGRAM_ADVANCE" then
+			is_recipe = true
+			break
+		end
 	end
 
 	-- If it's a Program Advance, set according to the cannons used.
 	if is_recipe then
 		lagging_ghost = battle_helpers.create_lagging_ghost(actor, Color.new(0, 0, 255, 255))
+
 		if props.short_name == "GigaCan1" then
 			buster_state = "Cannon"
 		elseif props.short_name == "GigaCan2" then
@@ -234,13 +265,13 @@ function card_init(actor, props)
 			local buster_sprite = buster:sprite()
 
 			-- Set the texture
-			buster_sprite:set_texture(BUSTER_TEXTURE)
+			buster_sprite:set_texture(ATTACHMENT_TEXTURE)
 			buster_sprite:set_layer(-1)
 			buster_sprite:use_root_shader()
 
 			-- Create cannon arm attachment animation
 			local buster_anim = buster:animation()
-			buster_anim:load(attachment_animation_path)
+			buster_anim:load(ATTACHMENT_ANIM_PATH)
 
 			buster_anim:set_state(buster_state)
 
@@ -253,7 +284,7 @@ function card_init(actor, props)
 				Field.spawn(cannonshot, tile)
 
 				-- play a sound to indicate the attack.
-				Resources.play_audio(AUDIO)
+				Resources.play_audio(SFX)
 			end)
 
 			animation:on_complete(function()
@@ -266,7 +297,6 @@ function card_init(actor, props)
 			end)
 		end)
 	end
-
 
 	action.on_action_end_func = function()
 		if original_offset then

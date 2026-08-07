@@ -6,136 +6,7 @@ local BURST_TEXTURE = bn_helpers.load_texture("spread_impact.png")
 local BURST_ANIM_PATH = bn_helpers.fetch_animation_path("spread_impact.animation")
 local AUDIO = bn_helpers.load_audio("spreader.ogg")
 
-function card_init(actor, props)
-	local action = Action.new(actor, "CHARACTER_SHOOT")
-
-	action:set_lockout(ActionLockout.new_animation())
-
-	action.on_execute_func = function(self, user)
-		local buster = self:create_attachment("BUSTER")
-		local buster_sprite = buster:sprite()
-		buster_sprite:set_texture(BUSTER_TEXTURE)
-		buster_sprite:set_layer(-1)
-		buster_sprite:use_root_shader()
-
-		local buster_anim = buster:animation()
-		buster_anim:load(BUSTER_ANIM_PATH)
-		buster_anim:set_state("DEFAULT")
-
-		local tile = user:get_tile(user:facing(), 1)
-
-		if tile then
-			local cannonshot = create_attack(user, props)
-			Field.spawn(cannonshot, tile)
-		end
-	end
-	return action
-end
-
-function create_attack(user, props)
-	local team = user:team()
-	local spell = Spell.new(team)
-	local direction = user:facing()
-
-	spell:set_facing(direction)
-
-	spell:set_hit_props(
-		HitProps.from_card(
-			props,
-			user:context(),
-			Drag.None
-		)
-	)
-
-	spell.slide_started = false
-	spell.should_erase = false
-
-	spell.hit_tiles = {}
-	spell.hit_tiles_index = 1
-	spell.hits_tracked = 0
-	spell.hit_timer = nil
-	spell.has_collided = false;
-
-	spell.on_update_func = function(self)
-		local tile = spell:current_tile()
-		tile:attack_entities(self)
-		-- Check and update frames to accurately strike.
-		if self.hit_timer ~= nil then self.hit_timer = self.hit_timer + 1 end
-		-- Delete has priority.
-		if self.should_erase == true then
-			self:delete()
-		elseif self.has_collided == true and self.hit_timer % 10 == 0 then -- Strike every ten frames.
-			-- Strike tiles
-			for i = 1, #self.hit_tiles[self.hit_tiles_index], 1 do
-				local spawn_tile = self.hit_tiles[self.hit_tiles_index][i]
-				spawn_spread_burst(spawn_tile, user, props)
-			end
-
-			-- Update tracking of hits to delete accurately
-			self.hits_tracked = self.hits_tracked + 1
-
-			self.hit_tiles_index = self.hit_tiles_index + 1
-			if self.hit_tiles_index > 2 then self.hit_tiles_index = 1 end
-
-			-- If we reach or exceed five attacks, delete.
-			-- Since the center tile is struck each rotation, 5 attacks will hit the center 10 times.
-			if self.hits_tracked >= 10 then
-				self.should_erase = true
-				self.has_collided = false
-				self.hit_timer = nil
-			end
-		elseif self:is_sliding() == false and self.has_collided ~= true then
-			if tile:is_edge() and self.slide_started then
-				self:delete()
-			end
-
-			local dest = self:get_tile(direction, 1)
-			local ref = self
-			self:slide(dest, 2, function() ref.slide_started = true end)
-		end
-	end
-
-	spell.on_collision_func = function(self, other)
-		if self.has_collided == false then
-			self.hits_tracked = self.hits_tracked + 1
-
-			local tile = self:current_tile()
-			table.insert(self.hit_tiles, {
-				tile,
-				tile:get_tile(Direction.UpLeft, 1),
-				tile:get_tile(Direction.UpRight, 1),
-				tile:get_tile(Direction.DownLeft, 1),
-				tile:get_tile(Direction.DownRight, 1)
-			})
-			table.insert(self.hit_tiles, {
-				tile,
-				tile:get_tile(Direction.Left, 1),
-				tile:get_tile(Direction.Right, 1),
-				tile:get_tile(Direction.Up, 1),
-				tile:get_tile(Direction.Down, 1)
-			})
-
-			-- Inform spell of its own collision
-			self.has_collided = true;
-			-- Start counting frames for hits in the update loop
-			self.hit_timer = 0
-		end
-	end
-
-	spell.on_delete_func = function(self)
-		self:erase()
-	end
-
-	spell.can_move_to_func = function(tile)
-		return true
-	end
-
-	Resources.play_audio(AUDIO);
-
-	return spell
-end
-
-function spawn_spread_burst(tile, user, props)
+local function spawn_spread_burst(tile, user, props)
 	local team = user:team()
 	local fx = Artifact.new()
 	fx:set_texture(BURST_TEXTURE)
@@ -165,4 +36,133 @@ function spawn_spread_burst(tile, user, props)
 		Field.spawn(fx, tile)
 		tile:attack_entities(burst_spell)
 	end
+end
+
+local function create_attack(user, props)
+	local team = user:team()
+	local spell = Spell.new(team)
+	local direction = user:facing()
+
+	spell:set_facing(direction)
+
+	spell:set_hit_props(
+		HitProps.from_card(
+			props,
+			user:context(),
+			Drag.None
+		)
+	)
+
+	local hit_tiles = {}
+	local hit_tiles_index = 1
+	local hits_tracked = 0
+	local hit_timer = 0
+	local has_collided = false
+
+	spell.on_update_func = function()
+		spell:attack_tile()
+
+		if has_collided then
+			hit_timer = hit_timer + 1
+
+			-- Strike every ten frames.
+			if hit_timer % 10 == 0 then
+				-- Strike tiles
+				for i = 1, #hit_tiles[hit_tiles_index], 1 do
+					local spawn_tile = hit_tiles[hit_tiles_index][i]
+					spawn_spread_burst(spawn_tile, user, props)
+				end
+
+				-- Update tracking of hits to delete accurately
+				hits_tracked = hits_tracked + 1
+
+				hit_tiles_index = hit_tiles_index + 1
+				if hit_tiles_index > 2 then hit_tiles_index = 1 end
+
+				-- If we reach or exceed five attacks, delete.
+				-- Since the center tile is struck each rotation, 5 attacks will hit the center 10 times.
+				if hits_tracked >= 10 then
+					has_collided = false
+					spell:delete()
+				end
+			end
+
+			return
+		end
+
+		if spell:is_moving() then
+			return
+		end
+
+		local dest = spell:get_tile(direction, 1)
+
+		if not dest then
+			spell:delete()
+		end
+
+		spell:slide(dest, 2)
+	end
+
+	spell.on_collision_func = function()
+		if not has_collided then
+			has_collided = true
+			hits_tracked = hits_tracked + 1
+
+			local tile = spell:current_tile()
+			table.insert(hit_tiles, {
+				tile,
+				tile:get_tile(Direction.UpLeft, 1),
+				tile:get_tile(Direction.UpRight, 1),
+				tile:get_tile(Direction.DownLeft, 1),
+				tile:get_tile(Direction.DownRight, 1)
+			})
+			table.insert(hit_tiles, {
+				tile,
+				tile:get_tile(Direction.Left, 1),
+				tile:get_tile(Direction.Right, 1),
+				tile:get_tile(Direction.Up, 1),
+				tile:get_tile(Direction.Down, 1)
+			})
+		end
+	end
+
+	Resources.play_audio(AUDIO)
+
+	return spell
+end
+
+function card_init(user, props)
+	local action = Action.new(user, "CHARACTER_SHOOT")
+	action:override_animation_frames({ { 1, 1 }, { 2, 3 }, { 3, 3 }, { 1, 15 } })
+
+	action.on_execute_func = function()
+		user:set_counterable(true)
+
+		local buster = action:create_attachment("BUSTER")
+		local buster_sprite = buster:sprite()
+		buster_sprite:set_texture(BUSTER_TEXTURE)
+		buster_sprite:set_layer(-1)
+		buster_sprite:use_root_shader()
+
+		local buster_anim = buster:animation()
+		buster_anim:load(BUSTER_ANIM_PATH)
+		buster_anim:set_state("DEFAULT")
+	end
+
+	action:on_anim_frame(3, function()
+		user:set_counterable(false)
+
+		local tile = user:get_tile(user:facing(), 1)
+
+		if tile then
+			local attack = create_attack(user, props)
+			Field.spawn(attack, tile)
+		end
+	end)
+
+	action.on_action_end_func = function()
+		user:set_counterable(false)
+	end
+
+	return action
 end

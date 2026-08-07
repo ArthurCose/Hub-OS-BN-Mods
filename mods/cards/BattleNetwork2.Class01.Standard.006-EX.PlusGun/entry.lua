@@ -88,8 +88,8 @@ local function create_attack(user, props)
 	return spell
 end
 
-function card_init(actor, props)
-	local action = Action.new(actor, "CHARACTER_SHOOT")
+function card_init(user, props)
+	local action = Action.new(user, "CHARACTER_SHOOT")
 
 	action:override_animation_frames(
 		{

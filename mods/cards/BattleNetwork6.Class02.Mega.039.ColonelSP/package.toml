@@ -14,7 +14,7 @@ card_class = "mega"
 limit = 1
 can_boost = true
 hit_flags = ["Flinch", "Flash"]
-tags = ["BN6", "EXE6"]
+tags = ["BN6", "EXE6", "NAVI"]
 
 [dependencies]
 libraries = ["BattleNetwork.Assets", "BattleNetwork6.Libraries.ChipNavi", "BattleNetwork6.Libraries.CubesAndBoulders"]

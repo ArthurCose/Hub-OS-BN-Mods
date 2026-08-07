@@ -2,6 +2,7 @@
 category = "card"
 id = "BattleNetwork6.Class01.Standard.199.ColorPoint"
 name = "ColorPt"
+long_name = "ColorPoint"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["*"]

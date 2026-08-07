@@ -87,22 +87,26 @@ local function create_attack(user, props)
 	return spell
 end
 
-function card_init(actor, props)
-	local action = Action.new(actor, "CHARACTER_SHOOT")
+function card_init(user, props)
+	local action = Action.new(user, "CHARACTER_SHOOT")
 	action:override_animation_frames({ { 1, 1 }, { 2, 3 }, { 3, 3 }, { 1, 15 } })
 
-	action:set_lockout(ActionLockout.new_animation())
-
-	action.on_execute_func = function(self, user)
+	action.on_execute_func = function()
 		user:set_counterable(true)
-		local buster = self:create_attachment("BUSTER")
+
+		local buster = action:create_attachment("BUSTER")
 		local buster_sprite = buster:sprite()
 		buster_sprite:set_texture(BUSTER_TEXTURE)
 		buster_sprite:set_layer(-1)
 		buster_sprite:use_root_shader()
+
 		local buster_anim = buster:animation()
 		buster_anim:load(BUSTER_ANIM_PATH)
 		buster_anim:set_state("DEFAULT")
+	end
+
+	action:on_anim_frame(4, function()
+		user:set_counterable(false)
 
 		local tile = user:get_tile(user:facing(), 1)
 
@@ -110,12 +114,11 @@ function card_init(actor, props)
 			local spell = create_attack(user, props)
 			Field.spawn(spell, tile)
 		end
-	end
-	action:on_anim_frame(4, function()
-		actor:set_counterable(false)
 	end)
+
 	action.on_action_end_func = function()
-		actor:set_counterable(false)
+		user:set_counterable(false)
 	end
+
 	return action
 end

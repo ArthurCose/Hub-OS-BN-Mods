@@ -20,15 +20,32 @@ local BOOM_TEXTURE = bn_assets.load_texture("bn4_spell_explosion.png")
 local BOOM_ANIM_PATH = bn_assets.fetch_animation_path("bn4_spell_explosion.animation")
 local BOOM_SOUND = bn_assets.load_audio("fireball.ogg")
 
-function player_init(player)
-    player:set_height(52.0)
+---@type BattleNetwork.PlayerSkins
+local SkinsLib = require("BattleNetwork.PlayerSkins")
 
-    local base_texture = Resources.load_texture("battle.png")
-    local base_animation_path = "battle.animation"
+local skins = SkinsLib.new_skins()
+skins:add_skin({ palette = Resources.load_texture("palette2.png") })
+
+
+
+
+---@param player Entity
+function player_init(player)
+    player:set_height(70.0)
+    player:set_texture("battle.png")
+    player:set_palette("palette1.png")
+    player:load_animation("battle.animation")
+
+    skins:apply_on_input(player, function(alternate_index)
+        if alternate_index == 1 then
+            player:set_name("Meddy\u{e001}")
+        end
+    end)
+
+
     local special = true
 
-    player:load_animation(base_animation_path)
-    player:set_texture(base_texture)
+
 
     player:set_charge_position(0, -20)
 

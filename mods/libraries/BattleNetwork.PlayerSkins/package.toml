@@ -1,0 +1,13 @@
+[package]
+category = "library"
+id = "BattleNetwork.PlayerSkins"
+name = "Player Skins Lib"
+long_description = """
+Allows players to change their visuals by holding an input at the start of battle, for up to four alternative skins.
+
+Supported Inputs:
+Left / Special
+Up / FaceLeft / FaceRight
+Right / Cancel
+Down
+"""

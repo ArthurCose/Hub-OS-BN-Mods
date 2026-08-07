@@ -1,0 +1,8 @@
+animation state="TALK"
+frame duration="4f" x="5" y="3" w="40" h="48" originx="0" originy="0" flipx="0" flipy="0"
+frame duration="4f" x="49" y="3" w="40" h="48" originx="0" originy="0" flipx="0" flipy="0"
+frame duration="4f" x="93" y="3" w="40" h="48" originx="0" originy="0" flipx="0" flipy="0"
+
+
+animation state="IDLE"
+frame duration="4f" x="5" y="3" w="40" h="48" originx="0" originy="0" flipx="0" flipy="0"

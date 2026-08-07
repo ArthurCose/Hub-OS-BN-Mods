@@ -1,0 +1,79 @@
+animation state="IDLE_U"
+frame x="367" y="61" w="34" h="43" originx="11" originy="29" duration="0.05"
+
+animation state="IDLE_UR"
+frame x="519" y="64" w="34" h="43" originx="11" originy="28"  duration="0.05"
+
+animation state="IDLE_R"
+frame x="405" y="61" w="33" h="44" originx="10" originy="28"  duration="0.05"
+
+animation state="IDLE_DR"
+frame x="405" y="61" w="33" h="44" originx="10" originy="28"  duration="0.05"
+
+animation state="IDLE_D"
+frame x="562" y="64" w="35" h="47" originx="11" originy="28" duration="0.05"
+
+animation state="IDLE_DL"
+frame x="479" y="60" w="32" h="46" originx="10" originy="28" duration="0.05"
+
+animation state="IDLE_L"
+frame x="479" y="60" w="32" h="46" originx="10" originy="28" duration="0.05"
+
+animation state="IDLE_UL"
+frame x="444" y="60" w="34" h="46" originx="10" originy="28" duration="0.05"
+
+animation state="WALK_U"
+frame x="93" y="24" w="29" h="33"  originx="12" originy="28" duration="0.1"
+
+
+animation state="WALK_UR"
+frame x="176" y="78" w="54" h="30"  originx="12" originy="31" duration="0.1"
+
+
+animation state="WALK_R"
+frame x="115" y="76" w="57" h="27" originx="11" originy="28" duration="0.1"
+
+
+animation state="WALK_DR"
+frame x="71" y="73" w="42" h="32" originx="11" originy="28" duration="0.1"
+
+animation state="WALK_D"
+frame x="125" y="23" w="25" h="34" originx="12" originy="28" duration="0.1"
+
+
+animation state="WALK_UL"
+frame x="242" y="77" w="54" h="30" originx="12" originy="31"  duration="0.1"
+
+animation state="WALK_L"
+frame x="300" y="75" w="57" h="27" originx="11" originy="28"  duration="0.1"
+
+
+animation state="WALK_DL"
+frame x="16" y="72" w="42" h="32" originx="11" originy="28"  duration="0.1"
+
+animation state="RUN_U"
+frame x="93" y="24" w="29" h="33" originx="12" originy="28" duration="0.0667"
+
+
+animation state="RUN_UR"
+frame x="176" y="78" w="54" h="30" originx="12" originy="31" duration="0.0667"
+
+animation state="RUN_R"
+frame x="115" y="76" w="57" h="27" originx="11" originy="28" duration="0.0667"
+
+
+animation state="RUN_DR"
+frame x="71" y="73" w="42" h="32" originx="11" originy="28" duration="0.0667"
+
+animation state="RUN_D"
+frame x="125" y="23" w="25" h="34" originx="12" originy="28" duration="0.0667"
+
+animation state="RUN_UL"
+frame x="242" y="77" w="54" h="30" originx="12" originy="31"  duration="0.0667"
+
+animation state="RUN_L"
+frame x="300" y="75" w="57" h="27" originy="28"  duration="0.0667"
+
+animation state="RUN_DL"
+frame x="16" y="72" w="42" h="32" originx="11" originy="28" duration="0.0667"
+

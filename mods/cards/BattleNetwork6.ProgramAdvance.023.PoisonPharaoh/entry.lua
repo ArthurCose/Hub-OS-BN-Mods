@@ -10,11 +10,11 @@ local LANDING_AUDIO = bn_assets.load_audio("gaia_hammer.ogg")
 
 local DRAIN_RATE = 1
 
-function card_init(actor, props)
-	local action = Action.new(actor)
+function card_init(user, props)
+	local action = Action.new(user)
 	action:set_lockout(ActionLockout.new_sequence())
 
-	action.on_execute_func = function(self, user)
+	action.on_execute_func = function()
 		local spawn_tile = user:get_tile(user:facing(), 1)
 
 		if not spawn_tile then

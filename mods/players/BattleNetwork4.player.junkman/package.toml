@@ -1,0 +1,21 @@
+[package]
+category = "player"
+id = "BattleNetwork4.player.junkman"
+name = "JunkMan.EXE"
+description = "I-Is it okay if I enter your PET again...?"
+long_description = "JunkMan.EXE, sprites ripped from 4.5 Real Operation. Has SuperArmor and once per turn Poltergeist (100+(Atk*20)), custom charge shot planned for later."
+health = 1000
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+overworld_animation_path = "overworld.animation"
+overworld_texture_path = "overworld.png"
+mugshot_texture_path = "mug.png"
+mugshot_animation_path = "mug.animation"
+emotions_texture_path = "emotions.png"
+emotions_animation_path = "emotions.animation"
+emblem_texture_path = "emblem.png"
+
+[dependencies]
+augments = ["BattleNetwork6.Program01.SuperArmor"]
+libraries = ["BattleNetwork.Emotions", "BattleNetwork.PlayerSkins"]
+cards = ["BattleNetwork5.Class02.Mega.007.Poltergeist", "BattleNetwork6.Class01.Standard.089"]

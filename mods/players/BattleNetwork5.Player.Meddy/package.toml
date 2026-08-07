@@ -19,7 +19,8 @@ emblem_texture_path = "emblem.png"
 libraries = [
     "BattleNetwork.Assets",
     "dev.konstinople.library.bomb",
-    "BattleNetwork.Emotions"
+    "BattleNetwork.Emotions", 
+    "BattleNetwork.PlayerSkins"
 ]
 cards = [
     "LDR100.card.stnd.14.BadMedcn",

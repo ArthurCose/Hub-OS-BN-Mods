@@ -8,9 +8,8 @@ local spell_anim_path = (_folder_path .. "wood_tower.animation")
 
 local audio = Resources.load_audio("wood_tower.ogg")
 
----@param actor Entity
----@param props CardProperties
-
+---@param user Entity
+---@param hit_props CardProperties
 local function create_tower(user, hit_props)
 	local spell = Spell.new(user:team())
 	spell:set_facing(user:facing())
@@ -87,35 +86,35 @@ local function create_tower(user, hit_props)
 
 
 
-    spell_anim:on_complete(function()
-    spell_anim:set_state("LOOP")
-    spell_anim:set_playback(Playback.Loop)
+	spell_anim:on_complete(function()
+		spell_anim:set_state("LOOP")
+		spell_anim:set_playback(Playback.Loop)
 
-    local i = 0
+		local i = 0
 
-    spell_anim:on_complete(function()
-      i = i + 1
+		spell_anim:on_complete(function()
+			i = i + 1
 
-      if i < 4 then
-        return
-      end
+			if i < 4 then
+				return
+			end
 
-      spell_anim:set_state("DESPAWN")
-      spell_anim:on_complete(function()
-        spell:erase()
-      end)
-    end)
-  end)
+			spell_anim:set_state("DESPAWN")
+			spell_anim:on_complete(function()
+				spell:erase()
+			end)
+		end)
+	end)
 
-  local i = 0
+	local i = 0
 
 	return spell
 end
 
-function card_init(actor, props)
+function card_init(user, props)
 	local FRAMES = { { 1, 2 }, { 1, 1 }, { 1, 40 } }
 
-	local action = Action.new(actor, "CHARACTER_SHOOT")
+	local action = Action.new(user, "CHARACTER_SHOOT")
 
 	action:override_animation_frames(FRAMES)
 
@@ -136,10 +135,10 @@ function card_init(actor, props)
 			buster_anim:set_playback(Playback.Loop)
 		end)
 
-        local hit_props = HitProps.from_card(props, user:context())
+		local hit_props = HitProps.from_card(props, user:context())
 
 		self:on_anim_frame(2, function()
-			local spell = create_tower(actor, hit_props)
+			local spell = create_tower(user, hit_props)
 
 			local tile = user:get_tile(user:facing(), 1)
 

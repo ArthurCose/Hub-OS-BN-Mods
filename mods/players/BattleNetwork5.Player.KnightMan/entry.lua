@@ -4,6 +4,11 @@ local bn_assets = require("BattleNetwork.Assets")
 local EmotionsLib = require("BattleNetwork.Emotions")
 ---@type BattleNetwork.FallingRock
 local FallingRockLib = require("BattleNetwork.FallingRock")
+---@type BattleNetwork.PlayerSkins
+local SkinsLib = require("BattleNetwork.PlayerSkins")
+
+local skins = SkinsLib.new_skins()
+skins:add_skin({ palette = Resources.load_texture("battle.palette2.png") })
 
 local MACE_TEXTURE = bn_assets.load_texture("navi_knightman_mace.png")
 local MACE_ANIM_PATH = bn_assets.fetch_animation_path("navi_knightman_mace.animation")
@@ -134,19 +139,20 @@ local function create_stone_body_action(player)
     local clear_stone_body = apply_stone_body(player)
     action:on_end(clear_stone_body)
 
-    local hit_detection = AuxProp.new()
-        :require_hit_damage(Compare.GE, 0)
-        :require_hit_flags_absent(Hit.Drain)
-        :with_callback(function()
-          idle_step:complete_step()
-          clear_stone_body()
-        end)
+    player:remove_status(Hit.Flash)
 
-    owner:add_aux_prop(hit_detection)
+    -- local hit_detection = AuxProp.new()
+    --     :require_hit_damage(Compare.GE, 0)
+    --     :require_hit_flags_absent(Hit.Drain)
+    --     :with_callback(function()
+    --       idle_step:complete_step()
+    --       clear_stone_body()
+    --     end)
+
+    -- owner:add_aux_prop(hit_detection)
 
     action:on_end(function()
-      owner:remove_aux_prop(hit_detection)
-      player:enable_hitbox(false)
+      -- owner:remove_aux_prop(hit_detection)
     end)
   end
 
@@ -160,8 +166,16 @@ end
 ---@param player Entity
 function player_init(player)
   player:set_height(64.0)
-  player:set_texture(Resources.load_texture("battle.png"))
+  player:set_texture("battle.grayscale.png")
+  player:set_palette("battle.palette.png")
   player:load_animation("battle.animation")
+
+  skins:apply_on_input(player, function(alternate_index)
+    if alternate_index == 1 then
+      player:set_name("KnghtMn\u{e001}")
+    end
+  end)
+
   player:set_charge_position(2, -34)
   player:set_shadow(Resources.load_texture("shadow.png"), "shadow.animation")
 

@@ -1,0 +1,19 @@
+[package]
+category = "card"
+id = "SF3.Class01.Standard.020.02.Illegal.SwordFighter1"
+past_ids = ["LDR100.card.stnd.swrd.19.SwdFght1"]
+name = "SwdFght1"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["B", "G", "L", "Z"]
+damage = 40
+hit_flags = ["Flinch"]
+element = "sword"
+description = "Mad tripl slsh swrd attack!"
+long_description = "First Sword, then Long, then Wide sword. Doesn't cause flashing. Can be used for Arm Change."
+limit = 4
+
+tags = ["ARM_CHANGE"]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets", "dev.konstinople.library.sword"]

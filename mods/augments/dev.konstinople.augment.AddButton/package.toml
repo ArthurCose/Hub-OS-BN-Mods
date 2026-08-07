@@ -1,0 +1,20 @@
+[package]
+category = "augment"
+id = "dev.konstinople.augment.AddButton"
+name = "AddButton"
+description = "Discard Chips for Custom+"
+preview_texture_path = "preview.png"
+slot = "Head"
+colors = ["white"]
+flat = true
+shape = [
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 1, 0, 0],
+    [0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0]
+]
+byproducts = ["BattleNetwork6.Bugs.CustomBug"]
+
+[dependencies]
+augments = ["BattleNetwork6.Bugs.CustomBug", "HubOS.Augments.Hand+"]

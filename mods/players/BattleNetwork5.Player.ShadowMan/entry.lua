@@ -4,12 +4,32 @@ local EmotionsLib = require("BattleNetwork.Emotions")
 local create_ninja_star_action = require("./attacks/ninja_star")
 local create_antidamage_generator = require("./attacks/antidamage")
 
+---@type BattleNetwork.PlayerSkins
+local SkinsLib = require("BattleNetwork.PlayerSkins")
+
+
+local skins = SkinsLib.new_skins()
+skins:add_skin({ palette = Resources.load_texture("palette2.png") })
+
+
 local FIXED_CARD_ID = "BattleNetwork5.Class06.Fixed.002.Colonel"
 
 ---@param player Entity
 function player_init(player)
   player:set_height(72.0)
-  player:set_texture(Resources.load_texture("battle.png"))
+  player:set_texture("battle.png")
+  player:set_palette("palette1.png")
+  player:load_animation("battle.animation")
+
+  skins:apply_on_input(player, function(alternate_index)
+    if alternate_index == 1 then
+      player:set_name("shadwM\u{e001}")
+    end
+  end)
+
+
+  player:set_texture("battle.png")
+
   player:load_animation("battle.animation")
   player:set_shadow(Resources.load_texture("shadow.png"), "shadow.animation")
   player:set_charge_position(6, -42)

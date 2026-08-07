@@ -8,7 +8,7 @@ Charged Attack =
 RoyalWreckingBall
 
 Special Attack =
-StoneBody Counter
+1s StoneBody
 
 Special recharges
 after 3 movements
@@ -31,6 +31,7 @@ emblem_texture_path = "emblem.png"
 libraries = [
   "BattleNetwork.Assets",
   "BattleNetwork.Emotions",
-  "BattleNetwork.FallingRock"
+  "BattleNetwork.FallingRock",
+  "BattleNetwork.PlayerSkins",
 ]
 cards = ["BattleNetwork5.Class06.Fixed.005.Colonel"]

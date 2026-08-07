@@ -61,7 +61,7 @@ local function spawn_h_thunderbolt(player)
   spell_anim:set_playback(Playback.Loop)
 
   spell:set_hit_props(HitProps.new(
-    20 * player:attack_level() + 40,
+    20 * math.min(player:attack_level(), 5) + 40,
     Hit.Flinch | Hit.Flash,
     Element.Elec,
     player:context()

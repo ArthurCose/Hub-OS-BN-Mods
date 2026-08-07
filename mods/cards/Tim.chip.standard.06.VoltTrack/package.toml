@@ -1,0 +1,26 @@
+[package]
+category = "card"
+id = "Tim.chip.standard.06.VoltTrack"
+name = "VoltTrak"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = [ "E", "L", "V", "T" ]
+damage = 20
+time_freeze = false
+element = "elec"
+secondary_element = "cursor"
+description = "Thndr trcks the enmy 3x!"
+card_class = "standard"
+limit = 3
+long_description = "Paralyzing lightning that tracks the enemy and strikes 3 times. Will spread out if there's multiple enemies. "
+can_boost = true
+regular_allowed = true
+hit_flags = ["Paralyze"]
+
+
+[defines]
+characters = [ ]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets", "Battle.Helpers"]
+cards = [ ]

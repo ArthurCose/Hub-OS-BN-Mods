@@ -1,10 +1,7 @@
+---@type BattleNetwork6.Libraries.ChipNavi
 local ChipNaviLib = require("BattleNetwork6.Libraries.ChipNavi")
-
-function debug_print(...)
-    print(...)
-end
-
 local bn_assets = require("BattleNetwork.Assets")
+local copy_visuals = require("./copy_visuals")
 
 local TEXTURE = bn_assets.load_texture("bn6_rush.png")
 local ANIM_PATH = bn_assets.fetch_animation_path("bn6_rush.animation")
@@ -13,6 +10,128 @@ local SHADOW_TEXTURE = bn_assets.load_texture("bomb_shadow.png")
 
 local APPEAR_AUDIO = bn_assets.load_audio("blackwing_appear.ogg")
 local BITE_AUDIO = bn_assets.load_audio("rush_bite.ogg")
+
+---@param owner Entity
+---@param target Entity
+local function start_rush_action(owner, target)
+    local rush = Artifact.new(owner:team())
+    rush:set_facing(owner:facing())
+
+    local action = Action.new(rush)
+    action:set_lockout(ActionLockout.new_sequence())
+
+    local rush_card_props = CardProperties.new()
+    rush_card_props.time_freeze = true
+    rush_card_props.short_name = "Rush"
+    rush_card_props.prevent_time_freeze_counter = true
+    action:set_card_properties(rush_card_props)
+
+    local owner_clone = Artifact.new()
+    copy_visuals(owner_clone, owner)
+
+    action.on_execute_func = function()
+        local previously_visible = not owner:deleted() and owner:sprite():visible()
+
+        action:on_end(function()
+            owner_clone:delete()
+
+            if not owner:deleted() then
+                owner:sprite():set_visible(previously_visible)
+            end
+        end)
+
+        if previously_visible then
+            owner_clone.on_spawn_func = function()
+                owner:hide()
+            end
+
+            Field.spawn(owner_clone, owner:current_tile())
+            ChipNaviLib.create_exit_step(action, owner_clone)
+        end
+
+        ChipNaviLib.create_delay_step(action, 30)
+
+        local rush_step = action:create_step()
+        rush_step.on_update_func = function()
+            rush_step.on_update_func = nil
+
+            if not owner:deleted() then
+                rush:set_facing(owner:facing())
+            end
+
+            Resources.play_audio(APPEAR_AUDIO)
+
+            rush:set_texture(TEXTURE)
+            rush:set_shadow(SHADOW_TEXTURE)
+
+            local rush_anim = rush:animation()
+            rush_anim:load(ANIM_PATH)
+            rush_anim:set_state("SPAWN")
+            rush_anim:on_complete(function()
+                rush_anim:set_state("SNIFF")
+                rush_anim:on_complete(function()
+                    if target:deleted() then
+                        rush_step:complete_step()
+                        return
+                    end
+
+                    rush:teleport(target:current_tile())
+
+                    rush_anim:set_state("JUMP")
+                    rush_anim:on_complete(function()
+                        local bite_loops = 7
+
+                        rush_anim:set_state("BITE")
+                        rush_anim:set_playback(Playback.Loop)
+                        rush_anim:on_complete(function()
+                            if bite_loops == 0 then
+                                rush_step:complete_step()
+                                return
+                            end
+
+                            Resources.play_audio(BITE_AUDIO)
+                            bite_loops = bite_loops - 1
+                        end)
+                    end)
+                end)
+            end)
+        end
+
+        local attack_step = action:create_step()
+        attack_step.on_update_func = function()
+            attack_step:complete_step()
+
+            if target:deleted() then
+                return
+            end
+
+            local props = HitProps.new(
+                0,
+                Hit.Paralyze | Hit.PierceInvis,
+                Element.None,
+                owner:context(),
+                Drag.None
+            )
+
+            props.status_durations[Hit.Paralyze] = 150
+
+            local hitbox = Hitbox.new(owner:team())
+            hitbox:set_hit_props(props)
+            Field.spawn(hitbox, target:current_tile())
+        end
+
+        if previously_visible then
+            ChipNaviLib.create_enter_step(action, owner_clone)
+        end
+    end
+
+    action.on_action_end_func = function()
+        rush:erase()
+    end
+
+    Field.spawn(rush, owner:current_tile())
+    rush:queue_action(action)
+end
 
 ---@param entity Entity
 ---@param aug_owner Entity
@@ -26,108 +145,7 @@ local function track(entity, aug_owner, cleanup)
 
             cleanup()
 
-            local action_owner = action:owner()
-            local rush_action = Action.new(aug_owner)
-
-            local rush_card_props = CardProperties.new()
-
-            rush_card_props.time_freeze = true
-            rush_card_props.short_name = "Rush"
-            rush_card_props.prevent_time_freeze_counter = true
-
-            rush_action:set_card_properties(rush_card_props)
-
-            rush_action:set_lockout(ActionLockout.new_sequence())
-
-            local step = rush_action:create_step()
-
-            local time = 0
-            step.on_update_func = function()
-                time = time + 1
-            end
-
-            rush_action.on_execute_func = function()
-                ChipNaviLib.exit(aug_owner, function()
-                    ChipNaviLib.delay_for_swap(function()
-                        local rush_artifact = Artifact.new()
-                        local rush_sprite = rush_artifact:sprite()
-                        local rush_anim = rush_artifact:animation()
-
-                        rush_artifact:set_facing(aug_owner:facing())
-
-                        rush_artifact:show_shadow(false)
-
-                        rush_artifact.on_spawn_func = function()
-                            Resources.play_audio(APPEAR_AUDIO)
-                        end
-
-                        local bite_loops = 7
-
-                        rush_sprite:set_texture(TEXTURE)
-                        rush_artifact:set_shadow(SHADOW_TEXTURE)
-
-                        rush_anim:load(ANIM_PATH)
-                        rush_anim:set_state("SPAWN")
-                        rush_anim:set_playback(Playback.Once)
-                        rush_anim:on_complete(function()
-                            rush_anim:set_state("SNIFF")
-                            rush_anim:set_playback(Playback.Once)
-                            rush_anim:on_complete(function()
-                                rush_artifact:teleport(action_owner:current_tile())
-                                rush_anim:set_state("JUMP")
-                                rush_anim:set_playback(Playback.Once)
-                                rush_anim:on_complete(function()
-                                    rush_anim:set_state("BITE")
-                                    rush_anim:set_playback(Playback.Loop)
-                                    rush_anim:on_complete(function()
-                                        if bite_loops == 0 then
-                                            rush_action:end_action()
-                                            return
-                                        end
-
-                                        Resources.play_audio(BITE_AUDIO)
-                                        bite_loops = bite_loops - 1
-                                    end)
-                                end)
-                            end)
-                        end)
-
-                        rush_artifact.can_move_to_func = function()
-                            return true
-                        end
-
-                        rush_action.on_action_end_func = function()
-                            ChipNaviLib.enter(aug_owner, function() end)
-
-                            rush_artifact:erase()
-
-                            local props = HitProps.new(
-                                0,
-                                Hit.Paralyze | Hit.PierceInvis,
-                                Element.None,
-                                aug_owner:context(),
-                                Drag.None
-                            )
-
-                            props.status_durations[Hit.Paralyze] = 150
-
-                            local hitbox = Spell.new(aug_owner:team())
-                            hitbox:set_hit_props(props)
-
-                            hitbox.on_update_func = function(self)
-                                self:attack_tile()
-                                self:erase()
-                            end
-
-                            Field.spawn(hitbox, action_owner:current_tile())
-                        end
-
-                        Field.spawn(rush_artifact, aug_owner:current_tile())
-                    end)
-                end)
-            end
-
-            aug_owner:queue_action(rush_action)
+            start_rush_action(aug_owner, action:owner())
 
             return nil
         end)

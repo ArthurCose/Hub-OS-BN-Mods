@@ -1,0 +1,20 @@
+[package]
+category = "card"
+id = "dev.delta.card.sandwhirl"
+name = "SandWhir"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = [ "L", "N", "U", "X", "Z" ]
+damage = 140
+time_freeze = false
+element = "wind"
+hit_flags = ["Flinch", "Flash", "Blind"]
+status_durations = [  { flag_name = "Blind", duration = 180 }]
+description = "Whirlwind spreads sand!"
+long_description = "Sends out a small dust whirlwind to spread sand."
+card_class = "standard"
+limit = 3
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]
+tile_states = ["BattleNetwork3.TileStates.Sand"]

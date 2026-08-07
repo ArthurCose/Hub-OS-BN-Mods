@@ -1,0 +1,15 @@
+[package]
+category = "card"
+id = "BattleNetwork2.Chip.170.LavaLine"
+name = "LavaLine"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["*"]
+time_freeze = true
+element = "none"
+description = "Changes your line to lava"
+limit = 5
+
+[dependencies]
+tile_states = ["BattleNetwork5.TileStates.Lava"]
+libraries = ["BattleNetwork.Assets"]

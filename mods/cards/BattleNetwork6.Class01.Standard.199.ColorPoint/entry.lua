@@ -47,46 +47,46 @@ function card_init(user, props)
 			orb_anim:set_playback(Playback.Loop)
 		end)
 
-		orb._wait = 20
-		orb._rise = 5
-		orb._delete_timer = 6
-		orb._target_tile = user:current_tile()
-		orb.on_update_func = function(self)
-			if self._delete_timer == 0 then
-				self:delete()
+		local wait = 20
+		local rise = 5
+		local delete_timer = 6
+		local target_tile = user:current_tile()
+		orb.on_update_func = function()
+			if delete_timer == 0 then
+				orb:delete()
 				return
 			end
 
 			if orb_anim:state() == "GRAB" then return end
 
-			if self:current_tile() == self._target_tile then
-				self._delete_timer = self._delete_timer - 1
+			if orb:current_tile() == target_tile then
+				delete_timer = delete_timer - 1
 				return
 			end
 
-			self._rise = self._rise - 1
-			if self._rise > 0 then
-				self:set_elevation(self:elevation() + 4)
+			rise = rise - 1
+			if rise > 0 then
+				orb:set_elevation(orb:elevation() + 4)
 			end
 
-			orb._wait = orb._wait - 1
+			wait = wait - 1
 
-			if orb._wait > 0 then
+			if wait > 0 then
 				return
 			end
 
-			if self:is_sliding() == true then return end
-			self:slide(self._target_tile, 12)
+			if orb:is_sliding() == true then return end
+			orb:slide(target_tile, 12)
 		end
 
 		orb.can_move_to_func = function()
 			return true
 		end
 
-		orb.on_delete_func = function(self)
+		orb.on_delete_func = function()
 			orb_count = orb_count + 1
 			Resources.play_audio(END_SFX)
-			self:erase()
+			orb:erase()
 		end
 
 		Field.spawn(orb, tile)

@@ -109,6 +109,7 @@ local function handle_activated(self, character, ring_sprite, ring_anim)
   -- aux props
   local increase_damage_aux_prop = AuxProp.new()
       :require_card_damage(Compare.GT, 0)
+      :require_card_class_absent(CardClass.Dark)
       :increase_card_multiplier(1)
       :with_callback(function()
         if shared.get_emotion(character) == EMOTION_NAME then

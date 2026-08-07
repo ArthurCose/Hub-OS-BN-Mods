@@ -1,0 +1,27 @@
+[package]
+category = "card"
+id = "BattleNetwork2.ProgramAdvance.018.UltraBomb"
+name = "UltraBmb"
+icon_texture_path = "icon.png"
+codes = ["*"]
+damage = 400
+hit_flags = ["Flinch", "Flash", "PierceGround"]
+description = ""
+long_description = "A big bomb with BIG damage that cracks panels."
+tags = ["PROGRAM_ADVANCE", "BN2", "EXE2"]
+card_class = "recipe"
+recipes = [
+  { mix = [
+    { name = "LilBomb" },
+    { name = "CrosBomb" },
+    { name = "HiBomb" }
+  ] }
+]
+[dependencies]
+libraries = ["BattleNetwork.Assets", "dev.konstinople.library.bomb"]
+cards = [
+  "BattleNetwork2.Class01.Standard.017.LittleBomb",
+  "BattleNetwork2.Class01.Standard.018.CrossBomb",
+  "BattleNetwork2.Class01.Standard.019.HiBomb"
+]
+

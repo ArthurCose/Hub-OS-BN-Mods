@@ -6,14 +6,26 @@ local function can_move_to_func()
   return false
 end
 
+---@param self PanelStep
 ---@param user Entity
 ---@param tile Tile
-local function test_dest_tile(user, tile)
+local function test_dest_tile(self, user, tile)
+  if not tile then
+    return false
+  end
+
   if user:current_tile() == tile then
     return true
   end
 
-  return tile and not tile:is_edge() and not tile:is_reserved()
+  if self._can_move_to_func then
+    return self._can_move_to_func(user, tile)
+  end
+
+  return
+      not tile:is_edge() and
+      not tile:is_reserved() and
+      (tile:is_walkable() or user:ignoring_hole_tiles())
 end
 
 ---@class PanelStep
@@ -29,6 +41,12 @@ end
 ---@param callback fun(user: Entity): Tile?, Direction?
 function PanelStep:set_dest_func(callback)
   self._dest_func = callback
+end
+
+---Called when an action executes to resolve a destination
+---@param callback fun(user: Entity, tile: Tile): boolean
+function PanelStep:set_can_move_to_func(callback)
+  self._can_move_to_func = callback
 end
 
 ---@param color Color
@@ -156,7 +174,7 @@ function PanelStep:wrap_action(wrapped_action)
 
     dest_facing = dest_facing or original_facing
 
-    if not dest_tile or not test_dest_tile(user, dest_tile) then
+    if not dest_tile or not test_dest_tile(self, user, dest_tile) then
       -- invalid dest, return early
       dest_tile = nil
       start_action:end_action()
@@ -311,7 +329,7 @@ function PanelStep:create_action(user, create_action_steps)
 
     dest_facing = dest_facing or original_facing
 
-    if not dest_tile or not test_dest_tile(user, dest_tile) then
+    if not dest_tile or not test_dest_tile(self, user, dest_tile) then
       dest_tile = nil
       returned = true
       action:end_action()

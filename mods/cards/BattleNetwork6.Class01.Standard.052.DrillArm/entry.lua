@@ -5,7 +5,7 @@ local TEXTURE = bn_assets.load_texture("drill_arm.png")
 local ANIMATION_PATH = bn_assets.fetch_animation_path("drill_arm.animation")
 
 local AUDIO = bn_assets.load_audio("drillarm1.ogg")
-local countertimer = 0
+
 ---@param user Entity
 ---@param hit_props HitProps
 ---@param spells Entity[]
@@ -97,6 +97,7 @@ function card_init(user, props)
     local drag = Drag.new(user:facing(), 1)
     local hit_props = HitProps.from_card(props, user:context(), drag)
 
+    local countertimer = 0
     action.on_update_func = function()
       countertimer = countertimer + 1
       if countertimer >= 4 then
@@ -110,9 +111,11 @@ function card_init(user, props)
 
       timer = timer + 1
     end
+
     action.on_action_end_func = function(self)
       user:set_counterable(false)
     end
+
     Resources.play_audio(AUDIO)
   end
 

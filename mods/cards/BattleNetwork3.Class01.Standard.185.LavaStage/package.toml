@@ -11,7 +11,10 @@ description = "All panl become lava!"
 card_class = "standard"
 limit = 3
 can_boost = false
+recipes = [{ mix = [{ name = "LavaLine" }, { name = "Upgrader" }]}]
+
 
 [dependencies]
 libraries = ["BattleNetwork.Assets"]
 tile_states = ["BattleNetwork5.TileStates.Lava"]
+cards = ["BattleNetwork2.Chip.170.LavaLine", "LDR100.card.stnd.45.Upgrader"]

@@ -1,0 +1,18 @@
+[package]
+category = "card"
+id = "BattleNetwork3.Class01.Standard.124.Pawn"
+name = "Pawn"
+long_name = "Pawn Summon"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["D", "G", "P"]
+damage = 100
+hit_flags = ["Flinch", "Flash"]
+time_freeze = true
+element = "summon"
+description = "Attack by pressing A Button"
+long_description = "Place a Pawn(400HP)[1536f Duration] in front or on an adjacent panel by holding a direction. Pressing A makes the Pawn attack(75f cooldown). If the pawn is boosted with any ailment statuses increase the swing cooldown to 150f."
+limit = 2
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]

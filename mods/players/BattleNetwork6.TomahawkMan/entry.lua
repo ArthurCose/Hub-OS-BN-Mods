@@ -38,7 +38,7 @@ function player_init(player)
       player:set_counterable(false)
     end)
 
-    action:on_anim_frame(5, function()
+    action:on_anim_frame(6, function()
       Resources.play_audio(SLASH_SFX)
 
       local facing = player:facing()
@@ -58,7 +58,7 @@ function player_init(player)
         end)
 
         spell:set_hit_props(HitProps.new(
-          20 * player:attack_level() + 40,
+          20 * math.min(player:attack_level(), 5) + 40,
           Hit.Flinch,
           Element.Wood,
           Element.Sword,

@@ -1,0 +1,13 @@
+[package]
+category = "augment"
+id = "LDR100.Bugs.XeniCurs"
+name = "XeniCurs"
+flat = false
+description = "Take 1 * Level damage each cust screen and Level/500 chance of being poisoned when hit."
+colors = ["Pink"]
+tags = ["BUG"]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]
+statuses = ["LDR100.Statuses.Poison"]
+augments = ["BattleNetwork.Bugs.EmotionFlicker"]

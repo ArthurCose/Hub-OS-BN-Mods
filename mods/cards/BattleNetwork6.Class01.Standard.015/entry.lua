@@ -128,7 +128,7 @@ function card_init(user, props)
     end
 
     -- Wait 8 frames, then stay posed for the attack depending on which chip is used.
-    local STARTUP = { 1, 8 }
+    local STARTUP = { 1, 12 }
     local THE_REST = { 1, frame_wait }
     local FRAMES = { STARTUP, THE_REST }
 

@@ -1,0 +1,21 @@
+animation state="APPEAR"
+frame duration="4f" x="0" y="0" w="30" h="48" originx="16" originy="49" flipx="0" flipy="0"
+frame duration="2f" x="32" y="0" w=27" h="53" originx="14" originy="51" flipx="0" flipy="0"
+frame duration="2f" x="64" y="0" w=25" h="55" originx="13" originy="52" flipx="0" flipy="0"
+frame duration="2f" x="96" y="0" w=25" h="60" originx="13" originy="54" flipx="0" flipy="0"
+
+
+animation state="DEFAULT"
+frame duration="4f" x="128" y="22" w="33" h="42" originx="12" originy="37" flipx="0" flipy="0"
+
+animation state="WIND-UP"
+frame duration="3f" x="164" y="10" w="26" h="54" originx="14" originy="49" flipx="0" flipy="0"
+frame duration="2f" x="192" y="11" w="26" h="53" originx="14" originy="48" flipx="0" flipy="0"
+
+animation state="ATTACK"
+frame duration="2f" x="222" y="23" w="56" h="41" originx="12" originy="36" flipx="0" flipy="0"
+frame duration="12f" x="282" y="23" w="55" h="41" originx="12" originy="36" flipx="0" flipy="0"
+
+animation state="DESTROYED"
+frame duration="60f" x="338" y="41" w="24" h="23" originx="12" originy="18" flipx="0" flipy="0"
+

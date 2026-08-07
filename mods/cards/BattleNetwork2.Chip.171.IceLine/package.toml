@@ -1,0 +1,15 @@
+[package]
+category = "card"
+id = "BattleNetwork2.Chip.171.IceLine"
+name = "IceLine"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["*"]
+time_freeze = true
+element = "none"
+description = "Changes your line to ice"
+limit = 3
+
+[dependencies]
+tile_states = ["BattleNetwork6.TileStates.Ice"]
+libraries = ["BattleNetwork.Assets"]

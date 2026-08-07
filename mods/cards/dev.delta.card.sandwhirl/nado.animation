@@ -1,0 +1,6 @@
+animation state=""
+frame duration="0.1" x="0" y="0" w="27" h="30" originx="13" originy="15"
+frame duration="0.1" x="27" y="0" w="27" h="30" originx="13" originy="15"
+frame duration="0.1" x="26" y="30" w="27" h="28" originx="13" originy="14"
+frame duration="0.1" x="0" y="30" w="26" h="29" originx="13" originy="14"
+

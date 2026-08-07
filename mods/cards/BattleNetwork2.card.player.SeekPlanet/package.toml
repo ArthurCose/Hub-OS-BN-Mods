@@ -1,0 +1,23 @@
+[package]
+category = "card"
+id = "BattleNetwork2.card.player.SeekPlanet"
+name = "SeekPlnt"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["*"]
+damage = 40
+time_freeze = false
+element = "null"
+description = "Elemental planetoid seeks opp"
+can_boost = true
+limit = 0
+hit_flags = ["Flinch"]
+hidden = true
+
+# this section is optional
+[defines]
+characters = []
+
+# this section is optional
+[dependencies]
+libraries = ["BattleNetwork.Assets", "Battle.Helpers"]

@@ -39,7 +39,7 @@ function player_init(player)
 
   player.charged_attack_func = function(self)
     local card_properties = CardProperties.from_package("BattleNetwork6.Class01.Standard.071")
-    card_properties.damage = 60 + player:attack_level() * 20
+    card_properties.damage = 60 + math.min(player:attack_level(), 5) * 20
     return Action.from_card(self, card_properties)
   end
 

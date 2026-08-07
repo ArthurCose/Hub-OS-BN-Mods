@@ -103,7 +103,7 @@ function player_init(player)
     ---@type Entity
     local attack_spell
     local hit_props = HitProps.new(
-      20 * player:attack_level() + 10,
+      20 * math.min(player:attack_level(), 5) + 10,
       Hit.Flinch | Hit.PierceGuard,
       Element.None,
       player:context()

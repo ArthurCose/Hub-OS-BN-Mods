@@ -1,5 +1,7 @@
 ---@type BattleNetwork.Emotions
 local EmotionsLib = require("BattleNetwork.Emotions")
+local ICON_TEXTURE = Resources.load_texture("supp_up.png")
+local ICON_ANIM = "supp_up.animation"
 
 function player_init(player)
     player:set_height(40)
@@ -8,13 +10,41 @@ function player_init(player)
     player:set_emotions_texture(Resources.load_texture("emotions.png"))
     player:load_emotions_animation("emotions.animation")
     player:set_emotion("DEFAULT")
-
     --- emotions
     EmotionsLib.implement_supported_full(player)
 
     local MINI_TEXTURE = Resources.load_texture("mini.png")
     local rng = 0
     local special = 0
+
+    local supp_icon
+    local supp_anim
+    local overlay_update = player:create_component(Lifetime.Scene)
+    local emo = player:emotion_node()
+    overlay_update.on_update_func = function()
+        if not supp_icon then
+            supp_icon = emo:create_node()
+            supp_icon:set_texture(ICON_TEXTURE)
+            supp_icon:set_layer(-1)
+            supp_icon:set_visible(true)
+            supp_icon:set_offset(0, 19)
+
+            if supp_icon.use_parent_shader then supp_icon:use_parent_shader(true) end
+            if supp_icon.use_root_shader then supp_icon:use_root_shader(true) end
+
+            supp_anim = Animation.new(ICON_ANIM)
+            supp_anim:set_playback(Playback.Loop)
+            supp_anim:set_state("DEFAULT")
+            supp_anim:apply(supp_icon)
+        end
+        if special == 0 then
+            supp_anim:set_state("DEFAULT")
+            supp_anim:apply(supp_icon)
+        else
+            supp_anim:set_state("DOWN")
+            supp_anim:apply(supp_icon)
+        end
+    end
 
     local function create_projectile(player, tile)
         local spell = Spell.new(player:team())
@@ -84,7 +114,6 @@ function player_init(player)
     player.charged_attack_func = function()
         local card_props = CardProperties.from_package("LDR100.card.plyr.23.NormCann")
         card_props.damage = 40 + math.min(5, player:attack_level()) * 20
-
         return Action.from_card(player, card_props)
     end
 

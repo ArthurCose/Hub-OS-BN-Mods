@@ -1,0 +1,17 @@
+[package]
+category = "card"
+id = "BattleNetwork.RealOperation.Class01.Standard.188"
+past_ids = ["BattleNetworkRealOperation.Class01.Standard.188"]
+name = "CannMode"
+damage = 0
+time_freeze = false
+element = "none"
+description = "Buster becomes Cannon!"
+long_description = "For two turns, your Buster turns in to Cannon."
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["*"]
+limit = 3
+
+[dependencies]
+augments = ["BattleNetwork.RealOperation.Augment.CannonMode"]

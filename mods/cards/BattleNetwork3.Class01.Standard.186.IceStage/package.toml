@@ -11,7 +11,10 @@ description = "All panl become ice!"
 card_class = "standard"
 limit = 3
 can_boost = false
+recipes = [{ mix = [{ name = "IceLine" }, { name = "Upgrader" }]}]
+
 
 [dependencies]
 libraries = ["BattleNetwork.Assets"]
 tile_states = ["BattleNetwork6.TileStates.Ice"]
+cards = ["BattleNetwork2.Chip.171.IceLine", "LDR100.card.stnd.45.Upgrader"]

@@ -17,7 +17,7 @@ function player_init(player)
     local WindRack = "BattleNetwork6.Class01.Standard.079"
 
     -- Load the image for the Navi's texture.
-    local base_texture = Resources.load_texture("battle.png")
+    
 
     -- Save the animation path. Like the Package IDs above, this is not strictly necessary.
     local base_animation_path = "battle.animation"
@@ -32,7 +32,17 @@ function player_init(player)
     local special_cooldown = 0
 
     -- Set the texture so that the Navi can appear.
-    player:set_texture(base_texture, true)
+   local random_type = math.random(1, 3)
+  if random_type == 3 then
+         player:set_texture("battle2.png")
+         player:set_name("WindMnSP")
+    
+    else
+     
+         player:set_texture("battle.png")
+         
+        
+    end
 
     -- Set the animation path that the Navi will use by default.
     -- Determines animation state availability.

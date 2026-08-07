@@ -133,7 +133,7 @@ local function create_throw_kero_kero_action(player)
   local team = player:team()
   local direction = player:facing()
   local hit_props = HitProps.new(
-    player:attack_level() * 20 + 60,
+    math.min(player:attack_level(), 5) * 20 + 60,
     Hit.Flinch | Hit.Flash,
     Element.Aqua
   )

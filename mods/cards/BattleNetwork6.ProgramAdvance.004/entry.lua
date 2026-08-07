@@ -120,21 +120,19 @@ local function start_despawn(user, flame_list)
 	end
 end
 
-function card_init(actor, props)
-	local action = Action.new(actor, "CHARACTER_SHOOT")
+function card_init(user, props)
+	local action = Action.new(user, "CHARACTER_SHOOT")
+	action:override_animation_frames({ { 1, 35 } })
 
-	local facing;
-	local self_tile;
+	local facing
+	local self_tile
 
-	local frames = { { 1, 35 } }
 	local flames = {}
-	action:override_animation_frames(frames)
-	action:set_lockout(ActionLockout.new_animation())
-	action.on_execute_func = function(self, user)
+	action.on_execute_func = function()
 		self_tile = user:current_tile()
 		facing = user:facing()
 
-		local buster = self:create_attachment("BUSTER")
+		local buster = action:create_attachment("BUSTER")
 		local buster_sprite = buster:sprite()
 		buster_sprite:set_texture(user:texture())
 		buster_sprite:set_layer(-2)
@@ -156,7 +154,7 @@ function card_init(actor, props)
 	end
 
 	local time = 0
-	action.on_update_func = function(self)
+	action.on_update_func = function()
 		time = time + 1
 
 		if time == 5 then
@@ -165,9 +163,9 @@ function card_init(actor, props)
 			local up_tile = tile:get_tile(Direction.Up, 1)
 			local down_tile = tile:get_tile(Direction.Down, 1)
 
-			local fire = create_and_spawn_flame_spell(actor, props, tile)
-			local fire_up = create_and_spawn_flame_spell(actor, props, up_tile)
-			local fire_down = create_and_spawn_flame_spell(actor, props, down_tile)
+			local fire = create_and_spawn_flame_spell(user, props, tile)
+			local fire_up = create_and_spawn_flame_spell(user, props, up_tile)
+			local fire_down = create_and_spawn_flame_spell(user, props, down_tile)
 
 			table.insert(flames, { fire, fire_up, fire_down })
 		elseif time == 9 then
@@ -176,18 +174,19 @@ function card_init(actor, props)
 			local up_tile = tile:get_tile(Direction.Up, 1)
 			local down_tile = tile:get_tile(Direction.Down, 1)
 
-			local fire = create_and_spawn_flame_spell(actor, props, tile)
-			local fire_up = create_and_spawn_flame_spell(actor, props, up_tile)
-			local fire_down = create_and_spawn_flame_spell(actor, props, down_tile)
+			local fire = create_and_spawn_flame_spell(user, props, tile)
+			local fire_up = create_and_spawn_flame_spell(user, props, up_tile)
+			local fire_down = create_and_spawn_flame_spell(user, props, down_tile)
 
 			table.insert(flames, { fire, fire_up, fire_down })
 		elseif time == 25 then
-			start_despawn(actor, flames)
+			start_despawn(user, flames)
 		end
 	end
 
-	action.on_action_end_func = function(self)
-		start_despawn(actor, flames)
+	action.on_action_end_func = function()
+		start_despawn(user, flames)
 	end
+
 	return action
 end

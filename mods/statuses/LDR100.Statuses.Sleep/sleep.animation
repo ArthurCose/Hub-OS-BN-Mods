@@ -1,0 +1,3 @@
+animation state="DEFAULT"
+frame duration="8f" x="0" y="0" w="16" h="16" originx="8" originy="8" flipx="0" flipy="0"
+frame duration="8f" x="16" y="0" w="16" h="16" originx="8" originy="8" flipx="0" flipy="0"

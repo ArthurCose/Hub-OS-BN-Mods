@@ -1,0 +1,32 @@
+[package]
+category = "card"
+id = "Tim.chip.mega.06.GlacialRain"
+name = "GlcialRn"
+long_name = "GlacialRain"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["I", "F", "A"]
+damage = 80
+time_freeze = true
+element = "aqua"
+card_class = "mega"
+limit = 1
+description = "ice rain on enmy field!"
+long_description = """
+Sets turn gauge temporarily to 1024f. 
+Spawns icicle that rains onto the enemy field that has 30% chance to lock onto the enemy. 
+Icicle has a 45% chance to create ice tile when hitting the panel. Applies frostbite.
+Any action blocking statuses higher than 30f will be turn into 30f.
+"""
+can_boost = true
+regular_allowed = false
+hit_flags = ["Flinch", "FrostLDR"]
+
+[defines]
+characters = [ ]
+
+[dependencies]
+characters = [ ]
+libraries = ["BattleNetwork.Assets", "BattleNetwork.FallingRock"]
+statuses = ["LDR100.Statuses.FrstBite"]
+tile_states = ["BattleNetwork6.TileStates.Ice"]

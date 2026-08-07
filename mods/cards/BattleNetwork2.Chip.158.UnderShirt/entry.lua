@@ -1,7 +1,7 @@
 local bn_assets = require("BattleNetwork.Assets")
 local audio = bn_assets.load_audio("deltaray_beep.ogg")
-function card_init(actor, props)
-    local action = Action.new(actor, "CHARACTER_IDLE");
+function card_init(user, props)
+    local action = Action.new(user, "CHARACTER_IDLE");
 
     local step = action:create_step()
 

@@ -1,0 +1,12 @@
+[package]
+category = "augment"
+id = "iSsjGohan.augment.03.BusterSet1"
+name = "BusterSet1"
+description = "Buster stats set to 1"
+
+attack_boost = -99 
+rapid_boost = -99
+charge_boost = -99
+
+[dependencies]
+augments = []

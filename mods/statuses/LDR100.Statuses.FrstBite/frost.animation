@@ -1,0 +1,8 @@
+animation state="DEFAULT"
+frame duration="5f" x="0" y="0" w="10" h="10" originx="5" originy="5" flipx="0" flipy="0"
+
+animation state="2"
+frame duration="5f" x="11" y="0" w="13" h="10" originx="6" originy="5" flipx="0" flipy="0"
+
+animation state="3"
+frame duration="5f" x="25" y="0" w="16" h="12" originx="8" originy="5" flipx="0" flipy="0"
