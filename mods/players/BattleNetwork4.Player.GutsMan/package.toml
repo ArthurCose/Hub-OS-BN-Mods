@@ -1,12 +1,12 @@
 [package]
 category = "player"
-id = "dev.konstinople.player.ElecMan"
-name = "ElecMan"
-long_name = "ElecMan"
-description = "Let's make every day a real shocker."
-long_description = "Charged Attack =\nThunderbolt\n\nSpecial =\nThrow ElecRod\nElec Chips+50\nFloatShoes"
+id = "BattleNetwork4.Player.GutsMan"
+past_ids = ["dev.konstinople.player.GutsMan"]
+name = "GutsMan"
+description = "Yee-haaawww!!!"
+long_description = "Normal Attack = Guts Machine Gun,\nBoost w/ RapidLvl\n\nCharged Attack = Guts Punch,\nRange = AttckLvl\n\nCharge Null Chip = Guts Quake"
 health = 1000
-element = "elec"
+# icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 overworld_animation_path = "overworld.animation"
 overworld_texture_path = "overworld.png"
@@ -20,6 +20,5 @@ emblem_texture_path = "emblem.png"
 libraries = [
   "BattleNetwork.Assets",
   "BattleNetwork.Emotions",
-  "dev.konstinople.library.bomb"
+  "BattleNetwork.FallingRock"
 ]
-cards = ["BattleNetwork6.Class06.Fixed.002.Gregar"]

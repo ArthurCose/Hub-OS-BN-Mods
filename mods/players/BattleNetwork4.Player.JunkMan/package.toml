@@ -1,7 +1,7 @@
 [package]
 category = "player"
-id = "BattleNetwork4.player.JunkMan"
-past_ids = ["BattleNetwork4.player.junkman"]
+id = "BattleNetwork4.Player.JunkMan"
+past_ids = ["BattleNetwork4.player.junkman", "BattleNetwork4.player.JunkMan"]
 name = "JunkMan"
 description = "I-Is it okay if I enter your PET again...?"
 long_description = "JunkMan.EXE, sprites ripped from 4.5 Real Operation. Has SuperArmor and once per turn Poltergeist (100+(Atk*20)), custom charge shot planned for later."

@@ -1,6 +1,7 @@
 [package]
 category = "player"
-id = "BattleNetwork4.player.MetalMan"
+id = "BattleNetwork4.Player.MetalMan"
+past_ids = ["BattleNetwork4.player.MetalMan"]
 name = "MetalMan"
 element = "Break"
 description = "Charged Attack 1 = Metal Fist\n\nCharged Attack 2 = Metal Blade\n\nSuperArmor\nFloatShoes\n\nCharge Break Chip = x2"
@@ -15,5 +16,10 @@ emotions_animation_path = "emotions.animation"
 emblem_texture_path = "emblem.png"
 
 [dependencies]
-libraries = ["BattleNetwork.Emotions", "BattleNetwork.Assets", "dev.konstinople.library.panel_step", "BattleNetwork.PlayerSkins"]
+libraries = [
+  "BattleNetwork.Emotions",
+  "BattleNetwork.Assets",
+  "dev.konstinople.library.panel_step",
+  "BattleNetwork.PlayerSkins"
+]
 cards = ["BattleNetwork4.card.player.MetalBlade"]
