@@ -1,19 +1,33 @@
 local bn_assets = require("BattleNetwork.Assets")
 local snowman_texture = bn_assets.load_texture("snowman.png")
-local navi_texture = bn_assets.load_texture("navi_iceman.png")
+
+---@type BattleNetwork.PlayerSkins
+local SkinsLib = require("BattleNetwork.PlayerSkins")
 
 local snowman_anim_path = bn_assets.fetch_animation_path("snowman.animation")
-local navi_animation_path = bn_assets.fetch_animation_path("navi_iceman.animation")
+local skins = SkinsLib.new_skins()
 
+
+skins:add_skin({ texture = Resources.load_texture("battle2.png") })
+
+
+---@param player Entity
 function player_init(player)
-	player:set_name("IceMan")
-
 	player:set_height(33.0)
+	player:set_texture("navi_iceman.png")
+	player:load_animation("navi_iceman.animation")
+
+	skins:apply_on_input(player, function(alternate_index)
+		if alternate_index == 1 then
+			player:set_name("IceMan\u{e001}")
+		end
+	end)
+
+
 
 	local base_charge_color = Color.new(0, 200, 255, 255)
 
-	player:load_animation(navi_animation_path)
-	player:set_texture(navi_texture)
+
 	player:set_fully_charged_color(base_charge_color)
 	player:set_charge_position(0, -10)
 

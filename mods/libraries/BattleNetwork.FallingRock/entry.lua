@@ -92,7 +92,8 @@ end
 
 ---@param team Team
 ---@param hit_props HitProps
-function Lib.create_falling_rock(team, hit_props)
+---@param fall_time number?
+function Lib.create_falling_rock(team, hit_props, fall_time)
   local spell = Spell.new(team)
   spell:set_hit_props(hit_props)
   spell:set_texture(TEXTURE)
@@ -121,7 +122,11 @@ function Lib.create_falling_rock(team, hit_props)
 
   local vel = 0
 
-  spell:set_elevation(ROCK_INITIAL_HEIGHT)
+  if fall_time then
+    spell:set_elevation(calculate_elevation_after(fall_time))
+  else
+    spell:set_elevation(ROCK_INITIAL_HEIGHT)
+  end
 
   spell.on_update_func = function()
     vel = vel + ROCK_ACC

@@ -4,10 +4,11 @@ local EmotionsLib = require("BattleNetwork.Emotions")
 local bn_assets = require("BattleNetwork.Assets")
 ---@type PanelStepLib
 local PanelStepLib = require("dev.konstinople.library.panel_step")
-
 ---@type BattleNetwork.PlayerSkins
 local SkinsLib = require("BattleNetwork.PlayerSkins")
 
+local skins = SkinsLib.new_skins()
+skins:add_skin({ texture = Resources.load_texture("battle2.png") })
 
 local PANEL_DESTRUCTION_AUDIO = bn_assets.load_audio("paneldamage.ogg")
 local PANEL_HIT_AUDIO = bn_assets.load_audio("gaia_hammer.ogg")
@@ -61,13 +62,10 @@ local same_row_lock_on = function(user)
 end
 panel_step:set_dest_func(same_row_lock_on)
 
-local skins = SkinsLib.new_skins()
-skins:add_skin({ palette = Resources.load_texture("palette2.png") })
 ---@param player Entity
 function player_init(player)
     player:set_height(70.0)
-    player:set_texture("battle.png")
-    player:set_palette("palette1.png")
+    player:set_texture("battle1.png")
     player:load_animation("battle.animation")
 
     skins:apply_on_input(player, function(alternate_index)

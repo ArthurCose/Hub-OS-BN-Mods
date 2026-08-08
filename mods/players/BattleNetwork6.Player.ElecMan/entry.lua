@@ -4,6 +4,11 @@ local bn_assets = require("BattleNetwork.Assets")
 local EmotionsLib = require("BattleNetwork.Emotions")
 ---@type dev.konstinople.library.bomb
 local BombLib = require("dev.konstinople.library.bomb")
+---@type BattleNetwork.PlayerSkins
+local SkinsLib = require("BattleNetwork.PlayerSkins")
+
+local skins = SkinsLib.new_skins()
+skins:add_skin({ texture = Resources.load_texture("battle2.png") })
 
 local THUNDERBOLT_TEXTURE = bn_assets.load_texture("thunderbolt.png")
 local THUNDERBOLT_ANIMATION_PATH = bn_assets.fetch_animation_path("thunderbolt.animation")
@@ -224,11 +229,16 @@ end
 ---@param player Entity
 function player_init(player)
   player:set_height(60.0)
+  player:set_texture("battle.png")
   player:load_animation("battle.animation")
-  player:set_texture(Resources.load_texture("battle.png"))
   player:ignore_negative_tile_effects()
-
   player:set_charge_position(2, -38)
+
+  skins:apply_on_input(player, function(alternate_index)
+    if alternate_index == 1 then
+      player:set_name("ElecMn\u{e001}")
+    end
+  end)
 
   EmotionsLib.implement_supported_full(player)
 

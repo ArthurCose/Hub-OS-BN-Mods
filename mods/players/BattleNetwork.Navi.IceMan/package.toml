@@ -19,7 +19,7 @@ mugshot_animation_path = "mug.animation"
 emblem_texture_path = "emblem.png"
 
 [dependencies]
-libraries = ["BattleNetwork.Assets"]
+libraries = ["BattleNetwork.Assets", "BattleNetwork.PlayerSkins"]
 cards = [
   "BattleNetwork2.Chip.252.FreezBom",
   "NetworkTransmission.Chip052.IceSlasher"

@@ -21,6 +21,7 @@ emblem_texture_path = "emblem.png"
 libraries = [
   "BattleNetwork.Assets",
   "BattleNetwork.Emotions",
-  "dev.konstinople.library.bomb"
+  "dev.konstinople.library.bomb",
+  "BattleNetwork.PlayerSkins"
 ]
 cards = ["BattleNetwork6.Class06.Fixed.002.Gregar"]
