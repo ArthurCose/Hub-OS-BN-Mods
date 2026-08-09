@@ -1,6 +1,7 @@
 [package]
 category = "player"
-id = "BattleNetwork6.SlashMan"
+id = "BattleNetwork6.Player.SlashMan"
+past_ids = ["BattleNetwork6.SlashMan"]
 name = "SlashMan"
 element = "sword"
 description = "There is nothing in the world my claws can't slice!"

@@ -16,4 +16,5 @@ health = 1000
 element = "Cursor"
 
 [dependencies]
-libraries = ["BattleNetwork.Emotions"]
+libraries = ["BattleNetwork.Emotions", "BattleNetwork.PlayerSkins"]
+augments = ["BattleNetwork6.Program14.ChipShuffle"]

@@ -19,5 +19,6 @@ emblem_texture_path = "emblem.png"
 cards = ["BattleNetwork6.Class06.Fixed.005.Falzar"]
 libraries = [
   "BattleNetwork.Assets",
-  "BattleNetwork.Emotions"
+  "BattleNetwork.Emotions",
+  "BattleNetwork.PlayerSkins"
 ]

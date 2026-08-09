@@ -1,23 +1,26 @@
 ---@type BattleNetwork.Emotions
 local EmotionsLib = require("BattleNetwork.Emotions")
+---@type BattleNetwork.PlayerSkins
+local SkinsLib = require("BattleNetwork.PlayerSkins")
 
+local skins = SkinsLib.new_skins()
+skins:add_skin({ texture = Resources.load_texture("battle2.png") })
+
+---@param player Entity
 function player_init(player)
     player:set_name("Searchman")
     player:set_height(52.0)
+    player:set_texture("battle.png")
+    player:load_animation("battle.animation")
     player:set_charge_position(0, -30)
-
-    local base_animation_path = "battle.animation"
-
-    player:load_animation(base_animation_path)
-
-    local random_type = math.random(1, 3)
-    if random_type == 3 then
-        player:set_texture("battle2.png")
-        player:set_name("SrchMnSP")
-    else
-        player:set_texture("battle.png")
-    end
     player:set_fully_charged_color(Color.new(0, 128, 0, 255))
+    player:boost_augment("BattleNetwork6.Program14.ChipShuffle", 1)
+
+    skins:apply_on_input(player, function(alternate_index)
+        if alternate_index == 1 then
+            player:set_name("SrchMn\u{e001}")
+        end
+    end)
 
     -- emotions
     EmotionsLib.implement_supported_full(player)

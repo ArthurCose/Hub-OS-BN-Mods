@@ -2,6 +2,11 @@
 local bn_assets = require("BattleNetwork.Assets")
 ---@type BattleNetwork.Emotions
 local EmotionsLib = require("BattleNetwork.Emotions")
+---@type BattleNetwork.PlayerSkins
+local SkinsLib = require("BattleNetwork.PlayerSkins")
+
+local skins = SkinsLib.new_skins()
+skins:add_skin({ texture = Resources.load_texture("battle2.png") })
 
 local FIXED_CARD_ID = "BattleNetwork6.Class06.Fixed.005.Gregar"
 

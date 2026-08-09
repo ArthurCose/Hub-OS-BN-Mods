@@ -1,0 +1,118 @@
+animation state="IDLE_U"
+frame x="129" y="1" w="58" h="50" originx="29" originy="44" duration="0.067"
+
+animation state="IDLE_UR"
+frame x="244" y="1" w="50" h="54" originx="18" originy="45" duration="0.067"
+
+animation state="IDLE_R"
+frame x="350" y="1" w="39" h="52" originx="17" originy="44" duration="0.067"
+
+animation state="IDLE_DR"
+frame x="189" y="1" w="53" h="52" originx="22" originy="44" duration="0.067"
+
+animation state="IDLE_D"
+frame x="119" y="100" w="56" h="48" originx="28" originy="42" duration="0.067"
+
+animation state="IDLE_DL"
+frame x="189" y="55" w="53" h="52" originx="30" originy="44" duration="0.067"
+
+animation state="IDLE_L"
+frame x="350" y="55" w="39" h="52" originx="21" originy="44" duration="0.067"
+
+animation state="IDLE_UL"
+frame x="244" y="57" w="50" h="54" originx="31" originy="45" duration="0.067"
+
+animation state="WALK_U"
+frame x="129" y="1" w="58" h="50" originx="29" originy="44" duration="0.133"
+frame x="61" y="100" w="56" h="49" originx="28" originy="43" duration="0.133"
+
+animation state="WALK_UR"
+frame x="244" y="1" w="50" h="54" originx="18" originy="45" duration="0.133"
+frame x="296" y="54" w="49" h="53" originx="18" originy="44" duration="0.133"
+
+animation state="WALK_R"
+frame x="350" y="1" w="39" h="52" originx="17" originy="44" duration="0.133"
+frame x="1" y="312" w="38" h="51" originx="17" originy="43" duration="0.133"
+
+animation state="WALK_DR"
+frame x="189" y="1" w="53" h="52" originx="22" originy="44" duration="0.133"
+frame x="296" y="1" w="52" h="51" originx="22" originy="43" duration="0.133"
+
+animation state="WALK_D"
+frame x="119" y="100" w="56" h="48" originx="28" originy="42" duration="0.133"
+frame x="65" y="51" w="54" h="47" originx="27" originy="41" duration="0.133"
+
+animation state="WALK_DL"
+frame x="189" y="55" w="53" h="52" originx="30" originy="44" duration="0.133"
+frame x="296" y="1" w="52" h="51" originx="23" originy="43" flipx="1" duration="0.133"
+
+animation state="WALK_L"
+frame x="350" y="55" w="39" h="52" originx="21" originy="44" duration="0.133"
+frame x="41" y="312" w="38" h="51" originx="20" originy="43" duration="0.133"
+
+animation state="WALK_UL"
+frame x="244" y="57" w="50" h="54" originx="31" originy="45" duration="0.133"
+frame x="296" y="54" w="49" h="53" originx="19" originy="44" flipx="1" duration="0.133"
+
+animation state="RUN_U"
+frame x="129" y="1" w="58" h="50" originx="29" originy="44" duration="0.1"
+frame x="61" y="100" w="56" h="49" originx="28" originy="43" duration="0.1"
+
+animation state="RUN_UR"
+frame x="244" y="1" w="50" h="54" originx="18" originy="45" duration="0.1"
+frame x="296" y="54" w="49" h="53" originx="18" originy="44" duration="0.1"
+
+animation state="RUN_R"
+frame x="350" y="1" w="39" h="52" originx="17" originy="44" duration="0.1"
+frame x="1" y="312" w="38" h="51" originx="17" originy="43" duration="0.1"
+
+animation state="RUN_DR"
+frame x="189" y="1" w="53" h="52" originx="22" originy="44" duration="0.1"
+frame x="296" y="1" w="52" h="51" originx="22" originy="43" duration="0.1"
+
+animation state="RUN_D"
+frame x="119" y="100" w="56" h="48" originx="28" originy="42" duration="0.1"
+frame x="65" y="51" w="54" h="47" originx="27" originy="41" duration="0.1"
+
+animation state="RUN_DL"
+frame x="189" y="55" w="53" h="52" originx="30" originy="44" duration="0.1"
+frame x="296" y="1" w="52" h="51" originx="23" originy="43" flipx="1" duration="0.1"
+
+animation state="RUN_L"
+frame x="350" y="55" w="39" h="52" originx="21" originy="44" duration="0.1"
+frame x="41" y="312" w="38" h="51" originx="20" originy="43" duration="0.1"
+
+animation state="RUN_UL"
+frame x="244" y="57" w="50" h="54" originx="31" originy="45" duration="0.1"
+frame x="296" y="54" w="49" h="53" originx="19" originy="44" flipx="1" duration="0.1"
+
+animation state="CHEER"
+frame x="119" y="100" w="56" h="48" originx="28" originy="42" duration="0.033"
+frame x="1" y="262" w="46" h="48" originx="23" originy="42" duration="0.1"
+frame x="1" y="1" w="62" h="48" originx="31" originy="43" duration="0.05"
+frame x="65" y="1" w="62" h="48" originx="31" originy="42" duration="0.05"
+frame x="1" y="51" w="62" h="47" originx="31" originy="41" duration="0.05"
+frame x="65" y="1" w="62" h="48" originx="31" originy="42" duration="0.05"
+frame x="1" y="51" w="62" h="47" originx="31" originy="41" duration="0.05"
+frame x="65" y="1" w="62" h="48" originx="31" originy="42" duration="0.05"
+frame x="1" y="51" w="62" h="47" originx="31" originy="41" duration="0.05"
+frame x="65" y="1" w="62" h="48" originx="31" originy="42" duration="0.05"
+frame x="1" y="51" w="62" h="47" originx="31" originy="41" duration="0.05"
+frame x="65" y="1" w="62" h="48" originx="31" originy="42" duration="0.05"
+frame x="1" y="51" w="62" h="47" originx="31" originy="41" duration="0.05"
+
+animation state="POSE_UR"
+frame x="296" y="109" w="52" h="47" originx="19" originy="38" duration="0.067"
+frame x="296" y="207" w="52" h="46" originx="18" originy="37" duration="0.067"
+
+animation state="POSE_DR"
+frame x="129" y="53" w="53" h="45" originx="18" originy="37" duration="0.067"
+frame x="218" y="206" w="53" h="44" originx="17" originy="36" duration="0.067"
+
+animation state="POSE_DL"
+frame x="163" y="206" w="53" h="45" originx="34" originy="37" duration="0.067"
+frame x="218" y="206" w="53" h="44" originx="18" originy="36" flipx="1" duration="0.067"
+
+animation state="POSE_UL"
+frame x="296" y="158" w="52" h="47" originx="32" originy="38" duration="0.067"
+frame x="296" y="207" w="52" h="46" originx="19" originy="37" flipx="1" duration="0.067"

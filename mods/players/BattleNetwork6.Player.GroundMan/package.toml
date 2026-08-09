@@ -1,0 +1,24 @@
+[package]
+category = "player"
+id = "BattleNetwork6.Player.GroundMan"
+name = "GroundMan"
+description = "Whiiiiiir!"
+long_description = "Charged Attack =\nDrillAttacker\n\nBreak Chips+10\n\nSuperArmor"
+health = 1000
+element = "break"
+preview_texture_path = "preview.png"
+overworld_animation_path = "overworld.animation"
+overworld_texture_path = "overworld.png"
+mugshot_texture_path = "mug.png"
+mugshot_animation_path = "mug.animation"
+emotions_texture_path = "emotions.png"
+emotions_animation_path = "emotions.animation"
+emblem_texture_path = "emblem.png"
+
+[dependencies]
+cards = ["BattleNetwork6.Class06.Fixed.004.Falzar"]
+libraries = [
+  "BattleNetwork.Assets",
+  "BattleNetwork.Emotions",
+  "BattleNetwork.PlayerSkins"
+]

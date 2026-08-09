@@ -1,0 +1,6 @@
+animation state="RC_BREAKER_START"
+frame duration="0.017" x="150" y="391" w="70" h="66" originx="33" originy="71"
+frame duration="0.05" x="224" y="391" w="70" h="66" originx="33" originy="69"
+frame duration="0.083" x="215" y="461" w="67" h="60" originx="31" originy="69"
+frame duration="0.05" x="2" y="583" w="82" h="43" originx="26" originy="54"
+frame duration="0.017" x="88" y="583" w="82" h="43" originx="26" originy="53"

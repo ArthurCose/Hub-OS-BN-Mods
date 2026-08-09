@@ -35,17 +35,22 @@ function player_init(player)
 
   player.charged_attack_func = function()
     local card_props = CardProperties.from_package("SF3.Class01.Standard.020.02.Illegal.SwordFighter1")
-    card_props.damage = player:attack_level() * 20 + 40
+    card_props.damage = player:attack_level() * 20 + 5
     return Action.from_card(player, card_props)
   end
 
+  local special_cd = 0
+  player:create_component(Lifetime.ActiveBattle).on_update_func = function()
+    if special_cd > 0 then special_cd = special_cd - 1 end
+  end
+
   player.special_attack_func = function()
-    local random_type = math.random(1, 20)
+    if special_cd > 0 then return end
+    special_cd = 1536
 
-    if random_type == 20 then
-      local card_props = CardProperties.from_package("BattleNetwork6.Class03.Giga.004.Falzar.HubBatch")
-
-      return Action.from_card(player, card_props)
-    end
+    local action = Action.new(player, "LEGENDARY")
+    local card_props = CardProperties.from_package("BattleNetwork3.Class02.Mega.002")
+    card_props.damage = player:attack_level() * 20 + 30
+    return Action
   end
 end

@@ -1,6 +1,7 @@
 [package]
 category = "player"
-id = "BattleNetwork6.HeatMan"
+id = "BattleNetwork6.Player.HeatMan"
+past_ids = ["BattleNetwork6.HeatMan"]
 name = "HeatMan"
 element = "Fire"
 health = 1000

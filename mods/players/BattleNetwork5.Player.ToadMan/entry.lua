@@ -4,9 +4,11 @@ local bn_assets = require("BattleNetwork.Assets")
 local EmotionsLib = require("BattleNetwork.Emotions")
 ---@type dev.konstinople.library.bomb
 local BombLib = require("dev.konstinople.library.bomb")
+---@type BattleNetwork.PlayerSkins
+local SkinsLib = require("BattleNetwork.PlayerSkins")
 
-local TEXTURE = Resources.load_texture("battle.png")
-local ANIM_PATH = "battle.animation"
+local skins = SkinsLib.new_skins()
+skins:add_skin({ texture = Resources.load_texture("battle2.png") })
 
 local SHADOW_TEXTURE = Resources.load_texture("shadow.png")
 local SHADOW_ANIM_PATH = "shadow.animation"
@@ -381,8 +383,14 @@ end
 ---@param player Entity
 function player_init(player)
   player:set_height(36.0)
-  player:set_texture(TEXTURE)
-  player:load_animation(ANIM_PATH)
+  player:set_texture("battle.png")
+  player:load_animation("battle.animation")
+
+  skins:apply_on_input(player, function(alternate_index)
+    if alternate_index == 1 then
+      player:set_name("ToadMn\u{e001}")
+    end
+  end)
   player:set_charge_position(2, -14)
 
   player:set_shadow(SHADOW_TEXTURE, SHADOW_ANIM_PATH)

@@ -3,6 +3,11 @@ local bn_assets = require("BattleNetwork.Assets")
 ---@type BattleNetwork.Emotions
 local EmotionsLib = require("BattleNetwork.Emotions")
 local trash_chute = require("./trash_chute/trash_chute.lua")
+---@type BattleNetwork.PlayerSkins
+local SkinsLib = require("BattleNetwork.PlayerSkins")
+
+local skins = SkinsLib.new_skins()
+skins:add_skin({ texture = Resources.load_texture("battle2.png") })
 
 local VACUUM_TEXTURE = Resources.load_texture("vacuum.png")
 local VACUUM_ANIMATION_PATH = _folder_path .. "vacuum.animation"
@@ -20,8 +25,15 @@ local FIXED_CARD_ID = "BattleNetwork6.Class06.Fixed.005.Falzar"
 ---@param player Entity
 function player_init(player)
   player:set_height(57.0)
+  player:set_texture("battle.png")
   player:load_animation("battle.animation")
-  player:set_texture(Resources.load_texture("battle.png"))
+
+  skins:apply_on_input(player, function(alternate_index)
+    if alternate_index == 1 then
+      player:set_name("DustMn\u{e001}")
+    end
+  end)
+
   player:add_aux_prop(AuxProp.new():declare_immunity(Hit.ailments() | Hit.Flinch))
 
   player:set_charge_position(2, -34)

@@ -14,9 +14,13 @@ mugshot_animation_path = "mug.animation"
 emblem_texture_path = "emblem.png"
 emotions_texture_path = "emotions.png"
 emotions_animation_path = "emotions.animation"
+time_freeze = false
+element = "wind"
+
+
 
 [dependencies]
-libraries = ["BattleNetwork.Emotions", "BattleNetwork.PlayerSkins"]
+libraries = ["BattleNetwork.Emotions", "BattleNetwork.PlayerSkins", "BattleNetwork.Assets"]
 cards = [
   "BattleNetwork4.Class01.Standard.130",
   "BattleNetwork6.Class01.Standard.131"

@@ -1,9 +1,13 @@
 ---@type BattleNetwork.Emotions
 local EmotionsLib = require("BattleNetwork.Emotions")
+---@type BattleNetwork.PlayerSkins
+local SkinsLib = require("BattleNetwork.PlayerSkins")
+
+local skins = SkinsLib.new_skins()
+skins:add_skin({ texture = Resources.load_texture("battle2.png") })
 
 local LUNGE_SFX = Resources.load_audio("lunge.ogg")
 
-local TEXTURE = Resources.load_texture("battle.png")
 local ANIM_PATH = "battle.animation"
 
 local VASE_TEXTURE = Resources.load_texture("vase.png")
@@ -21,10 +25,16 @@ end
 ---@param player Entity
 function player_init(player)
   player:set_height(78.0)
-  player:set_texture(TEXTURE)
+  player:set_texture("battle.png")
   player:load_animation(ANIM_PATH)
   player:set_shadow(SHADOW_TEXTURE, SHADOW_ANIM_PATH)
   player:set_charge_position(-2, -50)
+
+  skins:apply_on_input(player, function(alternate_index)
+    if alternate_index == 1 then
+      player:set_name("SnakeM\u{e001}")
+    end
+  end)
 
   player:ignore_hole_tiles()
 

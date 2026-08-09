@@ -1,6 +1,7 @@
 [package]
 category = "player"
-id = "BattleNetwork6.TomahawkMan"
+id = "BattleNetwork6.Player.TomahawkMan"
+past_ids = ["BattleNetwork6.TomahawkMan"]
 name = "TomahawkMan"
 element = "Wood"
 description = ":toptier:"

@@ -23,5 +23,5 @@ libraries = [
 ]
 cards = [
   "SF3.Class01.Standard.020.02.Illegal.SwordFighter1",
-  "BattleNetwork6.Class03.Giga.004.Falzar.HubBatch"
+  "BattleNetwork3.Class02.Mega.002"
 ]

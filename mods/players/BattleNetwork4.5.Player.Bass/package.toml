@@ -20,5 +20,6 @@ emblem_texture_path = "emblem.png"
 libraries = [
   "BattleNetwork.Assets",
   "BattleNetwork.Emotions",
-  "dev.konstinople.library.sword"
+  "dev.konstinople.library.sword",
+  "BattleNetwork.PlayerSkins"
 ]

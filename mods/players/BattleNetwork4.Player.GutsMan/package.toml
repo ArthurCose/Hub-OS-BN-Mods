@@ -20,5 +20,6 @@ emblem_texture_path = "emblem.png"
 libraries = [
   "BattleNetwork.Assets",
   "BattleNetwork.Emotions",
-  "BattleNetwork.FallingRock"
+  "BattleNetwork.FallingRock",
+  "BattleNetwork.PlayerSkins"
 ]

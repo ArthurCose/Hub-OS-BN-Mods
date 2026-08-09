@@ -19,7 +19,7 @@ function player_init(player)
 
   skins:apply_on_input(player, function(alternate_index)
     if alternate_index == 1 then
-      player:set_name("KnghtMn\u{e001}")
+      player:set_name("BeastM\u{e001}")
     end
   end)
 

@@ -23,4 +23,4 @@ emotions_texture_path = "emotions.png"
 emotions_animation_path = "emotions.animation"
 
 [dependencies]
-libraries = ["BattleNetwork.Emotions"]
+libraries = ["BattleNetwork.Emotions", "BattleNetwork.PlayerSkins"]

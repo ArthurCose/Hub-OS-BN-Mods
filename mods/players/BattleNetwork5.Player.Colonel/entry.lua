@@ -4,14 +4,19 @@ local bn_assets = require("BattleNetwork.Assets")
 local EmotionsLib = require("BattleNetwork.Emotions")
 ---@type SwordLib
 local SwordLib = require("dev.konstinople.library.sword")
+---@type BattleNetwork.PlayerSkins
+local SkinsLib = require("BattleNetwork.PlayerSkins")
+
+local skins = SkinsLib.new_skins()
+skins:add_skin({ texture = Resources.load_texture("battle2.png") })
+
+local TEXTURE = Resources.load_texture("battle.png")
+local ANIM_PATH = "battle.animation"
 
 local FIXED_CARD_ID = "BattleNetwork5.Class06.Fixed.001.Colonel"
 local CHARGE_TIMING = { 100, 90, 80, 70, 60 }
 local BLIND_DURATION = 3 * 60
 local BLIND_COOLDOWN = BLIND_DURATION * 2
-
-local TEXTURE = Resources.load_texture("battle.png")
-local ANIM_PATH = "battle.animation"
 
 local DIVIDE_TEXTURE = bn_assets.load_texture("colonel_slashes.png")
 local DIVIDE_ANIM_PATH = bn_assets.fetch_animation_path("colonel_slashes.animation")
@@ -148,6 +153,12 @@ function player_init(player)
   player:set_height(47.0)
   player:set_texture(TEXTURE)
   player:load_animation(ANIM_PATH)
+
+  skins:apply_on_input(player, function(alternate_index)
+    if alternate_index == 1 then
+      player:set_name("Colonl\u{e001}")
+    end
+  end)
 
   player.normal_attack_func = function(self)
     return Buster.new(self, false, player:attack_level())

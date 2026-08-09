@@ -1,5 +1,10 @@
 ---@type BattleNetwork.Assets
 local bn_assets = require("BattleNetwork.Assets")
+---@type BattleNetwork.PlayerSkins
+local SkinsLib = require("BattleNetwork.PlayerSkins")
+
+local skins = SkinsLib.new_skins()
+skins:add_skin({ texture = Resources.load_texture("battle2.png") })
 
 local CIRCLE_TEXTURE = Resources.load_texture("magic_summon.png")
 local CIRCLE_ANIM = "magic_summon.animation"
@@ -94,10 +99,15 @@ end
 
 ---@param player Entity
 function player_init(player)
-  player:set_height(59)
-  player:set_texture(Resources.load_texture("battle.png"))
-  local animation = player:animation()
-  animation:load("battle.animation")
+  player:set_height(59.0)
+  player:set_texture("battle.png")
+  player:load_animation("battle.animation")
+
+  skins:apply_on_input(player, function(alternate_index)
+    if alternate_index == 1 then
+      player:set_name("MagicM\u{e001}")
+    end
+  end)
 
   local super_armor = AuxProp.new():declare_immunity(Hit.Flinch)
   player:add_aux_prop(super_armor)

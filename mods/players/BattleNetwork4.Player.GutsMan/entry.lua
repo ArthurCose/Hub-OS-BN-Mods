@@ -4,6 +4,11 @@ local EmotionsLib = require("BattleNetwork.Emotions")
 local FallingRockLib = require("BattleNetwork.FallingRock")
 ---@type BattleNetwork.Assets
 local bn_assets = require("BattleNetwork.Assets")
+---@type BattleNetwork.PlayerSkins
+local SkinsLib = require("BattleNetwork.PlayerSkins")
+
+local skins = SkinsLib.new_skins()
+skins:add_skin({ texture = Resources.load_texture("battle2.png") })
 
 local HAMMER_SFX = bn_assets.load_audio("gaia_hammer.ogg")
 local GUTS_MACH_GUN_SFX = bn_assets.load_audio("guts_mach_gun.ogg")
@@ -274,6 +279,12 @@ function player_init(player)
   player:set_texture(Resources.load_texture("battle.png"))
   player:set_fully_charged_color(Color.new(34, 199, 16))
   player:set_charge_position(3, -23)
+
+  skins:apply_on_input(player, function(alternate_index)
+    if alternate_index == 1 then
+      player:set_name("GutsMn\u{e001}")
+    end
+  end)
 
   -- emotions
   local emotions = EmotionsLib.implement_supported_full(player)
