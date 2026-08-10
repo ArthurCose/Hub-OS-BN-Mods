@@ -60,9 +60,9 @@ function card_init(user)
 
       local target = Field.get_entity(hit_props.context.aggressor)
 
-      if not target then return nil end
-
-      target:hit(hit_props)
+      if target and Living.from(target) then
+        target:hit(hit_props)
+      end
     end
 
     user:add_defense_rule(defense_rule)
