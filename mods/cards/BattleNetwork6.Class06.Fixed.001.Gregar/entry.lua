@@ -71,6 +71,13 @@ local function spawn_single_tower(team, hit_props, tile)
   Field.spawn(spell, tile)
 end
 
+local function facing_multiplier(facing)
+  if facing == Direction.Left then
+    return -1
+  end
+  return 1
+end
+
 ---@param user Entity
 ---@param props CardProperties
 function card_init(user, props)
@@ -109,7 +116,7 @@ function card_init(user, props)
 
       local height = math.sin(progress * math.pi) * MAX_HEIGHT
       user:set_elevation(height)
-      user:set_movement_offset(progress * Tile:width() * 3, 0)
+      user:set_movement_offset(progress * Tile:width() * 3 * facing_multiplier(facing), 0)
 
       jump_time = jump_time + 1
       return

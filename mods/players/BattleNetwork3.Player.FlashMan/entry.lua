@@ -6,6 +6,8 @@ local SkinsLib = require("BattleNetwork.PlayerSkins")
 local skins = SkinsLib.new_skins()
 skins:add_skin({ texture = Resources.load_texture("battle2.png") })
 
+local CARD_CHARGE_TIME = 60
+
 function player_init(player)
   player:set_height(70)
   player:set_texture("battle.png")
@@ -36,26 +38,21 @@ function player_init(player)
     return 75 - math.min(player:charge_level(), 5) * 5
   end
 
-  player.charged_attack_func = function()
-    -- 1. 宣告一個空的卡片屬性變數，用來承接接下來被抽中的晶片
-    local card_props
+  player.charged_attack_func = function(self)
+    local card_properties = CardProperties.from_package("dev.delta.card.sparkarm")
+    card_properties.damage = 20 + math.min(player:attack_level(), 5) * 20
+    return Action.from_card(self, card_properties)
+  end
 
-    -- 2. 核心隨機引擎：產生 1、2、3 其中一個整數
-    local random_type = math.random(1, 2)
-
-    if random_type == 1 then
-      -- 【第一種：火塔模式】 載入火塔晶片的 package 路徑
-      card_props = CardProperties.from_package("BattleNetwork6.Class01.Standard.062.FlashBomb1")
-      -- 這裡可以依你的 Balancing 需求，自由微調火塔的傷害係數
-      card_props.damage = player:attack_level() * 20 + 50
-    else
-      -- 【第二種：水塔模式】 載入水塔晶片的 package 路徑
-      card_props = CardProperties.from_package("dev.delta.card.sparkarm")
-      -- 假設你想讓水塔傷害低一點但附帶狀態，可以把基底傷害調成 +30
-      card_props.damage = player:attack_level() * 20 + 40
+  player.calculate_card_charge_time_func = function(_, card)
+    if not card.time_freeze and card.element == Element.Elec and card.can_boost then
+      return CARD_CHARGE_TIME
     end
+  end
 
-    -- 3. 完美封裝回傳：不論抽到哪一張卡，最後統一由 Action 丟出去執行
-    return Action.from_card(player, card_props)
+  player.charged_card_func = function(self)
+    local card_properties = CardProperties.from_package("BattleNetwork6.Class01.Standard.062.FlashBomb1")
+    card_properties.damage = 20 + math.min(player:attack_level(), 5) * 20
+    return Action.from_card(self, card_properties)
   end
 end

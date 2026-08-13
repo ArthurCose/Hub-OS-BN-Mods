@@ -9,6 +9,11 @@ damage = 0
 time_freeze = true
 element = "none"
 description = "Turns all panels to swamp!"
+long_description = """
+Turns all panels to swamp!
+
+Additional effect: Poison panels damage players with FloatShoes for 512f
+"""
 card_class = "standard"
 limit = 1
 can_boost = false

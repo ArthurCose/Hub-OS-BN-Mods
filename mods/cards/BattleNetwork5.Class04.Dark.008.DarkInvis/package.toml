@@ -5,8 +5,7 @@ icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 name = "DarkInvs"
 time_freeze = false
-description = "DESTROY YOUR ATTACKERS"
-long_description = "Reflects damage back on to those who harm you. Lasts for 3 seconds."
+description = "RELEASE YOUR DARKNESS"
 codes = ["I"]
 element = "none"
 can_boost = false
@@ -16,5 +15,5 @@ can_charge = false
 tags = ["JUMP:0_0_-1000_-1000"]
 
 [dependencies]
-libraries = ["BattleNetwork.Assets"]
-augments = ["BattleNetwork6.Bugs.BusterBug"]
+libraries = ["BattleNetwork.DarkAI"]
+augments = ["BattleNetwork6.Bugs.WarpStep"]

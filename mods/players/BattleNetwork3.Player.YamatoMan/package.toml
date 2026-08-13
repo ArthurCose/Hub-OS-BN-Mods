@@ -19,9 +19,12 @@ emblem_texture_path = "emblem.png"
 libraries = [
   "BattleNetwork.Assets",
   "BattleNetwork.Emotions",
-  "BattleNetwork.PlayerSkins"
+  "BattleNetwork.PlayerSkins",
+  "dev.konstinople.library.sword"
 ]
-cards = [
+cards = ["BattleNetwork6.ProgramAdvance.020",
   "SF3.Class01.Standard.020.02.Illegal.SwordFighter1",
-  "BattleNetwork3.Class02.Mega.002"
+  "BattleNetwork3.Class02.Mega.002",
+  "dev.delta.card.sonicsword"
 ]
+augments = ["BattleNetwork6.Program13.UnderShirt"]

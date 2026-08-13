@@ -109,6 +109,20 @@ function player_init(player)
 
         return action
     end
+
+    local special_cd = 0
+    player:create_component(Lifetime.ActiveBattle).on_update_func = function()
+        if special_cd > 0 then special_cd = special_cd - 1 end
+    end
+
+    -- special attack
+    player.special_attack_func = function()
+        if special_cd > 0 then return end
+        special_cd = 200
+        local card_props = CardProperties.from_package("BattleNetwork4.Class05.Secret.010")
+        card_props.damage = player:attack_level() * 20 + 5
+        return Action.from_card(player, card_props)
+    end
 end
 
 function create_cursor(player)

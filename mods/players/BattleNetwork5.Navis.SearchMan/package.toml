@@ -17,4 +17,5 @@ element = "Cursor"
 
 [dependencies]
 libraries = ["BattleNetwork.Emotions", "BattleNetwork.PlayerSkins"]
+cards = ["BattleNetwork4.Class05.Secret.010"]
 augments = ["BattleNetwork6.Program14.ChipShuffle"]
