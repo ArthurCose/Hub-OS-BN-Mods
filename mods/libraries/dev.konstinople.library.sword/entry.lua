@@ -178,10 +178,15 @@ function Sword:create_action(user, spell_callback)
   action:override_animation_frames(self._user_frame_data)
 
   action.on_execute_func = function()
-    user:set_counterable(true)
+    if Living.from(user) then
+      user:set_counterable(true)
+    end
 
     action:on_anim_frame(self._spell_frame_index, function()
-      user:set_counterable(false)
+      if Living.from(user) then
+        user:set_counterable(false)
+      end
+
       spell_callback()
     end)
 
@@ -190,7 +195,9 @@ function Sword:create_action(user, spell_callback)
     end)
 
     action:on_end(function()
-      user:set_counterable(false)
+      if Living.from(user) then
+        user:set_counterable(false)
+      end
     end)
   end
 
@@ -207,12 +214,17 @@ function Sword:create_action_step(action, spell_callback)
 
     local hilt
 
-    user:set_counterable(true)
+    if Living.from(user) then
+      user:set_counterable(true)
+    end
 
     local animation = user:animation()
     animation:set_state(state, self._user_frame_data)
     animation:on_frame(self._spell_frame_index, function()
-      user:set_counterable(false)
+      if Living.from(user) then
+        user:set_counterable(false)
+      end
+
       spell_callback()
     end)
     animation:on_frame(2, function()
@@ -220,7 +232,9 @@ function Sword:create_action_step(action, spell_callback)
     end)
 
     action:on_end(function()
-      user:set_counterable(false)
+      if Living.from(user) then
+        user:set_counterable(false)
+      end
     end)
 
     local cleanup = function()

@@ -13,6 +13,7 @@ local function create_shadow(user, props)
   shadow:set_facing(user:facing())
   shadow:set_hit_props(HitProps.from_card(props, user:context()))
   shadow:set_texture(user:texture())
+  shadow:set_palette(user:palette())
 
   local animation = shadow:animation()
   animation:copy_from(user:animation())
