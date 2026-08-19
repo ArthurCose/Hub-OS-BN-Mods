@@ -1,66 +1,70 @@
 local POISON_DRAIN_INTERVAL = 7
+local HIT_PROPS = HitProps.new(
+  1,
+  Hit.Drain | Hit.NoCounter | Hit.PierceInvis | Hit.RetainIntangible,
+  Element.None
+)
 
 ---@param custom_state CustomTileState
 function tile_state_init(custom_state)
-  local tracked_auxprops = {}
+  local components = {}
 
   custom_state.on_entity_enter_func = function(self, entity)
     if not Character.from(entity) then
       return
     end
 
-    if tracked_auxprops[entity:id()] then
+    if components[entity:id()] then
       -- already applied
       return
     end
 
-    local drain_aux_prop = AuxProp.new()
-        :require_negative_tile_interaction()
-        :require_interval(POISON_DRAIN_INTERVAL)
-        :drain_health(1)
-    entity:add_aux_prop(drain_aux_prop)
+    local component = entity:create_component(Lifetime.ActiveBattle)
+    local time = 0
+    component.on_update_func = function()
+      if entity:ignoring_negative_tile_effects() then
+        time = 0
+        return
+      end
 
-    tracked_auxprops[entity:id()] = {
-      drain_aux_prop,
-    }
+      if time % POISON_DRAIN_INTERVAL == 0 then
+        entity:hit(HIT_PROPS)
+      end
+      time = time + 1
+    end
+
+    components[entity:id()] = component
   end
 
   custom_state.on_entity_leave_func = function(self, entity)
-    local aux_props = tracked_auxprops[entity:id()]
+    local component = components[entity:id()]
 
-    if not aux_props then
+    if not component then
       return
     end
 
     if entity:current_tile():state() == TileState.Poison then
-      -- no need to remove aux props
+      -- no need to remove component
       return
     end
 
-    for _, aux_prop in ipairs(aux_props) do
-      entity:remove_aux_prop(aux_prop)
-    end
-
-    tracked_auxprops[entity:id()] = nil
+    component:eject()
+    components[entity:id()] = nil
   end
 
   custom_state.on_replace_func = function(self, tile)
-    for id in pairs(tracked_auxprops) do
+    for id in pairs(components) do
       local entity = Field.get_entity(id)
 
       if not entity then
-        tracked_auxprops[id] = nil
+        components[id] = nil
         goto continue
       end
 
       if entity:current_tile() == tile then
-        local aux_props = tracked_auxprops[id]
-
-        for _, aux_prop in ipairs(aux_props) do
-          entity:remove_aux_prop(aux_prop)
-        end
-
-        tracked_auxprops[entity:id()] = nil
+        local component = components[id]
+        component:eject()
+        components[id] = nil
       end
 
       ::continue::

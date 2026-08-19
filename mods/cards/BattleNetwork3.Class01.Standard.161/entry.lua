@@ -3,7 +3,12 @@ local bn_assets = require("BattleNetwork.Assets")
 
 local AUDIO = bn_assets.load_audio("paneldamage.ogg")
 
-local DRAIN_RATE = 7 -- same as poison
+local DRAIN_INTERVAL = 7 -- same as poison
+local HIT_PROPS = HitProps.new(
+	1,
+	Hit.Drain | Hit.NoCounter | Hit.PierceInvis | Hit.RetainIntangible,
+	Element.None
+)
 
 local function spawn_anubis_effect()
 	local spell = Spell.new()
@@ -18,14 +23,14 @@ local function spawn_anubis_effect()
 		end
 
 		-- drain
-		if duration % DRAIN_RATE == 1 then
+		if duration % DRAIN_INTERVAL == 1 then
 			Field.find_characters(function(entity)
 				if
 						entity:hittable() and
 						entity:ignoring_negative_tile_effects() and
 						entity:current_tile():state() == TileState.Poison
 				then
-					entity:set_health(entity:health() - 1)
+					entity:hit(HIT_PROPS)
 				end
 
 				return false
