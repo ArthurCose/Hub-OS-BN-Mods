@@ -1,0 +1,20 @@
+[package]
+category = "card"
+id   = "BattleNetwork6.Class01.Standard.118.Sensor3"
+name = "Sensor3"
+icon_texture_path    = "icon.png"
+preview_texture_path = "preview.png"
+codes   = ["I","K","Q"]
+damage  = 160
+element = "elec"
+hit_flags        = ["Flinch", "Paralyze", "PierceInvis", "PierceGuard"]
+status_durations = [{ flag_name = "Paralyze", duration = 90 }]
+description = "Hits enmy with beam from snsr"
+card_class  = "standard"
+limit       = 3
+time_freeze     = true
+can_boost       = true
+regular_allowed = true
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]

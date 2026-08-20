@@ -1,0 +1,30 @@
+[package]
+category = "augment"
+id = "dev.delta.augment.lanprogram"
+name = "LanProg"
+flat = true
+description = "Extra help from the LanFldr!"
+long_description = "Offers you 2 chips from the LanFolder every turn but reduces hand size by 1. Gives CustomBug if bugged."
+colors = [ "yellow" ]
+shape = [
+  [ 0, 0, 0, 0, 0 ],
+  [ 0, 0, 1, 0, 0 ],
+  [ 0, 1, 1, 0, 0 ],
+  [ 0, 1, 1, 0, 0 ],
+  [ 0, 0, 0, 0, 0 ]
+]
+health_boost = 0 # optional
+attack_boost = 0 # optional
+rapid_boost = 0 # optional
+charge_boost = 0 # optional
+mega_boost = 0 # optional
+giga_boost = 0 # optional
+hand_size_boost = -1 # optional
+byproducts = ["BattleNetwork6.Bugs.CustomBug"]
+
+[dependencies]
+augments = ["BattleNetwork6.Bugs.CustomBug"]
+cards = ["BattleNetwork6.Class01.Standard.001", "BattleNetwork6.Class01.Standard.004", "BattleNetwork6.Class01.Standard.005",
+"BattleNetwork6.Class01.Standard.058", "BattleNetwork6.Class01.Standard.070", "BattleNetwork6.Class01.Standard.071",
+"BattleNetwork6.Class01.Standard.177", "BattleNetwork6.Class01.Standard.088", "BattleNetwork6.Class01.Standard.156",
+"BattleNetwork6.Class01.Standard.196"]

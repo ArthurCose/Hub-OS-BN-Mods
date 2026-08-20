@@ -1,11 +1,11 @@
 [package]
 category = "card"
-id = "BattleNetwork4.Class01.Standard.043"
-past_ids = ["iSsjGohan.Card.stnd.09.Static"]
+id = "BattleNetwork6.Class01.Standard.054.Static"
+past_ids = ["iSsjGohan.Card.stnd.09.Static", "BattleNetwork4.Class01.Standard.043"]
 name = "Static"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
-codes = ["N", "S", "T"]
+codes = ["G", "S", "V"]
 damage = 20
 time_freeze = false
 element = "wind"

@@ -1,0 +1,19 @@
+[package]
+category = "card"
+id = "BattleNetwork6.Class01.Standard.113.AquaNeedle2"
+name = "AquaNdl2"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["F", "K", "T"]
+damage = 60
+element = "aqua"
+description = "Target 3 needles at enemy!"
+long_description = "Launches 3 needles. Needles track enemies and flinch. Needles will prioritize targets in the same row as the user, but can occasionally attempt to hit a target in another row."
+can_boost = true
+card_class = "standard"
+limit = 3
+hit_flags = ["Flinch"]
+tags = ["BN6", "EXE6"]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]
