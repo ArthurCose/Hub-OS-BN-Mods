@@ -2,6 +2,7 @@
 category = "card"
 id = "BattleNetwork6.Class02.Mega.034.ElementMan"
 name = "ElmntMan"
+long_name = "ElementMan"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["E", "*"]
@@ -33,4 +34,7 @@ tags = ["BN6", "EXE6", "NAVI"]
 
 [dependencies]
 libraries = ["BattleNetwork.Assets", "BattleNetwork6.Libraries.ChipNavi"]
-tile_states = ["BattleNetwork6.TileStates.Ice", "BattleNetwork6.TileStates.Grass"]
+tile_states = [
+  "BattleNetwork6.TileStates.Ice",
+  "BattleNetwork6.TileStates.Grass"
+]

@@ -1,0 +1,9 @@
+animation state="SPAWN"
+frame x="1" y="80" w="16" h="18" originx="8" originy="14" duration="1f"
+frame x="69" y="43" w="28" h="32" originx="14" originy="29" duration="1f"
+frame x="69" y="1" w="32" h="40" originx="16" originy="38" duration="3f"
+frame x="1" y="1" w="32" h="77" originx="16" originy="75" duration="4f"
+frame x="35" y="1" w="32" h="75" originx="16" originy="73" duration="4f"
+
+animation state="DESPAWN"
+frame x="35" y="1" w="32" h="75" originx="16" originy="73" duration="21f"

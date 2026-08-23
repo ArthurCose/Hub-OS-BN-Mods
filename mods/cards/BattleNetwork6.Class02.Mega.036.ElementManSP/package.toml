@@ -2,6 +2,7 @@
 category = "card"
 id = "BattleNetwork6.Class02.Mega.036.ElementManSP"
 name = "ElmntMn\ue001"
+long_name = "ElementMan\ue001"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["E"]

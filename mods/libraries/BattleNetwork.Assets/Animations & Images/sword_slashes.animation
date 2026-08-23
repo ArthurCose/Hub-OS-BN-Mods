@@ -22,8 +22,8 @@ frame duration="0.05" x="1" y="286" w="114" h="32" originx="56" originy="-6" fli
 
 animation state="BIG"
 frame duration="0.05" x="119" y="165" w="117" h="45" originx="29" originy="36" flipx="0" flipy="0"
-frame duration="0.05" x="117" y="286" w="83" h="32" originx="7" originy="36" flipx="0" flipy="0"
-frame duration="0.05" x="195" y="134" w="83" h="22" originx="9" originy="37" flipx="0" flipy="0"
+frame duration="0.05" x="117" y="286" w="83" h="32" originx="-5" originy="36" flipx="0" flipy="0"
+frame duration="0.05" x="195" y="134" w="83" h="22" originx="-5" originy="36" flipx="0" flipy="0"
 
 animation state="MURAMASA"
 frame duration="0.05" x="225" y="320" w="75" h="45" originx="29" originy="36" flipx="0" flipy="0"

@@ -16,7 +16,7 @@ local DEACTIVATE_SFX = bn_assets.load_audio("form_deactivate.ogg")
 local FLARE_TEXTURE = bn_assets.load_texture("buster_flare.png")
 local FLARE_ANIM_PATH = bn_assets.fetch_animation_path("buster_flare.animation")
 
-local MAX_LIFETIME = 60 * 8 * 2
+local MAX_LIFETIME = 60 * 12
 local INITIAL_INVINCIBILITY = 60 * 4
 local HIT_INVINCIBILITY = 40
 
@@ -421,9 +421,11 @@ end
 local function create_random_card_factory(entity, folder)
   local dark_pool = DARK_CARD_PROPS
   local standard_pool = {}
-  local ailments = Hit.ailments() & ~Hit.Flinch
+  local ailments = Hit.ailments()
 
   if folder then
+    dark_pool = {}
+
     for _, card in ipairs(folder) do
       if card.card_class == CardClass.Dark or card.hit_flags & ailments ~= 0 then
         dark_pool[#dark_pool + 1] = card
@@ -455,7 +457,7 @@ local function create_random_card_factory(entity, folder)
     if has_enemy_in_attack_range(entity, card) then
       return Action.from_card(entity, card)
     else
-      print("failed to use " .. card.short_name)
+      -- print("failed to use " .. card.short_name)
     end
   end
 end

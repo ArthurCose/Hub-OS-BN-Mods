@@ -13,6 +13,8 @@ function player_init(player)
     player:set_texture("battle.png")
     player:set_palette("palette1.png")
     player:load_animation("battle.animation")
+    player:boost_augment("dev.delta.augment.lanprogram", 1)
+    player:ignore_negative_tile_effects(true)
 
     skins:apply_on_input(player, function(alternate_index)
         if alternate_index == 1 then

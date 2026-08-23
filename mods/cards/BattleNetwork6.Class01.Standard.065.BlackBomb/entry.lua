@@ -28,15 +28,15 @@ bomb.swap_bomb_func = function(action)
 
     if check_tile and check_tile:is_walkable() then check_team = check_tile:team() end
 
-    props = HitProps.from_card(props, user:context())
+    local hit_props = HitProps.from_card(props, user:context())
 
-    props.context.aggressor = nil
+    hit_props.context.aggressor = nil
 
     local black_bomb = Obstacle.new(Team.Other)
     black_bomb:set_height(30)
     black_bomb:set_health(100)
     black_bomb:set_owner(user)
-    black_bomb:enable_hitbox(true)
+    black_bomb:enable_hitbox(false)
 
     black_bomb:add_aux_prop(AuxProp.new():declare_immunity(~Hit.None))
 
@@ -55,7 +55,7 @@ bomb.swap_bomb_func = function(action)
         local spell = Spell.new(Team.Other)
 
         -- Use TimeBomb's hit props
-        spell:set_hit_props(props)
+        spell:set_hit_props(hit_props)
 
         spell.on_update_func = function(self)
             self:attack_tile()
@@ -159,10 +159,10 @@ bomb.swap_bomb_func = function(action)
         if is_fire then
             update_component = true
         else
-            props.damage = 100
+            hit_props.damage = 100
         end
 
-        other:hit(props)
+        other:hit(hit_props)
 
         -- collided with something, delete
         black_bomb:delete()
