@@ -79,6 +79,9 @@ local function create_flame_spell(user, props)
 end
 
 local function despawn_flame(flame)
+    -- Do nothing if the flame isn't even real.
+    if not flame then return end
+
     -- Do nothing if the flame never appeared.
     if not flame:spawned() then return end
 
@@ -173,9 +176,9 @@ function card_init(actor, props)
     end
     action.on_action_end_func = function(self)
         actor:set_counterable(false)
-        if not flame1:deleted() then flame1:erase() end
-        if not flame2:deleted() then flame2:erase() end
-        if not flame3:deleted() then flame3:erase() end
+        if flame1 and not flame1:deleted() then flame1:erase() end
+        if flame2 and not flame2:deleted() then flame2:erase() end
+        if flame3 and not flame3:deleted() then flame3:erase() end
     end
     return action
 end

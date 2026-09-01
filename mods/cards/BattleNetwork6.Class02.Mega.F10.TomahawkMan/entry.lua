@@ -9,7 +9,6 @@ local NAVI_ANIM_PATH = _folder_path .. ("navi_tomahawk.animation")
 local SLASH_TEXTURE = bn_assets.load_texture("sword_slashes.png")
 local SLASH_ANIMATION_PATH = bn_assets.fetch_animation_path("sword_slashes.animation")
 local SLASH_SFX = bn_assets.load_audio("thawk_swing.ogg")
-local APPEAR_SFX = bn_assets.load_audio("appear.ogg")
 
 ---@param center Tile?
 local function attack_column(spell, center)
@@ -50,50 +49,25 @@ end
 ---@param user Entity
 ---@param props CardProperties
 function card_init(user, props)
-	local action = Action.new(user)
-	action:set_lockout(ActionLockout.new_sequence())
-
-	action.on_execute_func = function()
-		local previously_visible = user:sprite():visible()
-
-		-- create navi
-		local navi = Artifact.new(user:team())
-		navi:set_facing(user:facing())
+	return ChipNaviLib.create_action(user, function(action, navi)
+		-- decorate navi
 		navi:set_texture(NAVI_TEXTURE)
 
 		local navi_animation = navi:animation()
 		navi_animation:load(NAVI_ANIM_PATH)
-		navi:hide()
 
-		Field.spawn(navi, user:current_tile())
-
-		-- action steps
-		ChipNaviLib.create_exit_step(action, user)
-
-		ChipNaviLib.create_delay_step(action, 29)
-
-		local appear_sfx_step = action:create_step()
-		appear_sfx_step.on_update_func = function()
-			Resources.play_audio(APPEAR_SFX)
-			appear_sfx_step:complete_step()
+		-- hole panel check
+		if not navi:current_tile():is_walkable() then
+			return
 		end
 
-		ChipNaviLib.create_enter_step(action, navi)
+		-- add steps
 
 		local attack_step = action:create_step()
 		attack_step.on_update_func = function()
 			-- we want the on_update_func for this step to run once
 			-- other callbacks will handle updating + ending the step
 			attack_step.on_update_func = nil
-
-			if not navi:current_tile():is_walkable() then
-				-- fail if navi is on a hole tile
-				ChipNaviLib.swap_in(user, navi, function()
-					action:end_action()
-				end)
-
-				return
-			end
 
 			navi_animation:set_state("CHARACTER_IDLE")
 
@@ -129,16 +103,5 @@ function card_init(user, props)
 				end_delay_step:complete_step()
 			end
 		end
-
-		ChipNaviLib.create_exit_step(action, navi)
-		ChipNaviLib.create_enter_step(action, user)
-
-		-- cleanup
-		action:on_end(function()
-			user:sprite():set_visible(previously_visible)
-			navi:erase()
-		end)
-	end
-
-	return action
+	end)
 end

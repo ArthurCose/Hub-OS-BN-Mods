@@ -107,24 +107,28 @@ function create_spell(user, props)
 		slide_timer = 40
 		state_prefix = "WOOD_"
 		props.damage = 40
+		props.element = Element.Wood
 		AUDIO = THUNDER_AUDIO
-    elseif random_type == 2 then
+	elseif random_type == 2 then
 		timer = 300
 		slide_timer = 40
 		state_prefix = "ELEC_"
 		props.damage = 40
+		props.element = Element.Elec
 		AUDIO = THUNDER_AUDIO
-    elseif random_type == 3 then
+	elseif random_type == 3 then
 		timer = 300
 		slide_timer = 40
 		state_prefix = "AQUA_"
 		props.damage = 40
+		props.element = Element.Aqua
 		AUDIO = THUNDER_AUDIO
-    elseif random_type == 4 then
+	elseif random_type == 4 then
 		timer = 300
 		slide_timer = 40
 		state_prefix = "FIRE_"
 		props.damage = 40
+		props.element = Element.Fire
 		AUDIO = THUNDER_AUDIO
 	end
 
@@ -177,16 +181,16 @@ function create_spell(user, props)
 		local tile = self:current_tile()
 
 		if random_type == 1 then
-          battle_helpers.spawn_visual_artifact(tile, IMPACT_TEXTURE, IMPACT_ANIM_PATH, "WOOD", 0, -other:height() / 2)
-	    elseif random_type == 2 then
-		  battle_helpers.spawn_visual_artifact(tile, IMPACT_TEXTURE, IMPACT_ANIM_PATH, "ELEC", 0, -other:height() / 2)
-	    elseif random_type == 3 then
-		  battle_helpers.spawn_visual_artifact(tile, IMPACT_TEXTURE, IMPACT_ANIM_PATH, "AQUA", 0, -other:height() / 2)
-	    elseif random_type == 4 then
-		  battle_helpers.spawn_visual_artifact(tile, IMPACT_TEXTURE, IMPACT_ANIM_PATH, "FIRE", 0, -other:height() / 2)
+			battle_helpers.spawn_visual_artifact(tile, IMPACT_TEXTURE, IMPACT_ANIM_PATH, "WOOD", 0, -other:height() / 2)
+		elseif random_type == 2 then
+			battle_helpers.spawn_visual_artifact(tile, IMPACT_TEXTURE, IMPACT_ANIM_PATH, "ELEC", 0, -other:height() / 2)
+		elseif random_type == 3 then
+			battle_helpers.spawn_visual_artifact(tile, IMPACT_TEXTURE, IMPACT_ANIM_PATH, "AQUA", 0, -other:height() / 2)
+		elseif random_type == 4 then
+			battle_helpers.spawn_visual_artifact(tile, IMPACT_TEXTURE, IMPACT_ANIM_PATH, "FIRE", 0, -other:height() / 2)
 		end
 
-	    self:delete()
+		self:delete()
 	end
 
 	spell.on_delete_func = function(self)

@@ -1,0 +1,22 @@
+[package]
+category = "card"
+id = "dev.GladeWoodsgrove.Summon.Spikey"
+name = "SmnSpiky"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = [ "D", "H", "S" ]
+damage = 0
+time_freeze = true
+element = "fire"
+secondary_element = "summon"
+card_class = "standard"
+description = "Spikey helps out!"
+limit = 2
+long_description = "Summon a Spikey to help you!"
+can_boost = false
+tags = ["VIRUS SUMMON"]
+
+[dependencies]
+libraries = ["dev.GladeWoodsgrove.library.Summon"]
+encounters = ["BattleNetwork3.Enemy.Spikey"]
+characters = ["BattleNetwork3.Character.Spikey"]
