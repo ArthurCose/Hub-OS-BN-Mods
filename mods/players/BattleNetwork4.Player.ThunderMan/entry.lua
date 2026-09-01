@@ -30,7 +30,6 @@ function player_init(player)
 	player:add_aux_prop(
 		AuxProp.new()
 		:require_card_primary_element(Element.Elec)
-		:require_card_time_freeze(false)
 		:increase_card_damage(30)
 	)
 
@@ -169,19 +168,6 @@ function player_init(player)
 		card_props.secondary_element = Element.None
 
 		-- 3. 完美封裝回傳：不論抽到哪一張卡，最後統一由 Action 丟出去執行
-		return Action.from_card(player, card_props)
-	end
-
-	local special_cd = 0
-	player:create_component(Lifetime.ActiveBattle).on_update_func = function()
-		if special_cd > 0 then special_cd = special_cd - 1 end
-	end
-	-- special attack
-	player.special_attack_func = function()
-		if special_cd > 0 then return end
-		local card_props = CardProperties.from_package("BattleNetwork2.player.card.shaking.cloud")
-		card_props.damage = math.min(5, player:attack_level()) * 10
-		special_cd = 400
 		return Action.from_card(player, card_props)
 	end
 end

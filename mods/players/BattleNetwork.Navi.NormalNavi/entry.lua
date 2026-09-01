@@ -29,8 +29,8 @@ function player_init(player)
             supp_icon:set_visible(true)
             supp_icon:set_offset(0, 19)
 
-            if supp_icon.use_parent_shader then supp_icon:use_parent_shader(true) end
-            if supp_icon.use_root_shader then supp_icon:use_root_shader(true) end
+            if supp_icon.use_parent_shader then supp_icon:use_parent_shader(false) end
+            if supp_icon.use_root_shader then supp_icon:use_root_shader(false) end
 
             supp_anim = Animation.new(ICON_ANIM)
             supp_anim:set_playback(Playback.Loop)
@@ -49,7 +49,8 @@ function player_init(player)
     local function create_projectile(player, tile)
         local spell = Spell.new(player:team())
         spell:set_facing(player:facing())
-        spell:set_hit_props(HitProps.new(math.ceil(player:attack_level() * 1.5), Hit.NoCounter, Element.None, player:context()))
+        spell:set_hit_props(HitProps.new(math.ceil(player:attack_level() * 1.5), Hit.NoCounter, Element.None,
+            player:context()))
         spell:set_texture(MINI_TEXTURE)
 
         -- Use layering to draw on top of enemies
@@ -98,14 +99,14 @@ function player_init(player)
     --Passives
     -- Null Chips deal 25% more damage
     local stab_aux_prop = AuxProp.new()
-        :require_card_element(Element.None)
+        :require_card_primary_element(Element.None)
         :increase_card_multiplier(0.25)
-	player:add_aux_prop(stab_aux_prop)
+    player:add_aux_prop(stab_aux_prop)
 
-    -- 25% chance to shoot a small blast with your buster shot for 1.5x attack. Speed scales with speed
+    -- 33% chance to shoot a small blast with your buster shot for 1.5x attack. Speed scales with speed
     player.normal_attack_func = function()
-        rng = math.random(1,4)
-        if rng == 4 then
+        rng = math.random(1, 3)
+        if rng == 3 then
             create_projectile(player, player:current_tile())
         end
         return Buster.new(player, false, player:attack_level())
@@ -113,21 +114,20 @@ function player_init(player)
 
     player.charged_attack_func = function()
         local card_props = CardProperties.from_package("LDR100.card.plyr.23.NormCann")
-        card_props.damage = 40 + math.min(5, player:attack_level()) * 20
+        card_props.damage = 65 + math.min(5, player:attack_level()) * 15
         return Action.from_card(player, card_props)
     end
 
     -- Special Once per turn summon a random support
-    player:create_component(Lifetime.CardSelectOpen).on_update_func = function()
+    player:create_component(Lifetime.ActiveBattle).on_update_func = function()
         if special > 0 then special = special - 1 end
     end
 
     player.special_attack_func = function()
         if special == 0 then
             local card_props = CardProperties.from_package("LDR100.card.plyr.24.NormSupp")
-            special = 2
+            special = 768
             return Action.from_card(player, card_props)
         end
     end
 end
-

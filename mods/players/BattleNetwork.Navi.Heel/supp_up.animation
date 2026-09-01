@@ -1,0 +1,5 @@
+animation state="DEFAULT"
+frame x="0" y="0" w="11" h="12" originx="0" originy="0" duration="5f"
+
+animation state="DOWN"
+frame x="11" y="0" w="11" h="12" originx="0" originy="0" duration="5f"

@@ -16,10 +16,7 @@ Storm Control
 Summon a cloud that encircles the field and inflicts paralysis(60f) on opponents it touches.
 
 Strong Thunder
-Non-Timefreeze elec chips deal +30 damage.
-
-Special: Shaking Clouds [ATKx10] (400f CD)
-Shoot a cloud in a wave motion that inflicts paralysis
+Elec chips deal +30 damage.
 """
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
@@ -40,5 +37,4 @@ libraries = [
 ]
 cards = [
     "Tim.chip.standard.06.VoltTrack",
-    "BattleNetwork2.player.card.shaking.cloud"
 ]

@@ -129,7 +129,7 @@ function player_init(player)
 
         local team = player:team()
         local hit_props = HitProps.new(
-          20 + math.min(player:attack_level(), 5) * 20,
+          60 + math.min(player:attack_level(), 5) * 15,
           Hit.Flinch | Hit.Flash,
           Element.Fire,
           player:context()

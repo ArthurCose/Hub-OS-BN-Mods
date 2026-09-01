@@ -1,0 +1,16 @@
+animation state="SLASH_OVERLAY"
+frame x="175" y="47" w="11" h="10" originx="15" originy="59" duration="0.05"
+frame x="138" y="47" w="35" h="13" originx="-7" originy="43" duration="0.033"
+frame x="176" y="21" w="24" h="23" originx="-13" originy="51" duration="0.05"
+
+animation state="LONG_BLADE"
+frame x="51" y="1" w="85" h="32" originx="32" originy="27" duration="0.133"
+frame x="51" y="35" w="71" h="26" originx="18" originy="27" duration="0.083"
+frame x="138" y="1" w="71" h="18" originx="18" originy="27" duration="0.05"
+frame x="138" y="62" w="51" h="8" originx="-3" originy="24" duration="0.033"
+
+animation state="WIDE_BLADE"
+frame x="1" y="1" w="48" h="67" originx="22" originy="48" duration="0.133"
+frame x="1" y="70" w="37" h="55" originx="11" originy="48" duration="0.083"
+frame x="40" y="70" w="36" h="40" originx="10" originy="48" duration="0.05"
+frame x="138" y="21" w="36" h="24" originx="9" originy="48" duration="0.033"

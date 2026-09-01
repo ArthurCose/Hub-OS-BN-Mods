@@ -1,3 +1,8 @@
+---@type BattleNetwork.Assets
+local bn_assets = require("BattleNetwork.Assets")
+
+local APPEAR_SFX = bn_assets.load_audio("appear.ogg")
+
 local MOVE_START_FRAMES = { { 1, 1 }, { 2, 1 }, { 3, 1 } }
 local MOVE_END_FRAMES = { { 4, 1 }, { 3, 1 }, { 2, 1 }, { 1, 1 } }
 
@@ -91,6 +96,25 @@ function Lib.create_enter_step(action, navi)
   end
 end
 
+---@param action Action
+---@param navi Entity
+function Lib.create_appear_step(action, navi)
+  local step = action:create_step()
+  step.on_update_func = function()
+    step.on_update_func = nil
+
+    Lib.exit(action:owner(), function()
+      Lib.delay(30, function()
+        Resources.play_audio(APPEAR_SFX)
+
+        Lib.enter(navi, function()
+          step:complete_step()
+        end)
+      end)
+    end)
+  end
+end
+
 ---Adds a delay step, calls on the first frame.
 ---@param action Action
 ---@param navi Entity
@@ -137,6 +161,42 @@ function Lib.create_exit_step(action, navi)
     step.on_update_func = nil
     Lib.exit(navi, function() step:complete_step() end)
   end
+end
+
+---@param user Entity
+---@param create_navi_steps fun(action: Action, navi: Entity)
+function Lib.create_action(user, create_navi_steps)
+  local action = Action.new(user)
+  action:set_lockout(ActionLockout.new_sequence())
+
+  action.on_execute_func = function()
+    local previously_visible = user:sprite():visible()
+
+    -- create navi
+    local navi = Artifact.new(user:team())
+    navi:set_facing(user:facing())
+    navi:hide()
+
+    Field.spawn(navi, user:current_tile())
+
+    -- cleanup
+    action:on_end(function()
+      user:sprite():set_visible(previously_visible)
+      navi:erase()
+    end)
+
+    -- appear
+    Lib.create_appear_step(action, navi)
+
+    -- build navi steps
+    create_navi_steps(action, navi)
+
+    -- exit
+    Lib.create_exit_step(action, navi)
+    Lib.create_enter_step(action, user)
+  end
+
+  return action
 end
 
 return Lib

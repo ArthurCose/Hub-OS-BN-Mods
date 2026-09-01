@@ -6,7 +6,14 @@ name = "HeatMan"
 element = "Fire"
 health = 1000
 description = "Whoooooaaa!! FLAME!!"
-long_description = "Charged Attack = HeatArm\n\nFire Chips +50\nFloatShoes"
+long_description = """
+Charged Attack = HeatArm (60+ATKx15)
+
+Abilities:
+FLAME!!!!: Non-TimeFreeze Fire Chips +50
+
+Lighter: FloatShoes
+"""
 preview_texture_path = "preview.png"
 overworld_animation_path = "overworld.animation"
 overworld_texture_path = "overworld.png"

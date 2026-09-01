@@ -19,7 +19,6 @@ augments = [
     "BattleNetwork5.NaviCustomizer.Program35.SoulTime1"
 ]
 cards = [
-    "dev.delta.card.flinchbubbler",
     "BattleNetwork6.Class01.Standard.004",
     "BattleNetwork4.Class01.Standard.130",
     "BattleNetwork6.Class01.Standard.053",
@@ -27,7 +26,8 @@ cards = [
     "BattleNetwork6.Class01.Standard.079",
     "BattleNetwork4.HiddenAbility.FireArm",
     "BattleNetwork4.HiddenAbility.ZapRing",
-    "BattleNetwork5.Class02.Mega.007.Poltergeist"
+    "BattleNetwork5.Class02.Mega.007.Poltergeist",
+    "BattleNetwork3.Class01.Standard.015.Bubbler"
 ]
 libraries = [
     "BattleNetwork.Assets",

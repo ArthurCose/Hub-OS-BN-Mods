@@ -1298,10 +1298,14 @@ function player_init(player)
 
     soul_aqua.charged_attack_func = function(self)
         -- use a card from dependencies
-        local card_properties = CardProperties.from_package("dev.delta.card.flinchbubbler")
+        local card_properties = CardProperties.from_package("BattleNetwork3.Class01.Standard.015.Bubbler")
 
         -- update damage
         card_properties.damage = 20
+
+        -- update hitflags
+
+        card_properties.hit_flags = Hit.Flinch | Hit.Flash
 
         -- return an action using the properties
         return Action.from_card(player, card_properties)

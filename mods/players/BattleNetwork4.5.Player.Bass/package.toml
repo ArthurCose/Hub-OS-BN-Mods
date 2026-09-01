@@ -4,7 +4,16 @@ id = "BattleNetwork4.5.Player.Bass"
 past_ids = ["dev.konstinople.player.Bass"]
 name = "Bass"
 description = "...Hmph, what are we going to do?"
-long_description = "Charged Attack = Buster Shooting\n\nCharge Null Chip = Helz Rolling\n\nFloatShoes"
+long_description = """
+Charged Attack = DarkArmBlade
+- 50 + ATK * 20
+- Targets enemies in the same row
+- Defaults to a wide blade with no target
+
+Charge Null Chip = Helz Rolling
+
+FloatShoes
+"""
 health = 1000
 # icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"

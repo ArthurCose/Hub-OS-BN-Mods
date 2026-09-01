@@ -5,10 +5,19 @@ past_ids = ["dev.konstinople.player.Heel"]
 name = "Heel"
 description = ""
 long_description = """
-Charged Attack = LilBomb (15 + ATK*15)
+Charged Attack = LilBomb (50+ATK*15)
 
-Special = Cheer (Chip Damage +10 (Once per turn))
+Special = Cheer
+Gives effects based on number of times used per turn. Resets on cust open
+1. Chip Damage +10. Gives half this effect to teammates.
+2. Reduces next incoming damage by 10. Gives half this effect to teammates.
+3. Next CS becomes a PlusBomb (75+ATK*15). Your teammates gain a LilBomb(25+ATKx10) on Chargeshot. 
+4. Recover 10HP. Gives half this effect to teammates.
+5. Summon a Spikey virus. Goes on cooldown for a turn. When on cooldown gives Chip Damage +10.
+10. Next CS becomes a BigBomb(100+ATK*15). Your teammates gain a PlusBomb(25+ATKx10) on Chargeshot.
 
+Abilities:
+Menacing Viruses: Gain SummonerMount.
 """
 health = 1000
 icon_texture_path = "icon.png"
@@ -19,5 +28,6 @@ mugshot_texture_path = "mug.png"
 mugshot_animation_path = "mug.animation"
 
 [dependencies]
-libraries = ["BattleNetwork.Emotions"]
-cards = ["BattleNetwork2.Class01.Standard.017.LittleBomb"]
+libraries = ["BattleNetwork.Assets", "BattleNetwork.Emotions", "dev.konstinople.library.bomb"]
+cards = ["dev.GladeWoodsgrove.Summon.Spikey"]
+augments = ["dev.GladeWoodsgrove.SwitchDrives.SummonerMount"]

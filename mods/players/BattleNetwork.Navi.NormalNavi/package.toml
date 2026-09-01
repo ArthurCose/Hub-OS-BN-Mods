@@ -3,8 +3,17 @@ category = "player"
 id = "BattleNetwork.Navi.NormalNavi"
 past_ids = ["dev.konstinople.player.NormalNavi"]
 name = "NormalNavi"
-description = ""
-long_description = "Charge Shot:\nNormCann (40+ATKx20)\nAbilities:\nNull +25%.\nBuster has a 25% chance to shoot a mini shot for 1.5x damage. Speed of the shot scales with SPD.\nSpecial:\nNormSupp (Can be used once every other turn)."
+description = "Just your default standard navi here."
+long_description = """
+Charge Shot = NormalCannon(65+ATKx15)
+
+Abilities:
+Normal Power: Null chips deal 25% extra damage.
+
+Normal Attacker: Buster has a 35% chance to shoot a mini shot for 1.5x damage. Speed of the shot scales with SPD.
+
+Special = NormSupp(768f Cooldown).
+"""
 health = 1000
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"

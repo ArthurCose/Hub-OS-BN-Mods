@@ -1,0 +1,34 @@
+[package]
+category = "player"
+id = "BattleNetwork6.Player.BlastMan"
+name = "BlastMan"
+description = "Kyohoho."
+long_description = """
+Charged Attack = FlareBomber(60+ATKx20)
+
+Special = BlastHurricane(10+ATKx10) Cooldown: 480f
+Attack with a Fire/Wind tornado that attacks in HeroSword range 3 times.
+
+ChipCharge(Fire[90f]) = BlastFire(70+ATKx30)
+Shoot a wave of delayed fireballs from behind. the first fireball will always be on the row you are on.
+
+Abilities:
+Fire+20
+AirShoes
+"""
+health = 1000
+element = "fire"
+preview_texture_path = "preview.png"
+overworld_animation_path = "overworld.animation"
+overworld_texture_path = "overworld.png"
+mugshot_texture_path = "mug.png"
+mugshot_animation_path = "mug.animation"
+emotions_texture_path = "emotions.png"
+emotions_animation_path = "emotions.animation"
+emblem_texture_path = "emblem.png"
+
+[dependencies]
+libraries = [
+  "BattleNetwork.Assets",
+  "BattleNetwork.Emotions"
+]
