@@ -290,9 +290,35 @@ function player_init(player)
   local emotions = EmotionsLib.implement_supported_full(player)
   emotions.synchro:set_ring_animation_state("BIG")
 
+  -- Abilities
+  -- Undershirt
+  local shirt_prop = AuxProp.new()
+      :require_total_damage(Compare.GT, 0)
+      :decrease_total_damage("DAMAGE - clamp(DAMAGE, 1, HEALTH - 1)")
+  player:add_aux_prop(shirt_prop)
+
+  -- Tough Guts
+  local defense_rule = DefenseRule.new(DefensePriority.Last, DefenseOrder.CollisionOnly)
+  defense_rule.filter_func = function(hit_props)
+    if hit_props.flags & Hit.Drain ~= 0 then
+      return hit_props
+    end
+
+    if hit_props.damage <= 100 then
+      hit_props.flags = hit_props.flags & ~Hit.Flinch
+      local reductionProp = AuxProp.new()
+          :decrease_hit_damage("DAMAGE / 4")
+          :once()
+      player:add_aux_prop(reductionProp)
+    end
+
+    return hit_props
+  end
+  player:add_defense_rule(defense_rule)
+
   -- attacks
   local heat = 0
-  local HEAT_PER_SHOT = 30
+  local HEAT_PER_SHOT = 25
   local cooldown = 0
   local MAX_COOLDOWN = 60
 
@@ -408,8 +434,8 @@ function player_init(player)
   end
 
   player.charged_attack_func = function()
-    cooldown = MAX_COOLDOWN * 2 // 3
-    return create_guts_punch_action(player, player:attack_level(), math.min(player:attack_level(), 5) * 20)
+    cooldown = MAX_COOLDOWN // 3
+    return create_guts_punch_action(player, player:attack_level(), 30 + math.min(player:attack_level(), 5) * 20)
   end
 
   player.calculate_card_charge_time_func = function(self, card)
@@ -422,8 +448,8 @@ function player_init(player)
     end
   end
 
-  player.charged_card_func = function()
-    return guts_quake(player, player:attack_level() // 2 + 1, player:attack_level() * 20)
+  player.charged_card_func = function(self, card)
+    return guts_quake(player, player:attack_level() // 2 + 1, card.damage // 2 + player:attack_level() * 10)
   end
 
   -- intro

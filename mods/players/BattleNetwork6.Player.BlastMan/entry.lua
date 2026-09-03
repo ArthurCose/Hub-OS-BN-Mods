@@ -11,9 +11,105 @@ local ATTACKS_ANIM_PATH = "battle.animation"
 
 local BLAST_HURRICANE_SFX = bn_assets.load_audio("tornado.ogg")
 
-local EXPLOSION_TEXTURE = bn_assets.load_texture("bn4_spell_explosion.png")
-local EXPLOSION_ANIM_PATH = bn_assets.fetch_animation_path("bn4_spell_explosion.animation")
-local EXPLOSION_SFX = bn_assets.load_audio("explosion_defeatedmob.ogg")
+local EXPLOSION_TEXTURE = bn_assets.load_texture("spell_explosion.png")
+local EXPLOSION_ANIM_PATH = bn_assets.fetch_animation_path("spell_explosion.animation")
+local EXPLOSION_SFX = bn_assets.load_audio("explosion_defeatedboss.ogg")
+
+---@param tile Tile
+local function spawn_explosion(tile)
+	local explosion = Artifact.new()
+	explosion:set_texture(EXPLOSION_TEXTURE)
+
+	local anim = explosion:animation()
+	anim:load(EXPLOSION_ANIM_PATH)
+	anim:set_state("DEFAULT")
+	anim:on_complete(function()
+		explosion:delete()
+	end)
+
+	Field.spawn(explosion, tile)
+
+	Resources.play_audio(EXPLOSION_SFX)
+
+	return explosion
+end
+
+---@param entity Entity
+---@param tile Tile
+local function spawn_hit_fx(entity, tile)
+	local hit_fx = bn_assets.HitParticle.new("FIRE")
+	hit_fx:set_offset(
+		math.random(-24, 24),
+		math.random(-entity:height(), 0)
+	)
+
+	Field.spawn(hit_fx, tile)
+end
+
+---@param anim Animation
+---@param state string
+---@param times number
+---@param callback fun()
+local function loop_state(anim, state, times, callback)
+	anim:set_state(state)
+	anim:set_playback(Playback.Loop)
+	anim:on_complete(function()
+		times = times - 1
+
+		if times > 0 then
+			return
+		end
+
+		callback()
+	end)
+end
+
+---@param user Entity
+---@param hit_props HitProps
+---@param tile Tile?
+---@param loops number
+local function attempt_fireball(user, hit_props, tile, loops)
+	if not tile then return end
+
+	local fireball = Spell.new(user:team())
+	fireball:set_facing(user:facing())
+	fireball:set_hit_props(hit_props)
+	fireball:set_texture(ATTACKS_TEXTURE)
+
+	local spell_anim = fireball:animation()
+	local move = false
+	spell_anim:load(ATTACKS_ANIM_PATH)
+
+	loop_state(spell_anim, "BLANK", loops, function()
+		Resources.play_audio(ATTACK_SFX)
+		spell_anim:set_state("FLARE_BOMB_HORI")
+		spell_anim:set_playback(Playback.Loop)
+		move = true
+	end)
+
+	fireball.on_update_func = function()
+		if move then
+			fireball:attack_tile()
+			if not fireball:is_sliding() then
+				local next_tile = fireball:get_tile(fireball:facing(), 1)
+
+				if not next_tile then
+					fireball:erase()
+					return
+				end
+
+				fireball:slide(next_tile, 6)
+			end
+		end
+	end
+
+	fireball.on_collision_func = function(_, other)
+		spawn_hit_fx(other, fireball:current_tile())
+		fireball:erase()
+	end
+
+	Field.spawn(fireball, tile)
+end
 
 ---@param player Entity
 function player_init(player)
@@ -53,50 +149,71 @@ function player_init(player)
 	player.charged_attack_func = function()
 		local action = Action.new(player, "AIR_BOMBER")
 
-		action.on_execute_func = function(self, user)
-			local facing = user:facing()
-			local function blast_expl(spawn_tile)
-				local spell = Spell.new(user:team())
-				spell:set_facing(facing)
-				spell:set_texture(EXPLOSION_TEXTURE)
-				spell:set_elevation(32)
+		local facing = player:facing()
+		local function blast_expl(spawn_tile)
+			local spell = Spell.new(player:team())
+			spell:set_facing(facing)
+			spell:set_tile_highlight(Highlight.Solid)
 
-				spell:set_hit_props(HitProps.new(
-					20 * math.min(player:attack_level(), 5) + 60,
-					Hit.Flinch | Hit.Flash,
-					Element.Fire,
-					player:context()
-				))
+			spell:set_hit_props(HitProps.new(
+				20 * math.min(player:attack_level(), 5) + 60,
+				Hit.Flinch | Hit.Flash,
+				Element.Fire,
+				player:context()
+			))
 
-				local spell_anim = spell:animation()
-				spell_anim:load(EXPLOSION_ANIM_PATH)
-				spell_anim:set_state("QUICK")
-				spell_anim:on_complete(function()
-					blast_expl(spell:get_tile(spell:facing(), 1))
-					spell:delete()
-				end)
-
-				spell:set_tile_highlight(Highlight.Solid)
-				spell.on_update_func = function(self)
-					self:attack_tile()
-				end
-
-				spell.on_collision_func = function(self, other)
-					local hit_fx = bn_assets.HitParticle.new("FIRE", math.random(-5, 5), -other:height() // 2)
-					Field.spawn(hit_fx, other:current_tile())
-					self:delete()
-				end
-
-				spell.on_delete_func = function(self)
-					self:erase()
-				end
-
-				Resources.play_audio(EXPLOSION_SFX)
-				Field.spawn(spell, spawn_tile)
+			spell.on_spawn_func = function()
+				local explosion = spawn_explosion(spell:current_tile())
+				explosion:set_elevation(24)
 			end
-			self:on_anim_frame(7, function()
-				blast_expl(player:get_tile(player:facing(), 1))
-			end)
+
+			local time = 0
+			spell.on_update_func = function()
+				spell:attack_tile()
+
+				-- travel 1 tile every 10f
+				time = time + 1
+
+				if time < 10 then
+					return
+				end
+
+				time = 0
+
+				local next_tile = spell:get_tile(spell:facing(), 1)
+
+				if not next_tile then
+					spell:delete()
+					return
+				end
+
+				-- move to the next tile
+				spell:teleport(next_tile)
+
+				-- spawn explosion
+				local explosion = spawn_explosion(next_tile)
+				explosion:set_elevation(24)
+			end
+
+			spell.on_collision_func = function(self, other)
+				spawn_hit_fx(other, spell:current_tile())
+				self:delete()
+			end
+
+			Field.spawn(spell, spawn_tile)
+		end
+
+		action.on_execute_func = function()
+			player:set_counterable(true)
+		end
+
+		action:on_anim_frame(7, function()
+			player:set_counterable(false)
+			blast_expl(player:get_tile(player:facing(), 1))
+		end)
+
+		action.on_action_end_func = function()
+			player:set_counterable(false)
 		end
 
 		return action
@@ -108,110 +225,81 @@ function player_init(player)
 		end
 	end
 
-
 	player.charged_card_func = function()
-		local action = Action.new(player, "BLAST_FIRE_COMPLETE")
-		action:create_step()
+		local action = Action.new(player)
+		action:set_lockout(ActionLockout.new_sequence())
 
-		action.on_execute_func = function(self)
-			local function attempt_fireball(tile, loops)
-				if not tile then return end
+		action.on_execute_func = function()
+			player:set_counterable(true)
+		end
 
-				local fireball = Spell.new(player:team())
-				fireball:set_facing(player:facing())
-				fireball:set_hit_props(HitProps.new(
-					30 * math.min(player:attack_level(), 5) + 70,
-					Hit.Flinch | Hit.Flash,
-					Element.Fire,
-					player:context()
-				))
+		local animation = player:animation()
 
-				fireball:set_texture(ATTACKS_TEXTURE)
+		local windup_step = action:create_step()
+		windup_step.on_update_func = function()
+			windup_step.on_update_func = nil
 
-				fireball.can_move_to_func = function()
-					return true
-				end
+			animation:set_state("BLAST_FIRE")
+			animation:set_playback(Playback.Loop)
 
-				local spell_anim = fireball:animation()
-				local move = false
-				spell_anim:load(ATTACKS_ANIM_PATH)
-				spell_anim:set_state("BLANK")
-				spell_anim:set_playback(Playback.Loop)
-				spell_anim:on_complete(function()
-					loops = loops - 1
-					if loops == 0 then
-						Resources.play_audio(ATTACK_SFX)
-						spell_anim:set_state("FLARE_BOMB_HORI")
-						spell_anim:set_playback(Playback.Loop)
-						move = true
-					end
+			animation:on_complete(function()
+				loop_state(animation, "CHARACTER_FIRE_CHARGE", 2, function()
+					windup_step:complete_step()
 				end)
+			end)
+		end
 
-				fireball.on_update_func = function(self)
-					if move then
-						self:attack_tile()
-						if not self:is_sliding() then
-							local next_tile = self:get_tile(self:facing(), 1)
+		local attack_step = action:create_step()
+		attack_step.on_update_func = function()
+			attack_step.on_update_func = nil
 
-							if not next_tile then
-								self:erase()
-								return
-							end
+			player:set_counterable(false)
 
-							self:slide(next_tile, 6)
-						end
-					end
-				end
-
-				fireball.on_collision_func = function(self, other)
-					local other_sprite = other:sprite()
-					local width = other_sprite:width()
-					local height = other_sprite:height()
-
-					local hit_effect = bn_assets.HitParticle.new("FIRE",
-						(math.random(-50, 50) / 100) * width,
-						(math.random(-50, 50) / 100) * height
-					)
-
-					fireball.can_move_to_func = function()
-						return false
-					end
-
-					Field.spawn(hit_effect, self:current_tile())
-
-					self:erase()
-				end
-
-				Field.spawn(fireball, tile)
-			end
-
-			local main = Field.find_tiles(function(tile)
-				if not tile then return false end
-				if tile:is_edge() then return false end
-				if tile:y() ~= player:current_tile():y() then return false end
-				if tile:get_tile(player:facing_away(), 1):is_edge() then return true end
-				return false
+			loop_state(animation, "BLAST_FIRE_LOOP", 5, function()
+				attack_step:complete_step()
 			end)
 
+			-- find tiles to spawn fireballs on
+			local current_y = player:current_tile():y()
+			local main_tile
 			local tiles = Field.find_tiles(function(tile)
-				if not tile then return false end
-				if tile:is_edge() then return false end
-				if tile:y() == player:current_tile():y() then return false end
-				if tile:get_tile(player:facing_away(), 1):is_edge() then return true end
-				return false
+				if tile:is_edge() or not tile:get_tile(player:facing_away(), 1):is_edge() then
+					return false
+				end
+
+				if tile:y() == current_y then
+					main_tile = tile
+					return false
+				end
+
+				return true
 			end)
 
-			attempt_fireball(main[1]:get_tile(player:facing_away(), 1), 1)
+			local hit_props = HitProps.new(
+				30 * math.min(player:attack_level(), 5) + 70,
+				Hit.Flinch | Hit.Flash,
+				Element.Fire,
+				player:context()
+			)
 
-			for i = 1, #tiles, 1 do
-				if #tiles > 0 then
-					local rng = math.random(#tiles)
-					attempt_fireball(tiles[rng]:get_tile(player:facing_away(), 1), i + 1)
-					table.remove(tiles, rng)
-				else
-					return
-				end
+			-- spawn main fire ball
+			attempt_fireball(player, hit_props, main_tile:get_tile(player:facing_away(), 1), 1)
+
+			-- spawn fireballs on other rows
+			local total_fireballs = 1
+
+			while #tiles > 0 do
+				total_fireballs = total_fireballs + 1
+
+				local rng = math.random(#tiles)
+				local tile = table.remove(tiles, rng)
+				local spawn_tile = tile:get_tile(player:facing_away(), 1)
+				attempt_fireball(player, hit_props, spawn_tile, total_fireballs)
 			end
+		end
+
+		action.on_action_end_func = function()
+			player:set_counterable(false)
 		end
 
 		return action
@@ -226,83 +314,83 @@ function player_init(player)
 
 		special_cooldown = 480
 
-		local action = Action.new(player, "BLAST_HURRICANE")
+		local action = Action.new(player, "CHARACTER_SPECIAL_CHARGE_LOOP")
 		action:set_lockout(ActionLockout.new_sequence())
 
-		-- 10f startup
+		action.on_execute_func = function()
+			local anim = player:animation()
+			anim:set_playback(Playback.Loop)
+
+			player:set_counterable(true)
+		end
+
+		local WINDUP = 24
+		local END_LAG = 10
+
 		local windup_step = action:create_step()
 		local start_step = action:create_step()
 		local wait_step = action:create_step()
-		-- 10f post-attack endlag
 		local lag_step = action:create_step()
 		local finish_step = action:create_step()
 
 		local active_spells = 0
 
-		local function spawn_at(tile, show_visual)
+		---@param hit_props HitProps?
+		local function spawn_at(tile, state, hit_props)
 			if not tile then return end
 
 			local spell = Spell.new(player:team())
 			spell:set_facing(player:facing())
-			spell:set_tile_highlight(Highlight.Solid)
 
-			if show_visual then
-				spell:set_texture(ATTACKS_TEXTURE)
-
-				local anim = spell:animation()
-				anim:load(ATTACKS_ANIM_PATH)
-				anim:set_state("TORNADO_MAIN")
-				anim:set_playback(Playback.Loop)
+			if hit_props then
+				spell:set_tile_highlight(Highlight.Solid)
+				spell:set_hit_props(hit_props)
 			end
 
-			spell:set_hit_props(HitProps.new(
-				10 * math.min(player:attack_level(), 5) + 10,
-				Hit.Flinch | Hit.Hit2,
-				Element.Fire,
-				Element.Wind,
-				player:context()
-			))
+			spell:set_texture(ATTACKS_TEXTURE)
+
+			local anim = spell:animation()
+			anim:load(ATTACKS_ANIM_PATH)
+			anim:set_state(state)
+			anim:set_playback(Playback.Loop)
+
+			spell.on_spawn_func = function()
+				Resources.play_audio(BLAST_HURRICANE_SFX)
+			end
 
 			local frames = 0
-			local second_hit_done = false
-			local third_hit_done = false
-			spell.on_update_func = function(self)
+			local hits = 0
+			spell.on_update_func = function()
+				if frames % 10 == 0 then
+					if hits >= 3 then
+						spell:erase()
+						return
+					end
+
+					spell:attack_tile()
+
+					hits = hits + 1
+				end
+
 				frames = frames + 1
+			end
 
-				-- First hit immediately
-				if frames == 1 then
-					Resources.play_audio(BLAST_HURRICANE_SFX)
-					self:attack_tile()
-				end
+			spell:on_erase(function()
+				active_spells = active_spells - 1
+			end)
 
-				-- Second hit after 10f delay
-				if frames >= 11 and not second_hit_done then
-					self:attack_tile()
-					second_hit_done = true
-				end
-
-				-- Third hit after 20f delay
-				if frames >= 21 and not third_hit_done then
-					self:attack_tile()
-					third_hit_done = true
-				end
-
-				-- Delete attack after 40f
-				if frames >= 40 then
-					active_spells = math.max(0, active_spells - 1)
-					self:erase()
-				end
+			spell.on_collision_func = function(_, entity)
+				spawn_hit_fx(entity, spell:current_tile())
 			end
 
 			Field.spawn(spell, tile)
 			active_spells = active_spells + 1
 		end
 
-		-- 10f windup
 		local windup_frames = 0
 		windup_step.on_update_func = function()
 			windup_frames = windup_frames + 1
-			if windup_frames >= 10 then
+			if windup_frames >= WINDUP then
 				windup_step:complete_step()
 			end
 		end
@@ -310,19 +398,35 @@ function player_init(player)
 		start_step.on_update_func = function()
 			start_step.on_update_func = nil
 
+			player:set_counterable(false)
+
+			local anim = player:animation()
+			anim:set_state("BLAST_HURRICANE")
+			anim:set_playback(Playback.Loop)
+
+			local hit_props = HitProps.new(
+				10 * math.min(player:attack_level(), 5) + 10,
+				Hit.Flinch | Hit.Hit2,
+				Element.Fire,
+				Element.Wind,
+				player:context()
+			)
+
 			local facing = player:facing()
 			local front1 = player:get_tile(facing, 1)
 			local front2 = player:get_tile(facing, 2)
 			local front3 = player:get_tile(facing, 3)
 
+			spawn_at(player:current_tile(), "TORNADO_START")
+
 			-- attack the panel in front
-			spawn_at(front1, "DEFAULT", true)
+			spawn_at(front1, "TORNADO_MAIN", hit_props)
 
 			-- attack the panel 2 ahead
-			spawn_at(front2, "DEFAULT", true)
+			spawn_at(front2, "TORNADO_MAIN", hit_props)
 
 			-- attack the panel 3 ahead
-			spawn_at(front3, "DEFAULT", true)
+			spawn_at(front3, "TORNADO_MAIN", hit_props)
 
 			start_step:complete_step()
 		end
@@ -333,17 +437,20 @@ function player_init(player)
 			end
 		end
 
-		-- 攻撃後の硬直 10f
 		local lag_frames = 0
 		lag_step.on_update_func = function()
 			lag_frames = lag_frames + 1
-			if lag_frames >= 10 then
+			if lag_frames >= END_LAG then
 				lag_step:complete_step()
 			end
 		end
 
 		finish_step.on_update_func = function()
 			finish_step:complete_step()
+		end
+
+		action.on_action_end_func = function()
+			player:set_counterable(false)
 		end
 
 		return action

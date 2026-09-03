@@ -7,7 +7,7 @@ preview_texture_path = "preview.png"
 codes = ["*"]
 damage = 60
 hit_flags = ["Flinch", "Paralyze"]
-status_durations = [{ flag_name = "Paralyze", duration = 90 }]
+status_durations = [{ flag_name = "Paralyze", duration = 105 }]
 element = "Elec"
 description = "Parlyzing electric ring atk!"
 limit = 3

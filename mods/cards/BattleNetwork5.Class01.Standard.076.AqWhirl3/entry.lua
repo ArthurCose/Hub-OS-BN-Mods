@@ -78,13 +78,11 @@ function card_init(user, props)
 					-- if we hit the y limit we track that and move onto the next step 
 					if tiles_moved_y >= 3 then
 						hit_bottom_edge = true
-						print("hit bottom edge")
 						was_y_clamped = true
 						next_tile = tile:get_tile(direction, 1)
 					end
 					if next_tile == nil or next_tile:is_edge() then
 						hit_bottom_edge = true
-						print("hit bottom edge")
 						-- this is here so we don't go off the map
 						next_tile = tile:get_tile(direction, 1)
 					end
@@ -113,7 +111,6 @@ function card_init(user, props)
 						-- now go up when target is detected
 						if target ~= nil then
 							if target:current_tile():y() < tile:y() then
-								print("hit enemy column")
 								hit_enemy_column = true
 								local next_tile = tile:get_tile(Direction.Up, 1)
 								self:slide(next_tile, slide_time)
@@ -125,7 +122,6 @@ function card_init(user, props)
 							local next_tile = tile:get_tile(Direction.Up, 1)
 							if next_tile == nil or next_tile:is_edge() then
 								hit_top_edge = true
-								print("hit top edge")
 								next_tile = tile:get_tile(user:facing_away(), 1)
 								self:slide(next_tile, slide_time)
 							else

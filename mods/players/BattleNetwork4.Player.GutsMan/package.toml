@@ -4,7 +4,22 @@ id = "BattleNetwork4.Player.GutsMan"
 past_ids = ["dev.konstinople.player.GutsMan"]
 name = "GutsMan"
 description = "Yee-haaawww!!!"
-long_description = "Normal Attack = Guts Machine Gun,\nBoost w/ RapidLvl\n\nCharged Attack = Guts Punch,\nRange = AttckLvl\n\nCharge Null Chip = Guts Quake"
+long_description = """
+Abilities:
+UnderShirt
+
+ToughGuts:
+Damage below 100 does not cause flinch and deals 25% less damage.
+
+Normal Attack = Guts Machine Gun(ATKx2),
+Boost w/ RapidLvl
+
+Charged Attack = Guts Punch(30+ATKx20),
+Range = AttckLvl
+
+Charge Null Chip[60f] = Guts Quake(ChipDamage/2+ATKx10)
+Cracks panels equal to half attack.
+"""
 health = 1000
 # icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
