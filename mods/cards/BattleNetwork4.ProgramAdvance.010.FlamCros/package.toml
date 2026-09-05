@@ -1,0 +1,24 @@
+[package]
+category = "card"
+id = "BattleNetwork4.ProgramAdvance.010.FlamCros"
+name = "FlamCros"
+icon_texture_path = "icon.png"
+codes = ["*"]
+time_freeze = false
+element = "fire"
+limit = 1
+damage = 500
+card_class = "recipe"
+description = "Firebeam 2sq ahead cross atk"
+long_description = "Spawns flames in a plus shape two squares ahead."
+hit_flags = ["Flinch", "Flash", "PierceGround"]
+tags = ["PROGRAM_ADVANCE", "BN4", "EXE4"]
+recipes = [
+  { id = "BattleNetwork4.Class01.Standard.021.FlmLine1", codes = ["F", "G", "H"] },
+  { id = "BattleNetwork4.Class01.Standard.022.FlmLine2", codes = ["T", "U", "V"] },
+  { id = "BattleNetwork4.Class01.Standard.023.FlmLine3", codes = ["J", "K", "L"] },
+]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]
+cards = ["BattleNetwork4.Class01.Standard.021.FlmLine1", "BattleNetwork4.Class01.Standard.022.FlmLine2", "BattleNetwork4.Class01.Standard.023.FlmLine3"]

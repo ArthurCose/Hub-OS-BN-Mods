@@ -9,6 +9,9 @@ cards = [
   "BattleNetwork4.5.RealOperation.Class01.Standard.076.WhiteWeb1",
   "BattleNetwork4.5.RealOperation.Class01.Standard.077.WhiteWeb2",
   "BattleNetwork4.5.RealOperation.Class01.Standard.078.WhiteWeb3",
+  "BattleNetwork4.Class01.Standard.021.FlmLine1",
+  "BattleNetwork4.Class01.Standard.022.FlmLine2",
+  "BattleNetwork4.Class01.Standard.023.FlmLine3",
   "BattleNetwork4.Class01.Standard.027",
   "BattleNetwork4.Class01.Standard.028",
   "BattleNetwork4.Class01.Standard.029",
@@ -68,5 +71,6 @@ cards = [
   "BattleNetwork4.Class05.Secret.024",
   "BattleNetwork4.Class05.Secret.025",
   "BattleNetwork4.Class05.Secret.026",
-  "BattleNetwork4.Class05.Secret.027"
+  "BattleNetwork4.Class05.Secret.027",
+  "BattleNetwork4.ProgramAdvance.010.FlamCros"
 ]

@@ -1,0 +1,21 @@
+[package]
+category = "card"
+id = "BattleNetwork3.Class04.Giga_02_White.Bass"
+name = "BassSB"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["X"]
+damage = 90
+time_freeze = true
+element = "none"
+description = "Dark chip Explodes for 3 sq"
+long_description = "Bass rakes random bullets upon a 3x3 area in front 16 times."
+card_class = "giga"
+limit = 1
+can_boost = true
+regular_allowed = false
+hit_flags = ["Flinch", "Flash"]
+tags = ["BN3", "EXE3", "NAVI"]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets", "BattleNetwork6.Libraries.ChipNavi"]

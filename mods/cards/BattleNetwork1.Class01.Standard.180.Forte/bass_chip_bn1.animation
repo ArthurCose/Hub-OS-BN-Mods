@@ -1,0 +1,31 @@
+animation state="CHARACTER_IDLE"
+frame duration="0.083" x="96" y="220" w="45" h="70" originx="20" originy="64" flipx="1"
+frame duration="0.083" x="52" y="220" w="44" h="71" originx="19" originy="65" flipx="1"
+frame duration="0.083" x="85" y="0" w="43" h="72" originx="18" originy="66" flipx="1"
+frame duration="0.083" x="43" y="0" w="42" h="73" originx="17" originy="67" flipx="1"
+frame duration="0.083" x="85" y="0" w="43" h="72" originx="18" originy="66" flipx="1"
+frame duration="0.083" x="52" y="220" w="44" h="71" originx="19" originy="65" flipx="1"
+frame duration="0.083" x="96" y="220" w="45" h="70" originx="20" originy="64" flipx="1"
+
+animation state="CHARACTER_MOVE"
+frame duration="0.04" x="0" y="0" w="43" h="76" originx="19" originy="70" flipx="1"
+
+animation state="CHARACTER_CHARGE_START"
+frame duration="0.063" x="128" y="0" w="46" h="72" originx="20" originy="66" flipx="1"
+frame duration="0.063" x="174" y="0" w="46" h="72" originx="20" originy="66" flipx="1"
+
+animation state="CHARACTER_CHARGE_LOOP"
+frame duration="0.073" x="0" y="76" w="49" h="72" originx="23" originy="66" flipx="1"
+frame duration="0.073" x="49" y="76" w="47" h="72" originx="21" originy="66" flipx="1"
+frame duration="0.073" x="96" y="76" w="48" h="72" originx="22" originy="66" flipx="1"
+frame duration="0.073" x="144" y="76" w="49" h="72" originx="23" originy="66" flipx="1"
+frame duration="0.073" x="193" y="76" w="48" h="72" originx="22" originy="66" flipx="1"
+
+animation state="CHARACTER_SHOOT_START"
+frame duration="0.1" x="0" y="148" w="52" h="72" originx="27" originy="66" flipx="1"
+
+animation state="CHARACTER_SHOOT_LOOP"
+frame duration="0.013" x="52" y="148" w="52" h="72" originx="26" originy="66" flipx="1"
+frame duration="0.013" x="104" y="148" w="67" h="72" originx="41" originy="66" flipx="1"
+frame duration="0.013" x="171" y="148" w="52" h="72" originx="26" originy="66" flipx="1"
+frame duration="0.013" x="0" y="220" w="52" h="72" originx="26" originy="66" flipx="1"

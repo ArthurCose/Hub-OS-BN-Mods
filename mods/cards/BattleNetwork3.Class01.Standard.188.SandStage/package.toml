@@ -2,6 +2,7 @@
 category = "card"
 id = "BattleNetwork3.Class01.Standard.188.SandStage"
 name = "SandStge"
+long_name = "SandStage"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["C", "Q", "U", "S"]

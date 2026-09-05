@@ -1,0 +1,11 @@
+animation state="WAIT"
+frame duration="3f" x="0" y="0" w="16" h="49" originx="8" originy="46"
+frame duration="3f" x="25" y="0" w="16" h="49" originx="8" originy="46"
+frame duration="3f" x="51" y="0" w="16" h="49" originx="8" originy="46"
+frame duration="3f" x="76" y="0" w="16" h="49" originx="8" originy="46"
+
+animation state="IDLE"
+frame duration="3f" x="95" y="0" w="26" h="49" originx="13" originy="46"
+frame duration="3f" x="119" y="0" w="26" h="49" originx="13" originy="46"
+frame duration="3f" x="145" y="0" w="26" h="49" originx="13" originy="46"
+frame duration="3f" x="174" y="0" w="26" h="49" originx="13" originy="46"

@@ -1,0 +1,19 @@
+[package]
+category = "card"
+id = "BattleNetwork4.Class01.Standard.021.FlmLine1"
+name = "FlmLine1"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["F", "G", "H", "*"]
+time_freeze = false
+element = "fire"
+limit = 3
+damage = 90
+card_class = "standard"
+description = "Firebeam 2sq ahead 3sq long!"
+long_description = "Spawns 3 flames two squares ahead."
+hit_flags = ["Flinch", "Flash", "PierceGround"]
+tags = ["BN4", "EXE4"]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]

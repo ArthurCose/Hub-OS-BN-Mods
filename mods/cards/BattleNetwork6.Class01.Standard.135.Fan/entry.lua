@@ -64,6 +64,7 @@ function card_init(user)
     unit:set_owner(user)
     unit:set_facing(user:facing())
     unit:set_texture(TEXTURE)
+    unit:set_frozen(TurnGauge.frozen())
 
     -- 120 HP, LDR's suggestion
     unit:set_health(120)
@@ -134,16 +135,7 @@ function card_init(user)
       end
     end
 
-    -- need to pause the anim since we were spawned in time freeze
-    anim:pause()
-
     unit.on_update_func = function()
-      if TurnGauge.frozen() then
-        return
-      end
-
-      anim:resume()
-
       Resources.play_audio(WIND_SFX)
 
       unit.on_update_func = normal_update

@@ -1,7 +1,8 @@
 local DEFAULT_FRAME_DATA = { { 1, 5 }, { 2, 4 }, { 3, 3 }, { 4, 5 }, { 5, 4 } }
 local DEFAULT_AIR_DURATION = 40
+local DEFAULT_PEAK = 60
 
----@class Bomb
+---@class dev.konstinople.library.bomb.Bomb
 ---@field target_tile_func fun(user: Entity): Tile?
 ---@field swap_bomb_func fun(action: Action): Entity Called when the bomb is released from the owner's hand, this entity will be passed to the callback in bomb:create_action()
 local Bomb = {}
@@ -46,6 +47,10 @@ end
 ---@param duration number
 function Bomb:set_air_duration(duration)
   self._bomb_air_duration = duration
+end
+
+function Bomb:set_peak_elevation(peak)
+  self._bomb_peak = peak
 end
 
 ---@return [number, number][]
@@ -95,7 +100,7 @@ function Bomb:enable_seeking()
   end
 end
 
----@param self Bomb
+---@param self dev.konstinople.library.bomb.Bomb
 local function create_bomb(self)
   local bomb = Spell.new()
 
@@ -123,14 +128,17 @@ local function ease_out(progress)
   return 2.0 * progress - progress ^ 1.7
 end
 
+---@param self dev.konstinople.library.bomb.Bomb
 ---@param user Entity
 ---@param bomb Entity
 ---@param bomb_swapped boolean
----@param air_duration number
 ---@param release_x number
 ---@param release_y number
 ---@param spell_callback fun(tile?: Tile, bomb: Entity)
-local function play_standard_animation(user, bomb, bomb_swapped, air_duration, release_x, release_y, spell_callback)
+local function play_standard_animation(self, user, bomb, bomb_swapped, release_x, release_y, spell_callback)
+  local air_duration = self._bomb_air_duration or DEFAULT_AIR_DURATION
+  local peak = -(self._bomb_peak or DEFAULT_PEAK)
+
   local TILE_WIDTH = Tile:width()
   local HALF_TILE_WIDTH = TILE_WIDTH / 2
 
@@ -139,7 +147,6 @@ local function play_standard_animation(user, bomb, bomb_swapped, air_duration, r
   local y = release_y - math.abs(release_x) * 0.5
   local vel_x = (TILE_WIDTH * 3) / air_duration
 
-  local PEAK = -60
   local rise_duration = 12 / 40 * air_duration
   local fall_duration = 28 / 40 * air_duration
 
@@ -183,7 +190,7 @@ local function play_standard_animation(user, bomb, bomb_swapped, air_duration, r
     local progress = i / fall_duration
 
     x = x + vel_x
-    y = PEAK - PEAK * ease_in(progress)
+    y = peak - peak * ease_in(progress)
 
     update_tile()
 
@@ -219,7 +226,7 @@ local function play_standard_animation(user, bomb, bomb_swapped, air_duration, r
     local progress = i / rise_duration
 
     x = x + vel_x
-    y = ease_out(progress) * (PEAK - release_y) + release_y
+    y = ease_out(progress) * (peak - release_y) + release_y
 
     update_tile()
 
@@ -239,14 +246,17 @@ local function play_standard_animation(user, bomb, bomb_swapped, air_duration, r
   rise_func()
 end
 
+---@param self dev.konstinople.library.bomb.Bomb
 ---@param bomb Entity
 ---@param target_tile Tile
 ---@param bomb_swapped boolean
----@param air_duration number
 ---@param release_x number
 ---@param release_y number
 ---@param spell_callback fun(tile?: Tile, bomb_entity: Entity)
-local function play_seeking_animation(bomb, bomb_swapped, target_tile, air_duration, release_x, release_y, spell_callback)
+local function play_seeking_animation(self, bomb, bomb_swapped, target_tile, release_x, release_y, spell_callback)
+  local air_duration = self._bomb_air_duration or DEFAULT_AIR_DURATION
+  local peak = self._bomb_peak or DEFAULT_PEAK
+
   local y = release_y - math.abs(release_x) * 0.5
 
   local i = 0
@@ -284,7 +294,7 @@ local function play_seeking_animation(bomb, bomb_swapped, target_tile, air_durat
     spell_callback(target_tile, bomb)
   end
 
-  bomb:jump(target_tile, 60, air_duration)
+  bomb:jump(target_tile, peak, air_duration)
   update_offset()
 end
 
@@ -359,12 +369,11 @@ function Bomb:create_action(user, spell_callback)
 
         local target_tile = self.target_tile_func and self.target_tile_func(user)
         local bomb_swapped = self.swap_bomb_func ~= nil
-        local air_duration = self._bomb_air_duration or DEFAULT_AIR_DURATION
 
         if target_tile then
-          play_seeking_animation(bomb, bomb_swapped, target_tile, air_duration, held_x, held_y, spell_callback)
+          play_seeking_animation(self, bomb, bomb_swapped, target_tile, held_x, held_y, spell_callback)
         else
-          play_standard_animation(user, bomb, bomb_swapped, air_duration, held_x, held_y, spell_callback)
+          play_standard_animation(self, user, bomb, bomb_swapped, held_x, held_y, spell_callback)
         end
 
         -- update animation
@@ -416,7 +425,7 @@ local BombLib = {}
 
 ---@alias dev.konstinople.library.bomb BombLib
 
----@return Bomb
+---@return dev.konstinople.library.bomb.Bomb
 function BombLib.new_bomb()
   local bomb = {}
   setmetatable(bomb, Bomb)

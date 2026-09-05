@@ -32,6 +32,9 @@ cards = [
   "BattleNetwork2.Class02.Mega.236.Gateman",
   "BattleNetwork2.Class02.Mega.237.GatemanV2",
   "BattleNetwork2.Class02.Mega.238.GatemanV3",
+  "BattleNetwork2.Class02.Mega.248.BassV1",
+  "BattleNetwork2.Class02.Mega.249.BassV2",
+  "BattleNetwork2.Class02.Mega.250.BassV3",
   "BattleNetwork2.ProgramAdvance.018.UltraBomb",
   "BattleNetwork2.ProgramAdvance.021.LifeSword3",
 ]

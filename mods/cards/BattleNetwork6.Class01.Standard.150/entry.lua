@@ -44,6 +44,7 @@ local function create_trumpy(user)
   trumpy:set_facing(user:facing())
   trumpy:set_texture(TEXTURE)
   trumpy:set_health(60)
+  trumpy:set_frozen(TurnGauge.frozen())
 
   trumpy:add_aux_prop(StandardEnemyAux.new())
 
@@ -78,10 +79,6 @@ local function create_trumpy(user)
   local music_time = 0
 
   trumpy.on_update_func = function()
-    if TurnGauge.frozen() then
-      return
-    end
-
     time = time + 1
     music_time = music_time + 1
 

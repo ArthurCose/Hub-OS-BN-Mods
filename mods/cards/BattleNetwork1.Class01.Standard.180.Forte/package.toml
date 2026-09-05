@@ -1,0 +1,21 @@
+[package]
+category = "card"
+id = "BattleNetwork1.Class01.Standard.180.Forte"
+name = "Forte"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["F"]
+damage = 50
+time_freeze = true
+element = "none"
+description = "Explodes on entire area!"
+long_description = "Bass rakes bullets upon a 3x3 area in front 18 times. Bullets distribute evenly on all lanes."
+card_class = "giga"
+limit = 1
+can_boost = true
+regular_allowed = false
+hit_flags = ["Flinch", "Flash"]
+tags = ["BN1", "EXE1", "NAVI"]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets", "BattleNetwork6.Libraries.ChipNavi"]

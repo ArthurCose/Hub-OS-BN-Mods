@@ -1,0 +1,22 @@
+[package]
+category = "card"
+id = "BattleNetwork1.Class01.Standard.103.Candle3"
+name = "Candle3"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = [ "A", "D", "H", "K", "M" ]
+time_freeze = true
+element = "Summon"
+limit = 2
+damage = 0
+card_class = "standard"
+can_boost = false
+regular_allowed = true
+description = "Set candle & recover some HP"
+long_description = """
+Places down a 100HP candle which heals the player over time at a rate of 7.5HP/sec. Expires after 50 seconds.
+"""
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]
+cards = ["BattleNetwork6.RecoveryBase"]

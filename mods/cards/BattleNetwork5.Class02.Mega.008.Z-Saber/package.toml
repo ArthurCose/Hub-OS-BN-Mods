@@ -1,0 +1,20 @@
+[package]
+category = "card"
+id = "BattleNetwork5.Class02.Mega.008.Z-Saber"
+name = "Z-Saber"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["Z"]
+damage = 90
+hit_flags = ["Flinch", "Flash"]
+element = "Sword"
+card_class = "Mega"
+description = "Reploid swrd cuts 3 times!"
+long_description = """
+First LongSword, then WideSword, then HeroSword range. Pressing Left + Shoot on the final input shoots a SuperSonicBoom.
+"""
+
+limit = 1
+
+[dependencies]
+libraries = ["BattleNetwork.Assets", "dev.konstinople.library.sword"]

@@ -1,0 +1,24 @@
+[package]
+category = "card"
+id = "BattleNetwork1.Class01.Standard.123.LeafShld"
+name = "LeafShld"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["A", "C", "D", "S", "W" ]
+damage = 0
+recover = 0
+can_boost = false
+time_freeze = false
+element = "wood"
+description = "Next attack heals you"
+long_description = "Grants a Wood-element barrier which has 1HP. While active, the next damage-dealing attack that hits the user will instead heal them for the amount of damage the attack would've dealt, and the shield will then dissappear afterwards. If the shield is hit by a Fire element attack, it will not protect the user and instead deal double damage. Shoutout to Mystical Sobble for Sprites and Lade for coding"
+limit = 2
+card_class = "standard"
+regular_allowed = true
+
+[dependencies]
+cards = ["BattleNetwork6.RecoveryBase"]
+libraries = [
+    "BattleNetwork.Assets",
+    "dev.GladeWoodsgrove.library.BarriersAndAuras"
+]

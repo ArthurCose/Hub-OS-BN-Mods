@@ -13,6 +13,7 @@ limit = 2
 card_class = "Standard"
 can_boost = true
 description = "4-shot ball atk reduce HP"
+long_description = "Fires 4 number balls directly ahead. Damage is equal to the last two digits of your HP."
 
 hit_flags = [
     "Flinch",

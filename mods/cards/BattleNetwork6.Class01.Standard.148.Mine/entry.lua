@@ -13,7 +13,6 @@ local COUNTER = 128
 
 function card_init(user, props)
   local action = Action.new(user)
-
   action:set_lockout(ActionLockout.new_sequence())
 
   action.on_execute_func = function()
@@ -23,24 +22,23 @@ function card_init(user, props)
 
     local mine = Spell.new(Team.Other)
     mine:set_owner(user:team())
+    mine:set_frozen(TurnGauge.frozen())
 
     mine:set_hit_props(HitProps.from_card(props, user:context()))
 
-    mine.on_update_func = function(self)
-      if TurnGauge.frozen() then return end
-      local tile = self:current_tile()
+    mine.on_update_func = function()
+      local tile = mine:current_tile()
       local target_list = tile:find_entities(function(ent)
-        if not ent:hittable() then return false end
-        if Obstacle.from(ent) == nil and Character.from(ent) == nil then return false end
-        if ent:ignoring_negative_tile_effects() then return false end
-        return true
+        return
+            ent:hittable() and
+            (Obstacle.from(ent) or Character.from(ent)) and
+            not ent:ignoring_negative_tile_effects()
       end)
 
-      if #target_list > 0 then self:attack_tile() end
+      if #target_list > 0 then mine:attack_tile() end
     end
 
-    mine.on_collision_func = function(self, other)
-      --TODO: Spawn explosion
+    mine.on_collision_func = function(_, other)
       local explosion = Explosion.new()
       explosion:set_texture(EXPLOSION_TEXTURE)
 
@@ -54,10 +52,8 @@ function card_init(user, props)
 
       Field.spawn(explosion, other:current_tile())
 
-      self:erase()
+      mine:erase()
     end
-
-    mine._is_set = false
 
     mine:set_texture(TEXTURE)
 
@@ -67,26 +63,26 @@ function card_init(user, props)
     mine_anim:set_state("DEFAULT")
     mine_anim:set_playback(Playback.Loop)
 
-    mine.can_move_to_func = function(tile)
-      return mine._is_set == false
-    end
-
     local tile_list = Field.find_tiles(function(tile)
       if not tile:is_walkable() then return false end
 
-      if #tile:find_obstacles(function(o)
-            return true
-          end) > 0 then
+      if user:is_team(tile:team()) then
         return false
       end
 
-      if #tile:find_characters(function(c)
-            return true
-          end) > 0 then
+      local search_fn = function()
+        return true
+      end
+
+      if #tile:find_obstacles(search_fn) > 0 then
         return false
       end
 
-      return tile:team() ~= user:team()
+      if #tile:find_characters(search_fn) > 0 then
+        return false
+      end
+
+      return true
     end)
 
     step.on_update_func = function()
@@ -100,7 +96,6 @@ function card_init(user, props)
       tile_checks = tile_checks + 1
 
       if tile_checks == 119 then
-        mine._is_set = true
         mine:hide()
         step:complete_step()
         return
@@ -114,7 +109,7 @@ function card_init(user, props)
           destination_tile = tile_list[index]
         end
 
-        mine:teleport(destination_tile)
+        destination_tile:add_entity(mine)
       else
         Field.spawn(mine, destination_tile)
       end

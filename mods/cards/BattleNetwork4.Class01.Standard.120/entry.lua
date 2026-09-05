@@ -3,20 +3,16 @@ local END_SFX = Resources.load_audio("landingSound.ogg")
 local TEXTURE = Resources.load_texture("slimer.png")
 
 ---@param user Entity
----@param props CardProperties
-local function create_spell(user, props)
+---@param hit_props HitProps
+local function create_spell(user, hit_props)
 	local team = user:team()
 	local direction = user:facing()
 
 	local spell = Spell.new(team)
 	spell:set_facing(user:facing_away())
 	spell:set_texture(TEXTURE)
-	spell:set_hit_props(
-		HitProps.from_card(
-			props,
-			user:context(),
-			Drag.None
-		))
+	spell:set_hit_props(hit_props)
+
 	local animation = spell:animation()
 	animation:load("slimer.animation")
 	animation:set_state("start")
@@ -65,7 +61,12 @@ function card_init(user, props)
 	local action = Action.new(user)
 	action:set_lockout(ActionLockout.new_sequence())
 
-	action.on_execute_func = function(self, user)
+	action.on_execute_func = function()
+		local hit_props = HitProps.from_card(
+			props,
+			user:context()
+		)
+
 		-- the list of tiles we want to claim
 		local tiles = {}
 
@@ -83,10 +84,10 @@ function card_init(user, props)
 			for x = x_start, x_end, x_step do
 				local tile = Field.tile_at(x, y)
 				local is_valid =
-					tile and
-					tile:team() ~= user:team() and
-					not tile:is_edge() and
-					tile:facing() == user:facing_away()
+						tile and
+						tile:team() ~= user:team() and
+						not tile:is_edge() and
+						tile:facing() == user:facing_away()
 
 				if is_valid then
 					tiles[#tiles + 1] = tile
@@ -102,7 +103,7 @@ function card_init(user, props)
 				next_spawn = next_spawn - 1
 				return
 			end
-			
+
 			--Sped up to 15 frames this played very slowly before
 			next_spawn = 15
 
@@ -115,7 +116,7 @@ function card_init(user, props)
 				return
 			end
 
-			local spell = create_spell(user, props)
+			local spell = create_spell(user, hit_props)
 			Field.spawn(spell, tile)
 		end
 
