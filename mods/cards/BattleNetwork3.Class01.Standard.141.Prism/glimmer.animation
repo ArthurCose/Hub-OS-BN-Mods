@@ -1,0 +1,9 @@
+animation state="DEFAULT"
+frame duration="0.033" x="32" y="38" w="9" h="9" originx="5" originy="5"
+frame duration="0.033" x="2" y="38" w="11" h="11" originx="6" originy="6"
+frame duration="0.033" x="2" y="21" w="13" h="13" originx="7" originy="7"
+frame duration="0.033" x="2" y="2" w="15" h="15" originx="8" originy="8"
+frame duration="0.033" x="17" y="38" w="11" h="11" originx="6" originy="6"
+frame duration="0.033" x="19" y="21" w="13" h="13" originx="7" originy="7"
+frame duration="0.033" x="21" y="2" w="15" h="15" originx="8" originy="8"
+
