@@ -313,6 +313,7 @@ return function(user)
 
   ---@type Tile?
   local reserved_tile
+  local original_facing
   local cleanup = {}
 
   local prev_tile
@@ -352,6 +353,8 @@ return function(user)
     reserved_tile = user:current_tile()
     reserved_tile:reserve_for(user)
 
+    original_facing = user:facing()
+
     add_slash_step(action, cleanup, random_slash_tile_resolver)
     -- add_slash_step(action, cleanup, random_slash_tile_resolver)
     -- add_slash_step(action, cleanup, random_slash_tile_resolver)
@@ -369,12 +372,15 @@ return function(user)
       reserved_tile:remove_reservation_for(user)
     end
 
+    if original_facing then
+      user:set_facing(original_facing)
+    end
+
     for _, callback in ipairs(cleanup) do
       callback()
     end
 
     user:set_counterable(false)
-    user:set_facing(user:current_tile():facing())
   end
 
   action.can_move_to_func = function(tile)
