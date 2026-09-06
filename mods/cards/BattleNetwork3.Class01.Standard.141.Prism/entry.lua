@@ -26,24 +26,43 @@ bomb:set_peak_elevation(48)
 local END_ELEVATION = 48
 
 local function spawn_glimmer_attack(target, hit_props)
-  local spell = Spell.new(Team.Other)
-  spell:set_hit_props(hit_props)
-  spell:set_texture(GLIMMER_TEXTURE)
-  spell:set_offset(
+  local artifact = Artifact.new()
+  artifact:set_texture(GLIMMER_TEXTURE)
+  artifact:set_offset(
     math.random(-24, 24),
     math.random(-target:height(), 0)
   )
 
-  local anim = spell:animation()
+  local anim = artifact:animation()
   anim:load(GLIMMER_ANIM_PATH)
   anim:set_state("DEFAULT")
   anim:on_complete(function()
-    spell:delete()
+    artifact:delete()
   end)
+
+  local spell = Spell.new(Team.Other)
+  spell:set_hit_props(hit_props)
 
   local tile = target:current_tile()
   Field.spawn(spell, tile)
-  spell:attack_tile(tile)
+
+  if TurnGauge.frozen() then
+    -- attack when time freeze ends
+    spell:set_frozen(true)
+    spell.on_update_func = function()
+      Field.spawn(artifact, tile)
+      spell:attack_tile(tile)
+      spell:delete()
+    end
+  else
+    -- attack immediately
+    Field.spawn(artifact, tile)
+    spell:attack_tile(tile)
+
+    spell.on_update_func = function()
+      spell:delete()
+    end
+  end
 end
 
 local WHITE = Color.new(255, 255, 255)
@@ -54,7 +73,7 @@ local function create_prism()
   prism:set_texture(PRISM_TEXTURE)
   prism:set_height(24)
   prism:set_never_flip(true)
-  prism:set_health(1000)
+  prism:set_health(150)
 
   prism:set_hit_props(
     HitProps.new(100, Hit.Flinch, Element.None)
@@ -71,7 +90,7 @@ local function create_prism()
   prism:add_aux_prop(AuxProp.new():declare_immunity(~Hit.Drag))
   prism:add_aux_prop(
     AuxProp.new()
-    :require_hit_flags_absent(Hit.Drain)
+    :require_hit_flags_absent(Hit.Drain | Hit.Drag | Hit.PierceGuard)
     :decrease_hit_damage("DAMAGE")
   )
 
@@ -81,9 +100,6 @@ local function create_prism()
       -- we don't want to reflect GDS LOL
       return
     end
-
-    -- force flicker white since reducing damage to 0 prevents this
-    prism:set_color(WHITE)
 
     if hit_props.flags & Hit.PierceGuard ~= 0 then
       prism:delete()
@@ -97,6 +113,9 @@ local function create_prism()
       -- prism doesn't reflect drag hits
       return
     end
+
+    -- force flicker white since reducing damage to 0 prevents this
+    prism:set_color(WHITE)
 
     -- create hit props for reflecting
     local reflected_hit_props = HitProps.new(

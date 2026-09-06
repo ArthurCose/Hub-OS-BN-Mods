@@ -3,13 +3,22 @@ category = "card"
 id = "BattleNetwork3.Class01.Standard.141.Prism"
 name = "Prism"
 description = "Prism fires randomly"
-# long_description = ""
+long_description = """
+Reflects damage to nearby characters in a 3x3
+
+Drag, Drain, and PierceGuard attacks are not reflected.
+
+150 HP, reflected damage does not reduce health.
+Breaks immediately to PierceGuard.
+
+Lasts 6s
+"""
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["H", "J", "K", "Q", "W"]
 element = "summon"
 limit = 1
+regular_allowed = false
 
-# regular_allowed = false
 [dependencies]
 libraries = ["BattleNetwork.Assets", "dev.konstinople.library.bomb"]
