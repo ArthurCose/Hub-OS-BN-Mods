@@ -303,6 +303,7 @@ end
 
 local function spawn_cloud(character, spawn_tile)
   local cloud = Obstacle.new(character:team())
+  cloud:set_facing(character:facing())
   cloud:set_texture(TEXTURE)
   cloud:set_height(25)
   cloud:set_health(1)

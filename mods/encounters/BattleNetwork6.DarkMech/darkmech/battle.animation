@@ -1,0 +1,23 @@
+animation state="IDLE"
+frame x="111" y="73" w="53" h="47" originx="24" originy="43" duration="6f"
+
+animation state="THUNDER_ATTACK"
+frame x="57" y="73" w="52" h="48" originx="24" originy="44" duration="4f"
+frame x="1" y="125" w="52" h="47" originx="25" originy="43" duration="4f"
+frame x="55" y="125" w="52" h="47" originx="25" originy="43" duration="4f"
+frame x="1" y="125" w="52" h="47" originx="25" originy="43" duration="3f"
+frame x="1" y="125" w="52" h="47" originx="25" originy="43" duration="1f"
+frame x="109" y="125" w="52" h="47" originx="28" originy="43" duration="2f"
+frame x="109" y="125" w="52" h="47" originx="27" originy="43" duration="4f"
+frame x="174" y="1" w="52" h="47" originx="25" originy="43" duration="8f"
+frame x="174" y="1" w="52" h="47" originx="25" originy="43" duration="8f"
+
+animation state="SWORD_ATTACK_START"
+frame x="111" y="73" w="53" h="47" originx="15" originy="43" duration="3f"
+frame x="174" y="50" w="50" h="48" originx="10" originy="41" duration="20f"
+
+animation state="SWORD_ATTACK"
+frame x="174" y="100" w="50" h="47" originx="7" originy="40" duration="2f"
+frame x="1" y="73" w="54" h="50" originx="12" originy="43" duration="2f"
+frame x="1" y="1" w="92" h="70" originx="49" originy="66" duration="2f"
+frame x="95" y="1" w="77" h="69" originx="47" originy="65" duration="0f"

@@ -837,6 +837,8 @@ local function add_slash_step(action, cleanup, resolve_tile)
 
     animation:set_state("SLASH")
 
+    local attachment = create_attachment(action, "HAND", "SLASH_OVERLAY")
+
     animation:on_frame(2, function()
       local tile = entity:get_tile(entity:facing(), 1)
 
@@ -858,6 +860,7 @@ local function add_slash_step(action, cleanup, resolve_tile)
     animation:on_complete(function()
       attack_step:complete_step()
       animation:set_state("CHARACTER_IDLE")
+      action:remove_attachment(attachment)
 
       table.remove(cleanup, 1)()
     end)
@@ -934,8 +937,6 @@ local function create_triple_slash_factory(entity)
     action.on_execute_func = function()
       reserved_tile = entity:current_tile()
       reserved_tile:reserve_for(entity)
-
-      create_attachment(action, "HAND", "SLASH_OVERLAY")
 
       add_slash_step(action, cleanup, random_slash_tile_resolver)
       add_slash_step(action, cleanup, random_slash_tile_resolver)
@@ -1021,8 +1022,6 @@ local function create_jab_factory(entity)
         action:end_action()
         return
       end
-
-      create_attachment(action, "HAND", "SLASH_OVERLAY")
 
       add_slash_step(action, cleanup, function()
         return target_tile, attack_start_tile
