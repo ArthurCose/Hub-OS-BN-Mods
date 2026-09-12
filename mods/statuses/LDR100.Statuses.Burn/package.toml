@@ -4,7 +4,15 @@ id = "LDR100.Statuses.Burn"
 name = "Burn Status"
 icon_texture_path = "icon.png"
 flag_name = "BurnLDR"
-description = "Take 1 damage every 6 frames for 300 frames. Fire damage refreshes the duration and also places flames on hit. Reapplying Burn 5 times causes overheat which deals 5% Max HP and spreads fire in a plus shape. Cannot be frozen while under this status and being hit by Aqua attacks deal 0 damage and remove this status but causes Blind (180f) & take 75%-125% of the aqua attacks damage as extra damage on the next attack over 50 damage based on remaining status time. Ice panel stood on evaporate into steam blinding(15f) & removing barriers and deals up to 50 damage over 150f."
+description = """
+Take 1 damage every 6 frames for 300 frames. Fire damage refreshes the duration and also places flames on hit.
+
+Reapplying Burn 5 times causes overheat which deals 5% Max HP and spreads fire in a plus shape.
+
+Cannot be frozen while under this status. Walking on ice panels reduces the duration of this status by 20% and evaporates it into steam blinding(15f) & removing barriers.
+
+Being hit by Aqua attacks deal 0 damage and removes this status but causes Blind (180f) & take 75%-125% of the aqua attacks damage as extra damage on the next attack over 50 damage based on remaining status time.
+"""
 blocks_flags = ["Freeze"]
 blocked_by = ["Invincible"]
 blocks_actions = false

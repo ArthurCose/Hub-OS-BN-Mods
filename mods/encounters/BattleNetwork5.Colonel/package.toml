@@ -1,0 +1,21 @@
+[package]
+category = "encounter"
+id = "BattleNetwork5.Colonel"
+name = "Colonel.EXE"
+description = ""
+preview_texture_path = "preview.png"
+
+[[defines.characters]]
+id = "BattleNetwork5.Colonel.Enemy"
+path = "character"
+
+[dependencies]
+libraries = [
+  "dev.konstinople.library.ai",
+  "BattleNetwork.Assets",
+  "BattleNetwork6.Libraries.CubesAndBoulders"
+]
+cards = [
+  # tankcannon
+  "BattleNetwork6.Class01.Standard.012"
+]

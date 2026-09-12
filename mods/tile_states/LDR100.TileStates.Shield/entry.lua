@@ -11,32 +11,31 @@ function tile_state_init(custom_state)
       -- already applied
       return
     end
-	
-	local block_damage_prop = AuxProp.new()
-	  :require_hit_damage(Compare.GE, 10)
-		:require_hit_flags_absent(Hit.PierceGuard)
-		:decrease_hit_damage("DAMAGE * 0.75")
-    :with_callback(function()
-		  entity:apply_status(Hit.Invincible, 90)
-		  entity:current_tile():set_state(TileState.Normal)
-    end)
-  entity:add_aux_prop(block_damage_prop)
-	
-	local double_damage_prop = AuxProp.new()
-    :require_hit_flags(Hit.PierceGuard)
-		:increase_hit_damage("DAMAGE")
-    :with_callback(function()
-	    entity:current_tile():set_state(TileState.Cracked)
-    end)
-  entity:add_aux_prop(double_damage_prop)
-	
-	local root_prop = AuxProp.new()
-		:require_negative_tile_interaction()
-    :require_hit_flags(Hit.PierceGuard)
-    :with_callback(function()
-		  entity:apply_status(Hit.Root, 150)
-    end)
-  entity:add_aux_prop(root_prop)
+
+    local block_damage_prop = AuxProp.new()
+        :require_hit_damage(Compare.GE, 10)
+        :require_hit_flags_absent(Hit.PierceGuard)
+        :decrease_hit_damage("DAMAGE * 0.75")
+        :with_callback(function()
+          entity:apply_status(Hit.Invincible, 90)
+          entity:current_tile():set_state(TileState.Normal)
+        end)
+    entity:add_aux_prop(block_damage_prop)
+
+    local double_damage_prop = AuxProp.new()
+        :require_hit_flags(Hit.PierceGuard)
+        :increase_hit_damage("DAMAGE")
+        :with_callback(function()
+          entity:current_tile():set_state(TileState.Cracked)
+        end)
+    entity:add_aux_prop(double_damage_prop)
+
+    local root_prop = AuxProp.new()
+        :require_hit_flags(Hit.PierceGuard)
+        :with_callback(function()
+          entity:apply_status(Hit.Root, 150)
+        end)
+    entity:add_aux_prop(root_prop)
 
     tracked_auxprops[entity:id()] = { block_damage_prop, double_damage_prop, root_prop }
   end

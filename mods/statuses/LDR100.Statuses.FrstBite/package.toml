@@ -4,7 +4,19 @@ id = "LDR100.Statuses.FrstBite"
 name = "FrostBite Status"
 icon_texture_path = "icon.png"
 flag_name = "FrostLDR"
-description = "Start with 1 stack (300f), gain a stack if you: Take more than 100 damage, Hit with an Aqua element chip, Hit by FrostBite again. Aqua element chips dont cause flashing. Refresh status time. Upon reaching 4 stacks Freeze and take 50 damage. If you get aflicted by freeze during this status refresh the duration and reset the stacks."
+description = """
+Start with 1 stack (300f), gain a stack if you: Take more than 100 damage, Hit with an Aqua element chip, Hit by FrostBite again.
+
+Aqua element chips dont cause flashing and refresh status time. Upon reaching 4 stacks Freeze and take 50 damage.
+
+If you get aflicted by freeze during this status refresh the duration and reset the stacks.
+
+Elec damage removes this condition weakening your next damage chip by 50% used and Confuses(240f)
+
+Standing on Lava panels rapidly cools down the panel returning it to normal removing any traps and rooting(60f).
+
+You cannot be paralyzed while under this condition.
+"""
 blocks_flags = []
 blocked_by = []
 blocks_actions = false

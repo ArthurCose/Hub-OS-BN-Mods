@@ -1,0 +1,22 @@
+[package]
+category = "status"
+id = "LDR100.Statuses.Veil"
+name = "Veil Status"
+icon_texture_path = "icon.png"
+flag_name = "VeilLDR"
+description = """
+Remove all extra effects from the next attack that inflicts an action or mobility blocker and reduce damage based on status level one time.
+Level1: Removed on any damage, reduces damage by 10% doubled to 20% on a status hit.
+Level2: 50% Reduction on status hit.
+Level3: 100% Reduction on status hit.
+Level4: 100% Reduction on status hit and Regen damage taken(Min 60)[Please use this rarely]
+These effects last 600f
+"""
+blocks_flags = []
+blocked_by = []
+blocks_actions = false
+blocks_mobility = false
+durations = [1, 2, 3, 4]
+
+[dependencies]
+statuses = ["LDR100.Statuses.Regen"]

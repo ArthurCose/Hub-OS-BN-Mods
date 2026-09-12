@@ -68,6 +68,14 @@ function card_init(user, props)
 				-- If the Y is less, they're above you. If it's more, they're below you.
 			end
 
+			if not tile:is_walkable() then
+				if tile:state() ~= TileState.Sea and tile:can_set_state(TileState.Sea) then
+					tile:set_state(TileState.Sea)
+				end
+				self:delete()
+				return
+			end
+
 			self:attack_tile()
 
 			if not self:is_sliding() then
@@ -75,7 +83,7 @@ function card_init(user, props)
 				-- so that we can use that info later to come back
 				if not hit_bottom_edge then
 					local next_tile = tile:get_tile(Direction.Down, 1)
-					-- if we hit the y limit we track that and move onto the next step 
+					-- if we hit the y limit we track that and move onto the next step
 					if tiles_moved_y >= 3 then
 						hit_bottom_edge = true
 						was_y_clamped = true
@@ -156,8 +164,9 @@ function card_init(user, props)
 			if tile:state() ~= TileState.Sea and tile:can_set_state(TileState.Sea) then
 				tile:set_state(TileState.Sea)
 			end
-			local hit_fx = bn_assets.HitParticle.new("AQUA", math.random(-10, 10), math.random(-10, 10) - other:height()/2)
-        	Field.spawn(hit_fx, other:current_tile())
+			local hit_fx = bn_assets.HitParticle.new("AQUA", math.random(-10, 10),
+				math.random(-10, 10) - other:height() / 2)
+			Field.spawn(hit_fx, other:current_tile())
 		end
 
 

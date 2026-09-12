@@ -4,10 +4,17 @@ id = "LDR100.Statuses.Virus"
 name = "Virus Status"
 icon_texture_path = "icon.png"
 flag_name = "VirusLDR"
-description = "When you heal 10 or more drain 60% of that value over 1HP every 2 frames. Healing under 10 pops for 60% of the damage healed after 120f. Re-applying this status adds 20% dealt damage as drain. While the drain effect from the Virus you cannot be inflicted with flashing."
+description = """
+When you heal 10 or more drain 50% of that value over 1HP every 2 frames and apply Silence equal to the HP that would be drained min 60f.
+Healing under 10 pops for 50% of the damage healed after 120f, apply root(45f).
+Re-applying this status adds 20% dealt damage as drain.
+Triggering either effect places a Torment panel.
+"""
 blocks_actions = false
 blocks_mobility = false
 ailment = true
 durations = [768]
 
 [dependencies]
+statuses = ["LDR100.Statuses.Silence"]
+tile_states = ["LDR100.TileStates.TShadow"]

@@ -5,11 +5,17 @@ name = "Colonel"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["C", "*"]
-damage = 200
+damage = 160
 time_freeze = true
 element = "sword"
 description = "Cut in Z shape and smn rocks"
-long_description = "Colonel appears and slices in a Z-slash pattern 3 panels ahead, then summons 2 RockCubes on random panels in the opponent's field. The Z-slash is not affected by area and if the user is in the same row as an opponent, the Z-slash will be centered on their panel. If a RockCube is summoned on an opponent's panel, it breaks and deals 200 damage."
+long_description = """
+Colonel appears and slices in a Z-slash pattern 3 panels ahead, then summons 2 RockCubes on random panels in the opponent's field.
+
+The Z-slash is not affected by area and if the user is in the same row as an opponent, the Z-slash will be centered on their panel. 
+
+The RockCube cannot be summoned on a opponent's panel.
+"""
 card_class = "mega"
 limit = 1
 can_boost = true

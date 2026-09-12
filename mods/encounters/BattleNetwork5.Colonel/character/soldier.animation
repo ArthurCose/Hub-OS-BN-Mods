@@ -1,0 +1,30 @@
+animation state="SWORD_SPAWN"
+frame x="193" y="1" w="25" h="55" originx="16" originy="41" duration="0.05"
+frame x="193" y="58" w="25" h="55" originx="16" originy="41" duration="0.033"
+
+animation state="SWORD_IDLE"
+frame x="193" y="58" w="25" h="55" originx="16" originy="41" duration="0.133"
+frame x="1" y="155" w="25" h="55" originx="16" originy="40" duration="0.133"
+frame x="193" y="58" w="25" h="55" originx="16" originy="41" duration="0.133"
+frame x="28" y="155" w="25" h="55" originx="16" originy="42" duration="0.133"
+
+animation state="SWORD_ATTACK"
+frame x="41" y="109" w="28" h="43" originx="9" originy="39" duration="0.1"
+frame x="51" y="1" w="56" h="43" originx="8" originy="39" duration="0.05"
+frame x="109" y="1" w="42" h="57" originx="22" originy="53" duration="0.05"
+frame x="1" y="1" w="48" h="59" originx="30" originy="55" duration="0.05"
+
+animation state="RIFLE_SPAWN"
+frame x="153" y="49" w="38" h="45" originx="11" originy="41" duration="0.05"
+frame x="104" y="62" w="38" h="45" originx="11" originy="41" duration="0.033"
+
+animation state="RIFLE_IDLE"
+frame x="104" y="62" w="38" h="45" originx="11" originy="41" duration="0.133"
+frame x="1" y="109" w="38" h="44" originx="11" originy="40" duration="0.133"
+frame x="104" y="62" w="38" h="45" originx="11" originy="41" duration="0.133"
+frame x="153" y="1" w="38" h="46" originx="11" originy="42" duration="0.133"
+
+animation state="RIFLE_ATTACK"
+frame x="104" y="62" w="38" h="45" originx="11" originy="41" duration="0.033"
+frame x="54" y="62" w="48" h="45" originx="12" originy="41" duration="0.033"
+frame x="1" y="62" w="51" h="45" originx="11" originy="41" duration="0.033"

@@ -1,0 +1,5 @@
+animation state="DEFAULT"
+frame duration="30f" x="0" y="0" w="12" h="12" originx="6" originy="12" flipx="0" flipy="0"
+frame duration="30f" x="13" y="0" w="12" h="12" originx="6" originy="12" flipx="0" flipy="0"
+frame duration="30f" x="26" y="0" w="12" h="12" originx="6" originy="12" flipx="0" flipy="0"
+frame duration="30f" x="39" y="0" w="12" h="12" originx="6" originy="12" flipx="0" flipy="0"

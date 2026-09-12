@@ -1,8 +1,11 @@
 [package]
 id = "dev.GladeWoodsgrove.TileStates.SwordTrap"
 category = "tile_state"
-name = "Custom Sword-damage tile!"
+name = "Sword-Trap Tiles"
 state_name = "SwordTrap"
+description = "SwrdTrap\ncut when\nstanding!"
+long_description = """When entering a Sword Trap tile, a Sword will erupt from the slot after a brief delay, dealing 60 Sword-element damage.
+Any Break-element attack passing over this tile will cleanse it, returning it to normal."""
 texture_path = "texture.png"
 animation_path = "animation.animation"
 cleanser_element = "Break"

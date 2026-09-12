@@ -33,14 +33,14 @@ local function spawn_spell(tile)
 
     spell:set_hit_props(
         HitProps.new(
-            100,
+            60,
             Hit.Flinch,
             Element.Sword
         )
     )
 
-    spell._timer = 0
-    spell._start_attacking = false
+    local timer = 0
+    local start_attacking = false
 
     spell:set_texture(BLADE_TEXTURE)
 
@@ -49,7 +49,7 @@ local function spawn_spell(tile)
     local spell_animation = spell:animation()
     spell_animation:load(BLADE_ANIM_PATH)
 
-    local rear_sprite = Artifact.new(Team.Other)
+    local rear_sprite = Spell.new(Team.Other)
 
     rear_sprite:set_texture(BLADE_TEXTURE)
 
@@ -68,13 +68,13 @@ local function spawn_spell(tile)
 
     spell:sprite():set_layer(-4)
 
-    spell._can_erase = false
-    spell._ending = false
+    local can_erase = false
+    local ending = false
 
     spell.on_update_func = function()
-        if spell._ending == true then return end
+        if ending == true then return end
 
-        if spell._can_erase == true then
+        if can_erase == true then
             spell_animation:set_state("ERUPT_FRONT")
             spell_animation:set_playback(Playback.Reverse)
 
@@ -85,28 +85,28 @@ local function spawn_spell(tile)
                 spell:delete()
             end)
 
-            spell._can_erase = false
-            spell._start_attacking = false
-            spell._ending = true
+            can_erase = false
+            start_attacking = false
+            ending = true
 
             return
         end
 
-        if spell._ending == false then
+        if ending == false then
             local list = tile:find_entities(function(e)
                 return check_target(e)
             end)
 
             if #list == 0 then
-                spell._can_erase = true
+                can_erase = true
             end
         end
 
-        if spell._start_attacking == true then
+        if start_attacking == true then
             spell:attack_tile(spell:current_tile())
         end
 
-        if spell._timer == 16 then
+        if timer == 24 then
             spell_animation = spell:animation()
 
             spell_animation:set_state("ERUPT_FRONT")
@@ -115,10 +115,10 @@ local function spawn_spell(tile)
             node_animation:set_state("ERUPT_REAR")
             node_animation:set_playback(Playback.Once)
 
-            spell._start_attacking = true
+            start_attacking = true
         end
 
-        spell._timer = spell._timer + 1
+        timer = timer + 1
     end
 
     spell.on_delete_func = function()

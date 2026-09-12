@@ -1,0 +1,25 @@
+imagePath="fortune_ui.png"
+
+animation state="FORTUNE"
+frame duration="5f" x="0" y="0" w="56" h="48" originx="0" originy="0"
+
+animation state="MAG6"
+frame duration="5f" x="59" y="0" w="56" h="48" originx="0" originy="0"
+
+animation state="SHINING"
+frame duration="5f" x="118" y="0" w="56" h="48" originx="0" originy="0"
+
+animation state="MAG3"
+frame duration="5f" x="177" y="0" w="56" h="48" originx="0" originy="0"
+
+animation state="BLACKHOLE"
+frame duration="5f" x="0" y="52" w="56" h="48" originx="0" originy="0"
+
+animation state="MAG1"
+frame duration="5f" x="59" y="52" w="56" h="48" originx="0" originy="0"
+
+animation state="SHOOTING"
+frame duration="5f" x="118" y="52" w="56" h="48" originx="0" originy="0"
+
+animation state="MMS"
+frame duration="5f" x="177" y="52" w="56" h="48" originx="0" originy="0"

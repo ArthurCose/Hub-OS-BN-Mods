@@ -4,7 +4,18 @@ id = "BattleNetwork4.Player.StarMan"
 past_ids = ["BattleNetwork4.player.starman"]
 name = "StarMan"
 description = "Twinkle Twinkle! With my astrology, I can read your future!"
-long_description = "StarMan.EXE, sprites ripped from 4.5 Real Operation. Has FloatShoes and uninstallable AirShoes, as well as LDR100's Gambler augment, granting a random positive and negative effect each turn."
+long_description = """
+Passive:
+Innate AirShoes (Uninstallable)
+Divination System (check augment description)
+Non-dimming null +10 DMG.
+
+CS: Twinkle Meteors
+- Drop 3 star meteors onto enemy. First star is guaranteed to lock on! Has a 20% lock in chance. 
+Deal 60-100 DMG ATK5. Scale /2 past ATK5.
+
+Credits to MidniteW for emotion sprites!
+"""
 health = 1000
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
@@ -17,6 +28,5 @@ emotions_animation_path = "emotions.animation"
 emblem_texture_path = "emblem.png"
 
 [dependencies]
-augments = ["BattleNetwork6.Program12.AirShoes", "LDR100.SwitchDrives.Gambler"]
-libraries = ["BattleNetwork.Emotions", "BattleNetwork.PlayerSkins"]
-cards = ["BattleNetwork5.Class01.Standard.060"]
+augments = ["BattleNetwork6.Program12.AirShoes", "Tim.augment.Divinate"]
+libraries = ["BattleNetwork.Emotions", "BattleNetwork.PlayerSkins", "BattleNetwork.Assets"]

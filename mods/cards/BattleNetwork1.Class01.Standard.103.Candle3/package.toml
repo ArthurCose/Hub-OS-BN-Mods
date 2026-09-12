@@ -1,20 +1,25 @@
 [package]
 category = "card"
-id = "BattleNetwork1.Class01.Standard.103.Candle3"
+id = "BattleNetwork2.Class01.Standard.139.Candle3"
+past_ids = ["BattleNetwork1.Class01.Standard.103.Candle3"]
 name = "Candle3"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
-codes = [ "A", "D", "H", "K", "M" ]
+codes = [ "E", "H", "N" ]
 time_freeze = true
 element = "Summon"
-limit = 2
+limit = 1
 damage = 0
 card_class = "standard"
 can_boost = false
 regular_allowed = true
-description = "Set candle & recover some HP"
+description = "Places a healing candle"
 long_description = """
-Places down a 100HP candle which heals the player over time at a rate of 7.5HP/sec. Expires after 50 seconds.
+Places down a 200HP candle which heals the user and their team by 200HP at a rate of 1HP/4frames.
+
+Gives Status Guard to your team while active.
+
+Expires after 800f.
 """
 
 [dependencies]

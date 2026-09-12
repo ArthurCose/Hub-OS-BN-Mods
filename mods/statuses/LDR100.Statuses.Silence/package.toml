@@ -1,0 +1,11 @@
+[package]
+category = "status"
+id = "LDR100.Statuses.Silence"
+name = "Silence Status"
+icon_texture_path = "icon.png"
+flag_name = "Silence"
+description = "Unable to use Chips while under silence."
+blocks_actions = false
+blocks_mobility = false
+ailment = true
+durations = [90, 120, 180, 240]

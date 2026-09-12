@@ -52,12 +52,13 @@ function augment_init(augment)
     for i = #items, 1, -1 do
       local item = items[i]
 
-      if item.category ~= "deck_card" then
+      if item.category ~= "deck_card" and item.category ~= "card" then
         break
       end
 
       player:pop_staged_item()
       player:boost_augment("HubOS.Augments.Hand+", 1)
+      player:boost_augment("HubOS.Augments.HandMax+", 1)
       indices[#indices + 1] = item.index
     end
 

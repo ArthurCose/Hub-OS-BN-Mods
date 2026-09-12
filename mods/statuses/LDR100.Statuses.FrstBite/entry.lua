@@ -4,6 +4,10 @@ local TEXTURE = Resources.load_texture("frost.png")
 function status_init(status)
   local entity = status:owner()
 
+  -- Immunity to Paralysis
+  local para_armr = AuxProp.new():declare_immunity(Hit.Paralysis)
+  entity:add_aux_prop(para_armr)
+
   local blue = Color.new(50, 50, 220)
   local black = Color.new(0, 0, 0)
   local freeze = 1
@@ -22,8 +26,8 @@ function status_init(status)
   -- recycling animator
   local anim = Animation.new()
   anim:load("frost.animation")
-	anim:set_state("DEFAULT")	
-	anim:set_playback(Playback.Loop)
+  anim:set_state("DEFAULT")
+  anim:set_playback(Playback.Loop)
   anim:apply(head)
 
   local function update_head()
@@ -31,7 +35,7 @@ function status_init(status)
       anim:set_state("3")
       anim:apply(head)
     elseif freeze >= 2 then
-      anim:set_state("2")	
+      anim:set_state("2")
       anim:apply(head)
     elseif freeze <= 1 then
       anim:set_state("DEFAULT")
@@ -39,6 +43,7 @@ function status_init(status)
     end
   end
 
+  local POP_PROPS = HitProps.new(50, Hit.Drain | Hit.NoCounter | Hit.PierceInvis | Hit.Freeze, Element.None)
   component.on_update_func = function()
     if entity:remaining_status_time(Hit.Flash) <= 0 and entity:remaining_status_time(Hit.Invincible) <= 0 then
       local progress = math.abs(time % 64 - 32) / 32
@@ -51,16 +56,19 @@ function status_init(status)
       sprite:set_color(new_color)
     end
 
-    update_head()    
+    update_head()
+
+    if entity:current_tile():state() == TileState.Lava then
+      entity:apply_status(Hit.Root, 90)
+      if entity:has_defense(DefensePriority.Trap) then
+        entity:remove_defense(DefensePriority.Trap)
+      end
+      entity:current_tile():set_state(TileState.Normal)
+    end
 
     if freeze >= 4 then
-      entity:apply_status(Hit.Freeze, 150)
-      if entity:health() > 50 then
-        entity:set_health(entity:health() - 50)
-      else
-        entity:set_health(1)
-      end
-      local hit_fx = bn_assets.HitParticle.new("AQUA", math.random(-10, 10), math.random(-10, 10) - entity:height()/2)
+      entity:hit(POP_PROPS)
+      local hit_fx = bn_assets.HitParticle.new("AQUA", math.random(-10, 10), math.random(-10, 10) - entity:height() / 2)
       Field.spawn(hit_fx, entity:current_tile())
       freeze = 0
       status:set_remaining_time(0)
@@ -90,12 +98,24 @@ function status_init(status)
       status:set_remaining_time(300)
     end
 
+    if hit_props.element == Element.Elec or hit_props.secondary_element == Element.Elec then
+      entity:apply_status(Hit.Confuse, 240)
+      -- Weakens the next chip used by 50%
+      local dmgDrop = AuxProp.new()
+          :require_card_damage(Compare.GE, 1)
+          :increase_card_multiplier(-0.5)
+          :once()
+      entity:add_aux_prop(dmgDrop)
+      status:set_remaining_time(0)
+    end
+
     return hit_props
   end
   entity:add_defense_rule(defense_rule)
 
   status.on_delete_func = function()
     component:eject()
+    entity:remove_aux_prop(para_armr)
     entity:sprite():remove_node(head)
     entity:remove_defense_rule(defense_rule)
   end

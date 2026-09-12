@@ -12,34 +12,33 @@ function tile_state_init(custom_state)
       -- already applied
       return
     end
-		
-	local card_boost_prop = AuxProp.new()
+
+    local card_boost_prop = AuxProp.new()
         :require_card_damage(Compare.GE, 1)
         :increase_card_multiplier(0.5)
         :with_callback(function()
           entity:current_tile():set_state(TileState.Normal)
         end)
     entity:add_aux_prop(card_boost_prop)
-	
-	local hit_para_prop = AuxProp.new()
-	    :require_negative_tile_interaction()
-	    :require_hit_damage(Compare.GE, 10)
-      :with_callback(function()
-			  entity:apply_status(Hit.Paralyze, 90)
-			  entity:remove_status(Hit.Flash)
-        chain = chain + 1
-        if chain >= 3 then
-          entity:current_tile():set_state(TileState.Normal)
-        end
-      end)
+
+    local hit_para_prop = AuxProp.new()
+        :require_hit_damage(Compare.GE, 10)
+        :with_callback(function()
+          entity:apply_status(Hit.Paralyze, 90)
+          entity:remove_status(Hit.Flash)
+          chain = chain + 1
+          if chain >= 3 then
+            entity:current_tile():set_state(TileState.Normal)
+          end
+        end)
     entity:add_aux_prop(hit_para_prop)
-	
-	local hit_dmg_prop = AuxProp.new()
-    :require_hit_damage(Compare.GE, 10)
-		:increase_hit_damage("DAMAGE * 0.3")
+
+    local hit_dmg_prop = AuxProp.new()
+        :require_hit_damage(Compare.GE, 10)
+        :increase_hit_damage("DAMAGE * 0.3")
     entity:add_aux_prop(hit_dmg_prop)
 
-    tracked_auxprops[entity:id()] = { card_boost_prop, hit_para_prop, hit_dmg_prop}
+    tracked_auxprops[entity:id()] = { card_boost_prop, hit_para_prop, hit_dmg_prop }
   end
 
   custom_state.on_entity_leave_func = function(self, entity)

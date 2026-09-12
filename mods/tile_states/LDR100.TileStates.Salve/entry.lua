@@ -18,51 +18,50 @@ function tile_state_init(custom_state)
       -- already applied
       return
     end
-  
-    local max = entity:max_health()//20
+
+    local max = entity:max_health() // 20
 
     local poison_prop = AuxProp.new()
-      :require_negative_tile_interaction()
-	    :require_total_damage(Compare.GE, 10)
-      :drain_health(max)
-        :with_callback(function()  
+        :require_total_damage(Compare.GE, 10)
+        :drain_health(max)
+        :with_callback(function()
           entity:apply_status(Hit.PoisonLDR, 450)
-          if entity:current_tile():get_tile(Direction.Up, 1):is_walkable() then   
+          if entity:current_tile():get_tile(Direction.Up, 1):is_walkable() then
             entity:current_tile():get_tile(Direction.Up, 1):set_state(TileState.Poison)
           end
-          if entity:current_tile():get_tile(Direction.Down, 1):is_walkable() then   
+          if entity:current_tile():get_tile(Direction.Down, 1):is_walkable() then
             entity:current_tile():get_tile(Direction.Down, 1):set_state(TileState.Poison)
           end
-          if entity:current_tile():get_tile(Direction.Left, 1):is_walkable() then   
+          if entity:current_tile():get_tile(Direction.Left, 1):is_walkable() then
             entity:current_tile():get_tile(Direction.Left, 1):set_state(TileState.Poison)
           end
-          if entity:current_tile():get_tile(Direction.Right, 1):is_walkable() then   
+          if entity:current_tile():get_tile(Direction.Right, 1):is_walkable() then
             entity:current_tile():get_tile(Direction.Right, 1):set_state(TileState.Poison)
           end
         end)
     entity:add_aux_prop(poison_prop)
 
     local lose_panel_prop = AuxProp.new()
-      :require_hit_damage(Compare.GE, 10)
-      :with_callback(function()
-        entity:current_tile():set_state(TileState.Poison)
-      end)
+        :require_hit_damage(Compare.GE, 10)
+        :with_callback(function()
+          entity:current_tile():set_state(TileState.Poison)
+        end)
     entity:add_aux_prop(lose_panel_prop)
 
     local damg_heal_prop = AuxProp.new()
-      :require_card_damage(Compare.GE, 50)
-      :require_action(ActionType.Card)
-      :intercept_action(function(action)
-        local heal = math.floor(action:copy_card_properties().damage//3)
-        create_artifact(entity)
-        entity:set_health(entity:health() + heal)
-        return action
-      end)
-		entity:add_aux_prop(damg_heal_prop)
+        :require_card_damage(Compare.GE, 50)
+        :require_action(ActionType.Card)
+        :intercept_action(function(action)
+          local heal = math.floor(action:copy_card_properties().damage // 3)
+          create_artifact(entity)
+          entity:set_health(entity:health() + heal)
+          return action
+        end)
+    entity:add_aux_prop(damg_heal_prop)
 
-	  local regen_aux_prop = AuxProp.new()
-      :require_interval(HEAL_INTERVAL)
-      :recover_health(1)
+    local regen_aux_prop = AuxProp.new()
+        :require_interval(HEAL_INTERVAL)
+        :recover_health(1)
     entity:add_aux_prop(regen_aux_prop)
 
     tracked_auxprops[entity:id()] = { lose_panel_prop, poison_prop, damg_heal_prop, regen_aux_prop }
@@ -112,18 +111,18 @@ function tile_state_init(custom_state)
 end
 
 function create_artifact(entity)
-    local artifact = Artifact.new()
-    artifact:set_texture(HEAL)
-    artifact:set_facing(entity:facing())
-    artifact:sprite():set_layer(-1)
+  local artifact = Artifact.new()
+  artifact:set_texture(HEAL)
+  artifact:set_facing(entity:facing())
+  artifact:sprite():set_layer(-1)
 
-    local anim = artifact:animation()
-    anim:load(HEAL_ANIM)
-    anim:set_state("DEFAULT")
-    anim:on_complete(function()
-        artifact:erase()
-    end)	
-	Resources.play_audio(R_AUDIO)
+  local anim = artifact:animation()
+  anim:load(HEAL_ANIM)
+  anim:set_state("DEFAULT")
+  anim:on_complete(function()
+    artifact:erase()
+  end)
+  Resources.play_audio(R_AUDIO)
 
   Field.spawn(artifact, entity:current_tile())
 end

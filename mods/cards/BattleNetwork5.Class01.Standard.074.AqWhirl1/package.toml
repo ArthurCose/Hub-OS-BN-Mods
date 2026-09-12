@@ -9,7 +9,11 @@ damage = 70
 time_freeze = false
 element = "aqua"
 description = "Whirlwind makes water sq"
-long_description = "Spawn a whirlwind in front of you. It moves downwards, forwards until it enters an enemy column, upwards, then goes back to where it started. If it hits an enemy, spawn a sea panel underneath them."
+long_description = """
+Spawn a whirlwind in front of you. It moves downwards, forwards until it enters an enemy column, upwards, then goes back to where it started.
+
+If it hits an enemy or falls into a hole, spawn a sea panel.
+"""
 limit = 5
 hit_flags = ["Flinch"]
 tags = ["JUMP:0_0_-1000_-1000"]

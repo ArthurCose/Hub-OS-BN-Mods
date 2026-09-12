@@ -6,11 +6,12 @@ name = "NormalNavi"
 description = "Just your default standard navi here."
 long_description = """
 Charge Shot = NormalCannon(65+ATKx15)
+Shoots a slow cannonshot which makes the next enemy attacking chip Null element.
 
 Abilities:
 Normal Power: Null chips deal 25% extra damage.
 
-Normal Attacker: Buster has a 35% chance to shoot a mini shot for 1.5x damage. Speed of the shot scales with SPD.
+Normal Attacker: Buster has a 33% chance to shoot an extra mini shot for buster damage. Speed of the shot scales with SPD.
 
 Special = NormSupp(768f Cooldown).
 """
@@ -23,5 +24,5 @@ mugshot_texture_path = "mug.png"
 mugshot_animation_path = "mug.animation"
 
 [dependencies]
-libraries = ["BattleNetwork.Emotions"]
-cards = ["LDR100.card.plyr.23.NormCann", "LDR100.card.plyr.24.NormSupp"]
+libraries = ["BattleNetwork.Assets", "Battle.Helpers", "BattleNetwork.Emotions"]
+cards = ["LDR100.card.plyr.24.NormSupp"]

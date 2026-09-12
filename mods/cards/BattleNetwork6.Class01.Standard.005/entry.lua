@@ -42,11 +42,11 @@ local function data_from_tag(tag)
     return shots, shots_animated, anim_state
 end
 
----@param user Entity
+---@param team Team
 ---@param direction Direction
 ---@param tile Tile
 ---@param hit_props HitProps
-local function spawn_vulcan_attack(user, direction, tile, hit_props)
+local function spawn_vulcan_attack(team, direction, tile, hit_props)
     local hit_tiles = { tile }
 
     if not tile:is_edge() then
@@ -54,11 +54,19 @@ local function spawn_vulcan_attack(user, direction, tile, hit_props)
     end
 
     for _, new_tile in ipairs(hit_tiles) do
-        local spell = Spell.new(user:team())
+        local spell = Spell.new(team)
         spell:set_hit_props(hit_props)
         spell.on_update_func = function(spell)
             spell:attack_tile()
             spell:delete()
+        end
+        spell.on_attack_func = function(_, other)
+            local hit_artifact = bn_assets.HitParticle.new("PEASHOT")
+            hit_artifact:set_offset(
+                math.random(-24, 24),
+                math.random(-32, -16)
+            )
+            Field.spawn(hit_artifact, spell:current_tile())
         end
 
         Field.spawn(spell, new_tile)
@@ -199,11 +207,7 @@ function card_init(user, props)
                 Field.spawn(impact_artifact, hit_tile)
 
                 -- Hit particle
-                local hit_artifact = bn_assets.HitParticle.new("PEASHOT")
-                hit_artifact:set_facing(facing)
-                hit_artifact:set_offset(math.random(-10, 10), math.random(-15, -15))
-
-                spawn_vulcan_attack(user, vulcan_direction, hit_tile, hit_props)
+                spawn_vulcan_attack(user:team(), vulcan_direction, hit_tile, hit_props)
             end)
         end
 

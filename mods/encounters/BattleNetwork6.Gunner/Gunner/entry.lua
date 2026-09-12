@@ -172,6 +172,8 @@ local function create_attack_action(gunner, gunner_data, target_tile)
 
 	local animation = gunner:animation()
 	action.on_execute_func = function()
+		gunner:set_counterable(true)
+
 		animation:set_playback(Playback.Loop)
 
 		local spawn_flare_a = function()
@@ -225,6 +227,8 @@ local function create_attack_action(gunner, gunner_data, target_tile)
 	pop_up_step.on_update_func = function()
 		pop_up_step.on_update_func = nil
 
+		gunner:set_counterable(false)
+
 		animation:set_state("ATTACK_END")
 		animation:on_complete(function()
 			animation:set_state("IDLE")
@@ -240,6 +244,10 @@ local function create_attack_action(gunner, gunner_data, target_tile)
 		if remaining_endlag <= 0 then
 			endlag_step:complete_step()
 		end
+	end
+
+	action.on_action_end_func = function()
+		gunner:set_counterable(false)
 	end
 
 	return action
@@ -355,26 +363,6 @@ local function create_search_action(gunner, gunner_data)
 	action.on_action_end_func = function()
 		component:eject()
 	end
-
-	return action
-end
-
----@param gunner Entity
----@param gunner_data BattleNetwork6.Gunner._GunnerData
-local function create_v2_search_action(gunner, gunner_data)
-	local action = Action.new(gunner, "START_SEARCH")
-	action:set_lockout(ActionLockout.new_sequence())
-
-	local animation = gunner:animation()
-
-	local animate_step = action:create_step()
-	animate_step.on_update_func = function()
-		animate_step.on_update_func = nil
-		animation:on_complete(function()
-			animate_step:complete_step()
-		end)
-	end
-
 
 	return action
 end

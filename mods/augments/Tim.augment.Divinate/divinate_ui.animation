@@ -1,0 +1,28 @@
+imagePath="divinate_ui.png"
+
+animation state="DIVINATE"
+frame duration="5f" x="0" y="0" w="56" h="48" originx="0" originy="0"
+
+animation state="PISCES"
+frame duration="5f" x="59" y="0" w="56" h="48" originx="0" originy="0"
+
+animation state="LEO"
+frame duration="5f" x="118" y="0" w="56" h="48" originx="0" originy="0"
+
+animation state="TAURUS"
+frame duration="5f" x="177" y="0" w="56" h="48" originx="0" originy="0"
+
+animation state="SCORPIO"
+frame duration="5f" x="0" y="52" w="56" h="48" originx="0" originy="0"
+
+animation state="CAPRICORN"
+frame duration="5f" x="59" y="52" w="56" h="48" originx="0" originy="0"
+
+animation state="SAGITTARIUS"
+frame duration="5f" x="118" y="52" w="56" h="48" originx="0" originy="0"
+
+animation state="AQUARIUS"
+frame duration="5f" x="177" y="52" w="56" h="48" originx="0" originy="0"
+
+animation state="CANCER"
+frame duration="5f" x="236" y="0" w="56" h="48" originx="0" originy="0"

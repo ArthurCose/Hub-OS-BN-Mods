@@ -5,8 +5,11 @@ name = "LDR100 Shield Tile"
 state_name = "ShieldLDR"
 texture_path = "texture.png"
 animation_path = "animation.animation"
-description = "Take 75% less damage and receive 90 frames of invuln on hit, panel is reverted after effect. But Guard Piercing attacks instead deal double damage, cracks the panel and root for 150 frames."
-cleanser_element = "Break"
+description = """
+Take 75% less damage and receive 90 frames of invuln on hit, panel is reverted after effect. 
+
+But Guard Piercing attacks instead deal double damage, cracks the panel and root for 150 frames.
+"""
 
 [dependencies]
 statuses = ["BattleNetwork6.Statuses.Invincible"]

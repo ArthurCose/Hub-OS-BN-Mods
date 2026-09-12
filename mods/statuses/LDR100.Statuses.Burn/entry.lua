@@ -12,8 +12,6 @@ local STEAM_ANIM_PATH = bn_assets.fetch_animation_path("poof.animation")
 local BOOM_TEXT = bn_assets.load_texture("fire_tower.png")
 --local BOOM_ANIM = Resources.fetch_animation_path("fire_tower.animation")
 
-local BURN_INTERVAL = 6
-
 ---@param status Status
 function status_init(status)
   local entity = status:owner()
@@ -22,12 +20,45 @@ function status_init(status)
   local frz_armr = AuxProp.new():declare_immunity(Hit.Freeze)
   entity:add_aux_prop(frz_armr)
 
+  -- Steam effect
+  local function spawn_steam(spawn_tile)
+    if not spawn_tile or spawn_tile:is_edge() or spawn_tile:team() ~= entity:team() then return end
+
+    local steam = Spell.new(Team.Other)
+    steam:set_texture(STEAM_TEXTURE)
+
+    local steam_anim = steam:animation()
+    steam_anim:load(STEAM_ANIM_PATH)
+    steam_anim:set_state("BIG")
+    steam_anim:set_playback(Playback.Loop)
+
+    local props = HitProps.new(0, Hit.Drain | Hit.PierceInvis | Hit.RetainIntangible | Hit.Blind, Element.Wind)
+    props.status_durations[Hit.Blind] = 15
+
+    steam:set_facing(entity:facing())
+    steam:set_hit_props(props)
+
+    steam.on_spawn_func = function()
+      Resources.play_audio(S_AUDIO)
+    end
+
+    local time = 90
+    steam.on_update_func = function(self)
+      if TurnGauge.frozen() == true then return end
+      if time % 6 == 0 then self:attack_tile() end
+      if time <= 0 then self:delete() end
+      time = time - 1
+    end
+
+    -- spawn the steam
+    Field.spawn(steam, spawn_tile)
+  end
+
   local red = Color.new(220, 80, 80)
   local black = Color.new(0, 0, 0)
   local fire_cd = 180
   local apply_cd = 0
   local bigburn = 0
-  local burst = 1
   local re_tile = entity:current_tile()
   local active = false
   local tick = 180
@@ -50,6 +81,10 @@ function status_init(status)
   anim:set_playback(Playback.Loop)
 
   local time = 32
+  local HIT_PROPS = HitProps.new(1, Hit.Drain | Hit.NoCounter | Hit.PierceInvis | Hit.RetainIntangible, Element.None)
+  local BURST_PROPS = HitProps.new(entity:max_health() // 20,
+    Hit.Drain | Hit.OverheatLDR | Hit.PierceInvis | Hit.RetainIntangible, Element.None)
+  BURST_PROPS.status_durations[Hit.OverheatLDR] = 360
   component.on_update_func = function()
     if entity:remaining_status_time(Hit.Flash) <= 0 and entity:remaining_status_time(Hit.Invincible) <= 0 then
       local progress = math.abs(time % 64 - 32) / 32
@@ -102,15 +137,25 @@ function status_init(status)
       spawn_fire(entity, entity:get_tile(Direction.Up, 1), tick)
       spawn_fire(entity, entity:get_tile(Direction.Down, 1), tick)
       create_artifact(entity)
-      entity:set_health(entity:health() - entity:max_health() // 20)
-      entity:apply_status(Hit.OverheatLDR, 360)
+      entity:hit(BURST_PROPS)
       bigburn = 0
     end
 
     if entity:current_tile():state() == TileState.Ice then
-      spawn_steam(entity, entity:current_tile())
+      status:set_remaining_time(entity:remaining_status_time(Hit.BurnLDR) * 0.8)
+
+      spawn_steam(entity:current_tile())
       entity:current_tile():set_state(TileState.Normal)
     end
+  end
+
+  local activ_comp = entity:create_component(Lifetime.ActiveBattle)
+  local timer = 0
+  activ_comp.on_update_func = function()
+    if timer % 6 == 0 then
+      entity:hit(HIT_PROPS)
+    end
+    timer = timer + 1
   end
 
   -- spawn_alert(entity) just so i have it incase I need it
@@ -122,10 +167,10 @@ function status_init(status)
       return hit_props
     end
 
-    if hit_props.element == Element.Fire or hit_props.secondary_element == Element.Fire or hit_props.flags & Hit.BurnLDR ~= 0  then
+    if hit_props.element == Element.Fire or hit_props.secondary_element == Element.Fire or hit_props.flags & Hit.BurnLDR ~= 0 then
       if apply_cd == 0 and hit_props.flags & Hit.BurnLDR ~= 0 then
         bigburn = bigburn + 3
-        status:set_remaining_time(math.max(300, entity:remaining_status_time(Hit.BurnLDR) + 150))
+        status:set_remaining_time(math.max(300, entity:remaining_status_time(Hit.BurnLDR) + 120))
         apply_cd = 45
       elseif apply_cd == 0 then
         bigburn = bigburn + 2
@@ -144,23 +189,23 @@ function status_init(status)
       end
     end
 
-    if hit_props.element == Element.Aqua or hit_props.secondary_element == Element.Aqua then  
+    if hit_props.element == Element.Aqua or hit_props.secondary_element == Element.Aqua then
       entity:apply_status(Hit.Blind, 180)
       local extra = math.floor(hit_props.damage * (0.75 + (0.5 * (entity:remaining_status_time(Hit.BurnLDR) / 900))))
-      
+      hit_props.damage = 0
+
       local vuln_prop = AuxProp.new()
-        :require_hit_damage(Compare.GE, 50)
-        :require_hit_flags_absent(Hit.Drain)
-        :increase_hit_damage(extra)
-        :once()
+          :require_hit_damage(Compare.GE, 50)
+          :require_hit_flags_absent(Hit.Drain)
+          :increase_hit_damage(tostring(extra))
+          :once()
       entity:add_aux_prop(vuln_prop)
 
       local defend_prop = AuxProp.new()
-        :decrease_total_damage("DAMAGE")
-        :once()
+          :decrease_total_damage("DAMAGE-1")
+          :once()
       entity:add_aux_prop(defend_prop)
 
-      hit_props.damage = 0
       hit_props.flags = hit_props.flags & ~Hit.Flash
       status:set_remaining_time(0)
     end
@@ -172,23 +217,17 @@ function status_init(status)
   end
   entity:add_defense_rule(defense_rule)
 
-  local drain_aux_prop = AuxProp.new()
-      :require_interval(BURN_INTERVAL)
-      :require_health(Compare.GT, 1)
-      :drain_health(1)
-  entity:add_aux_prop(drain_aux_prop)
-
   status.on_delete_func = function()
     component:eject()
+    activ_comp:eject()
     entity:sprite():remove_node(head)
     entity:remove_defense_rule(defense_rule)
-    entity:remove_aux_prop(drain_aux_prop)
     entity:remove_aux_prop(frz_armr)
   end
 end
 
-function spawn_fire(user, spawn_tile, tick)
-  if not spawn_tile or spawn_tile:is_edge() or spawn_tile:team() ~= user:team() then return end
+function spawn_fire(entity, spawn_tile, tick)
+  if not spawn_tile or spawn_tile:is_edge() or spawn_tile:team() ~= entity:team() then return end
 
   local fire = Spell.new(Team.Other)
   fire:set_texture(FIRE_TEXTURE)
@@ -198,9 +237,9 @@ function spawn_fire(user, spawn_tile, tick)
   fire_anim:set_state("DEFAULT")
   fire_anim:set_playback(Playback.Loop)
 
-  local props = HitProps.new(3, Hit.Drain | Hit.PierceGround | Hit.PierceInvis | Hit.RetainIntangible, Element.None)
+  local props = HitProps.new(4, Hit.Drain | Hit.PierceGround | Hit.PierceInvis | Hit.RetainIntangible, Element.None)
 
-  fire:set_facing(user:facing())
+  fire:set_facing(entity:facing())
   fire:set_hit_props(props)
 
   -- attack on the first frame
@@ -221,49 +260,10 @@ function spawn_fire(user, spawn_tile, tick)
   Field.spawn(fire, spawn_tile)
 end
 
-function spawn_steam(user, spawn_tile)
-  if not spawn_tile or spawn_tile:is_edge() or spawn_tile:team() ~= user:team() then return end
-
-  local steam = Spell.new(Team.Other)
-  steam:set_texture(STEAM_TEXTURE)
-
-  local steam_anim = steam:animation()
-  steam_anim:load(STEAM_ANIM_PATH)
-  steam_anim:set_state("BIG")
-  steam_anim:set_playback(Playback.Loop)
-
-  local props = HitProps.new(2, Hit.Drain | Hit.PierceInvis | Hit.RetainIntangible | Hit.Blind, Element.None)
-  props.status_durations[Hit.Blind] = 15
-
-  steam:set_facing(user:facing())
-  steam:set_hit_props(props)
-
-  steam.on_spawn_func = function()
-      Resources.play_audio(S_AUDIO)
-  end
-
-  local time = 150
-  steam.on_update_func = function(self)
-    if TurnGauge.frozen() == true then return end
-    if time % 6 == 0 then self:current_tile():attack_entities(self) end
-    if time <= 0 then self:delete() end
-    time = time - 1
-  end
-
-  steam.on_collision_func = function(self, other)
-    if other:has_defense(DefensePriority.Barrier) then
-			other:remove_defense(DefensePriority.Barrier)
-    end
-  end
-
-  -- spawn the steam
-  Field.spawn(steam, spawn_tile)
-end
-
-function create_artifact(user)
+function create_artifact(entity)
   local artifact = Artifact.new()
   artifact:set_texture(BOOM_TEXT)
-  artifact:set_facing(user:facing())
+  artifact:set_facing(entity:facing())
   artifact:sprite():set_layer(-1)
 
   local anim = artifact:animation()
@@ -273,5 +273,5 @@ function create_artifact(user)
     artifact:erase()
   end)
 
-  Field.spawn(artifact, user:current_tile())
+  Field.spawn(artifact, entity:current_tile())
 end

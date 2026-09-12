@@ -1,0 +1,27 @@
+[package]
+category = "augment"
+id = "Tim.augment.Divinate"
+name = "Divinate"
+description = "Divinate\nRead\nStars"
+long_description = """
+Starman performs a divination and read the heavens each turn!
+StarMan casts a horoscope and a random zodiac sign gives you a boon or a bane!
+Pisces = No effect!
+Taurus = All +10 non-dimming 
+Capricorn = All +30 non-dimming 
+Leo = blind all opponents! 256f.
+Scorpio = blind self! 256f.
+Sagittarius = twinkle meteors all turn! 30-70 ATK5. Cap at ATK5.
+Aquarius = Expand Custom to 10! 
+Cancer = All allies ChipRecov +10!
+"""
+flat = true
+colors = ["yellow"]
+
+# Raises the Custom hand cap from the engine's default (MAX_HAND_SIZE - 2 = 8) to
+# (Only matters when hand size is boosted above 8, i.e. during Aquarius.)
+max_hand_size_boost = 2
+shape = []
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]

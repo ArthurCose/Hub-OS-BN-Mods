@@ -21,7 +21,7 @@ function tile_state_init(custom_state)
       return
     end
 
-    local defense_rule = DefenseRule.new(DefensePriority.Last, DefenseOrder.CollisionOnly) 
+    local defense_rule = DefenseRule.new(DefensePriority.Last, DefenseOrder.CollisionOnly)
     defense_rule.filter_func = function(hit_props)
       if hit_props.flags & Hit.Drain ~= 0 then
         return hit_props
@@ -29,7 +29,7 @@ function tile_state_init(custom_state)
 
       if hit_props.flags & Hit.ailments() ~= 0 then
         hit_props.flags = Hit.NoCounter
-        local missing = (entity:max_health() - entity:health())//10
+        local missing = (entity:max_health() - entity:health()) // 10
         entity:set_health(entity:health() + missing)
         entity:current_tile():set_state(TileState.Normal)
       end
@@ -37,26 +37,26 @@ function tile_state_init(custom_state)
       return hit_props
     end
 
-    entity:add_defense_rule(defense_rule)  
+    entity:add_defense_rule(defense_rule)
 
     -- Heal on being flashing.
     local flash_heal = AuxProp.new()
-      :require_statuses(Hit.Flash)
-      :require_interval(10)
-      :recover_health(1)
+        :require_statuses(Hit.Flash)
+        :require_interval(10)
+        :recover_health(1)
     entity:add_aux_prop(flash_heal)
-    
+
     -- Shoot an assisting shot scaling with charge time.
     local pew_prop = AuxProp.new()
-      :require_action(ActionType.Charged)
-      :intercept_action(function(action)
-        create_light(entity)
-        return action
-      end)
+        :require_action(ActionType.Charged)
+        :intercept_action(function(action)
+          create_light(entity)
+          return action
+        end)
     entity:add_aux_prop(pew_prop)
-	
-    tracked_auxprops[entity:id()] = { flash_heal, pew_prop}
-    tracked_def[entity:id()] = {defense_rule}
+
+    tracked_auxprops[entity:id()] = { flash_heal, pew_prop }
+    tracked_def[entity:id()] = { defense_rule }
   end
 
   custom_state.on_entity_leave_func = function(self, entity)
@@ -125,58 +125,56 @@ function tile_state_init(custom_state)
     end
   end
 end
-  
+
 function create_light(user)
-  local spawn_tile = targeting(user) 
-	local time = 0
-	
-	local spell = Spell.new(user:team())
-	spell:set_facing(user:facing())
-    local dmg = 2
-    if user:calculate_charge_time() >= 25 and user:calculate_charge_time() < 70 then
-      dmg = 5
-    elseif user:calculate_charge_time() > 70 and user:calculate_charge_time() < 110 then
-      dmg = 8
-    elseif user:calculate_charge_time() >= 110 and user:calculate_charge_time() < 150 then
-      dmg = 10
-    elseif user:calculate_charge_time() >= 150 then
-      dmg = 15
-    end
-    spell:set_hit_props(HitProps.new(dmg, Hit.PierceInvis | Hit.Drain, Element.None, user:context()))
-    spell:set_texture(THND_TEXTURE)
-    
-    local spell_anim = spell:animation()
-    spell_anim:load(THND_ANIM)
-    spell_anim:set_state("DEFAULT")
-    
-	spell.on_update_func = function(self)
+  local spawn_tile = targeting(user)
+  local time = 0
+
+  local spell = Spell.new(user:team())
+  spell:set_facing(user:facing())
+  local dmg = 2
+  if user:calculate_charge_time() >= 25 and user:calculate_charge_time() < 70 then
+    dmg = 5
+  elseif user:calculate_charge_time() > 70 and user:calculate_charge_time() < 110 then
+    dmg = 8
+  elseif user:calculate_charge_time() >= 110 and user:calculate_charge_time() < 150 then
+    dmg = 10
+  elseif user:calculate_charge_time() >= 150 then
+    dmg = 15
+  end
+  spell:set_hit_props(HitProps.new(dmg, Hit.PierceInvis | Hit.Drain | Hit.PierceGround, Element.None, user:context()))
+  spell:set_texture(THND_TEXTURE)
+
+  local spell_anim = spell:animation()
+  spell_anim:load(THND_ANIM)
+  spell_anim:set_state("DEFAULT")
+
+  spell.on_update_func = function(self)
     if TurnGauge.frozen() == true then return end
-		time = time + 1
-		
-		if time == 110 then
-			spell:delete()
-      elseif time >= 60 then
-        if time % 10 == 0 then
-          self:current_tile():attack_entities(self)
-        end
+    time = time + 1
+
+    if time == 110 then
+      spell:delete()
+    elseif time >= 60 then
+      if time % 10 == 0 then
+        self:current_tile():attack_entities(self)
       end
-      if time == 60 then
-        Resources.play_audio(AUDIO_T)
-      end
-	  end    
-    -- spawn the spell
-    Field.spawn(spell, spawn_tile)
+    end
+    if time == 60 then
+      Resources.play_audio(AUDIO_T)
+    end
+  end
+  -- spawn the spell
+  Field.spawn(spell, spawn_tile)
 end
 
 function targeting(user)
   local tile
 
   local enemy_filter = function(character)
-    return character:team() ~= user:team() and character:hittable()
-  end
-
-  if user:team() == Team.Other then
-    enemy_filter = function(character)
+    if user:team() ~= Team.Other then
+      return character:team() ~= user:team() and character:hittable()
+    else
       return character:id() ~= user:id() and character:hittable()
     end
   end
@@ -186,7 +184,7 @@ function targeting(user)
   if #enemy_list > 0 then tile = enemy_list[1]:current_tile() else tile = user:get_tile(user:facing(), 1) end
 
   if not tile then
-      return nil
+    return nil
   end
 
   return tile

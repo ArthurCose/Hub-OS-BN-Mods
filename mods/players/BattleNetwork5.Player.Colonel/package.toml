@@ -3,7 +3,6 @@ category = "player"
 id = "BattleNetwork5.Player.Colonel"
 past_ids = [
   "dev.konstinople.player.Colonel",
-  "BattleNetwork5.Colonel",
   "BattleNetwork6.Player.Colonel"
 ]
 name = "Colonel"

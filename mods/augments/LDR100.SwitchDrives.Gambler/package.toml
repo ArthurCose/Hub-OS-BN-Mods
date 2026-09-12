@@ -3,10 +3,38 @@ category = "augment"
 id = "LDR100.SwitchDrives.Gambler"
 name = "Gambler"
 description = "Evry turn gain pos and neg effect."
-long_description = "Every turn gain a random positive and negative effect.\nPositive Effects:\n1. Holy Panel.\n2. Salve Panel.\n3. Regen 80.\n4. Cust+1.\n5. 25% Damage Boost.\n6. Shoot an assisting shot with your CS.\n7. 25% Damage reduction.\nNegative effects:\n1. Sleep(90f).\n2. HP Bug.\n3. Cust HP Bug.\n4. Buster Bug.\n5. Poisoned(360f).\n6. Poison Panel.\n7. 25% Damage loss."
+long_description = """
+Every turn gain a random positive and negative effect.
+
+Positive Effects:
+1. Holy Panel.
+2. Salve Panel.
+3. Regen 80.
+4. Cust+1.
+5. 25% Damage Boost.
+6. Shoot an assisting shot with your CS.
+7. Veil(lv 1)
+8. Enemy field panel randomize
+
+Negative effects:
+1. Sleep(90f).
+2. HP Bug.
+3. Cust HP Bug.
+4. Buster Bug.
+5. Poisoned(360f).
+6. Poison Panel.
+7. 25% Damage loss.
+8. Ally field panel randomize
+"""
+
 slot = "Body"
 
 [dependencies]
-statuses = ["LDR100.Statuses.Regen", "LDR100.Statuses.Poison", "LDR100.Statuses.Sleep"]
-tile_states = ["BattleNetwork6.TileStates.Holy", "LDR100.TileStates.Salve", "BattleNetwork6.TileStates.Poison"]
+libraries = ["BattleNetwork.Assets"]
+statuses = ["LDR100.Statuses.Regen", "LDR100.Statuses.Poison", "LDR100.Statuses.Sleep", "LDR100.Statuses.Veil"]
+tile_states = [
+    "BattleNetwork6.TileStates.Holy", "LDR100.TileStates.Salve", "BattleNetwork6.TileStates.Poison",
+    "BattleNetwork3.TileStates.Sand", "BattleNetwork6.TileStates.Volcano", "LDR100.TileStates.Sol",
+    "LDR100.TileStates.Eclipse", "LDR100.TileStates.Sword", "LDR100.TileStates.Shield", "dev.GladeWoodsgrove.TileStates.SwordTrap", "dev.konstinople.tile_states.EatenArea"
+]
 augments = ["LDR100.Bugs.XeniCurs", "BattleNetwork6.Bugs.BattleHPBug", "BattleNetwork6.Bugs.CustomHPBug", "BattleNetwork6.Bugs.BusterBug"]

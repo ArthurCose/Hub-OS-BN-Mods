@@ -6,7 +6,8 @@ local IteratorLib = require("dev.konstinople.library.iterator")
 
 ---@class AiPlan
 ---@field private _weight number
----@field private _usable_after number
+---@field package _repeat_cooldown number?
+---@field package _current_cooldown number?
 ---@field private _action_iter_factory fun(): ActionIterator
 local AiPlan = {}
 AiPlan.__index = AiPlan
@@ -43,11 +44,17 @@ end
 ---Unlocks the plan to be usable after `roll` rolls
 ---@param roll number
 function AiPlan:set_usable_after(roll)
-  self._usable_after = roll
+  self._current_cooldown = roll
 end
 
 function AiPlan:usable_after()
-  return self._usable_after or 0
+  return self._current_cooldown or 0
+end
+
+---Unlocks the plan to be reused again after `roll` rolls
+---@param rolls number
+function AiPlan:set_repeat_cooldown(rolls)
+  self._repeat_cooldown = rolls
 end
 
 ---@param iter_factory fun(): ActionIterator a factory function, that returns an ActionIterator
@@ -63,33 +70,28 @@ end
 ---@class Ai
 ---@field private _entity Entity
 ---@field private _plans AiPlan[]
----@field private _rolls number
 ---@field private _action_iter? ActionIterator
 ---@field private _component Component
 local Ai = {}
 Ai.__index = Ai
 
 ---@param plans AiPlan[]
-local function pick_plan_index(rolls, plans)
+local function pick_plan_index(plans)
   -- resolve total weight
   local combined_weight = 0
 
   for _, plan in ipairs(plans) do
-    if plan:usable_after() <= rolls then
-      combined_weight = combined_weight + plan:weight()
-    end
+    combined_weight = combined_weight + plan:weight()
   end
 
   local roll = math.random() * combined_weight
 
   -- resolve roll
   for i, plan in ipairs(plans) do
-    if plan:usable_after() <= rolls then
-      roll = roll - plan:weight()
+    roll = roll - plan:weight()
 
-      if roll < 0 then
-        return i
-      end
+    if roll < 0 then
+      return i
     end
   end
 
@@ -126,13 +128,25 @@ function Ai:_create_component()
       plans_attempted[i] = nil
     end
 
+    -- update plan cooldowns
+    for i = 1, #self._plans do
+      local plan = self._plans[i]
+
+      if plan._current_cooldown and plan._current_cooldown > 0 then
+        plan._current_cooldown = plan._current_cooldown - 1
+      end
+    end
+
     ---@type Action?
     local action
 
     while true do
+      local plan
+
       while not self._action_iter do
-        local plan_index = pick_plan_index(self._rolls, self._plans)
-        local plan = table.remove(self._plans, plan_index)
+        local plan_index = pick_plan_index(self._plans)
+
+        plan = table.remove(self._plans, plan_index)
 
         if not plan then
           -- no plans
@@ -140,6 +154,10 @@ function Ai:_create_component()
         end
 
         plans_attempted[#plans_attempted + 1] = plan
+
+        if plan._current_cooldown and plan._current_cooldown > 0 then
+          goto continue
+        end
 
         local iter_factory = plan:action_iter_factory()
 
@@ -153,11 +171,18 @@ function Ai:_create_component()
         if not self._action_iter then
           error("An AiPlan's action_iter_factory returned nil")
         end
+
+        ::continue::
       end
 
       action = self._action_iter()
 
       if action then
+        if plan and plan._repeat_cooldown then
+          -- new plan selected, update cooldown
+          plan._current_cooldown = plan._repeat_cooldown + 1
+        end
+
         break
       end
 
@@ -166,7 +191,6 @@ function Ai:_create_component()
 
     if action then
       self._entity:queue_action(action)
-      self._rolls = self._rolls + 1
     end
   end
 end
@@ -181,8 +205,7 @@ local Lib = {
 function Lib.new_ai(entity)
   local ai = {
     _entity = entity,
-    _plans = {},
-    _rolls = 0
+    _plans = {}
   }
   setmetatable(ai, Ai)
 
@@ -288,9 +311,8 @@ end
 ---@param min_dist number? starts at 1
 ---@param max_dist number? defaults to the field width
 function Lib.pick_same_row_tile(entity, min_dist, max_dist)
-  local team = entity:team()
   local enemies = Field.find_nearest_characters(entity, function(e)
-    return not e:deleted() and e:team() ~= team
+    return e:hittable() and not e:is_team(entity)
   end)
 
   if #enemies == 0 then

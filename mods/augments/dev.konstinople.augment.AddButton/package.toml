@@ -17,4 +17,8 @@ shape = [
 byproducts = ["BattleNetwork6.Bugs.CustomBug"]
 
 [dependencies]
-augments = ["BattleNetwork6.Bugs.CustomBug", "HubOS.Augments.Hand+"]
+augments = [
+    "BattleNetwork6.Bugs.CustomBug",
+    "HubOS.Augments.Hand+",
+    "HubOS.Augments.HandMax+"
+]

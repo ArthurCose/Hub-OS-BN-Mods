@@ -1,0 +1,15 @@
+[package]
+id = "dev.konstinople.tile_states.EatenArea"
+category = "tile_state"
+name = "Eaten Area"
+preview_texture_path = "preview.png"
+state_name = "EatenArea"
+description = """
+Temporary void panels, lasts 10s.
+
+Prevents AirShoes from crossing using tile reservations.
+"""
+hole = true
+hide_body = true
+hide_frame = true
+max_lifetime = 768

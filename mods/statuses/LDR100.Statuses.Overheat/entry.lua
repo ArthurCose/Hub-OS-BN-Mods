@@ -34,6 +34,64 @@ function status_init(status)
   local red = Color.new(230, 30, 30)
   local black = Color.new(0, 0, 0)
 
+  local time = 32
+  local volcCD = 0
+  local burnCD = 0
+  local flameCD = 0
+  local proc_tile = entity:current_tile()
+
+  local function spawn_fire(user, spawn_tile)
+    if not spawn_tile or spawn_tile:is_edge() then return end
+
+    local fire = Spell.new(Team.Other)
+    fire:set_texture(FIRE_TEXTURE)
+
+    local fire_anim = fire:animation()
+    fire_anim:load(FIRE_ANIM_PATH)
+    fire_anim:set_state("DEFAULT")
+    fire_anim:set_playback(Playback.Loop)
+
+    local props = HitProps.new(5, Hit.Drain | Hit.PierceGround | Hit.PierceInvis | Hit.RetainIntangible, Element.None)
+
+    fire:set_facing(user:facing())
+    fire:set_hit_props(props)
+
+    -- attack on the first frame
+    fire.on_spawn_func = function()
+      fire:attack_tile()
+    end
+
+    local time = 60
+    local hit = false
+    fire.on_update_func = function(self)
+      if TurnGauge.frozen() == true then return end
+      if time % 10 == 0 then self:current_tile():attack_entities(self) end
+      if time <= 0 then self:delete() end
+      time = time - 1
+    end
+
+    fire.on_attack_func = function(self, other)
+      if not hit and burnCD == 0 then
+        local vuln_prop = AuxProp.new()
+            :require_hit_damage(Compare.GE, 100)
+            :require_hit_flags_absent(Hit.Drain)
+            :increase_hit_damage("DAMAGE / 3")
+            :with_callback(function()
+              spawn_pop(user)
+            end)
+            :once()
+        other:add_aux_prop(vuln_prop)
+        burnCD = 150
+        hit = true
+      end
+    end
+
+    Resources.play_audio(F_AUDIO)
+
+    -- spawn the fire
+    Field.spawn(fire, spawn_tile)
+  end
+
   -- handle color
   local component = entity:create_component(Lifetime.ActiveBattle)
   local sprite = entity:sprite()
@@ -50,9 +108,7 @@ function status_init(status)
   anim:apply(head)
   anim:set_playback(Playback.Loop)
 
-  local time = 32
-  local volcCD = 0
-  local burnCD = 0
+
   component.on_update_func = function()
     if entity:remaining_status_time(Hit.Flash) <= 0 and entity:remaining_status_time(Hit.Invincible) <= 0 then
       local progress = math.abs(time % 64 - 32) / 32
@@ -66,11 +122,16 @@ function status_init(status)
     end
 
     if entity:current_tile():state() == TileState.Grass or entity:current_tile():state() == TileState.Brambles then
-      spawn_fire(entity, entity:current_tile())
-      entity:current_tile():set_state(TileState.Normal)
+      if flameCD <= 0 or not proc_tile then
+        proc_tile = entity:current_tile()
+        spawn_fire(entity, entity:current_tile())
+        flameCD = 75
+        entity:current_tile():set_state(TileState.Normal)
+      end
     end
     if volcCD > 0 then volcCD = volcCD - 1 end
     if burnCD > 0 then burnCD = burnCD - 1 end
+    if flameCD > 0 then flameCD = flameCD - 1 end
   end
 
   -- spawn_alert(entity) just so i have it incase I need it
@@ -110,58 +171,6 @@ function status_init(status)
     entity:sprite():remove_node(head)
     entity:remove_defense_rule(defense_rule)
   end
-end
-
-function spawn_fire(user, spawn_tile)
-  if not spawn_tile or spawn_tile:is_edge() then return end
-
-  local fire = Spell.new(Team.Other)
-  fire:set_texture(FIRE_TEXTURE)
-
-  local fire_anim = fire:animation()
-  fire_anim:load(FIRE_ANIM_PATH)
-  fire_anim:set_state("DEFAULT")
-  fire_anim:set_playback(Playback.Loop)
-
-  local props = HitProps.new(5, Hit.Drain | Hit.PierceGround | Hit.PierceInvis, Element.None)
-
-  fire:set_facing(user:facing())
-  fire:set_hit_props(props)
-
-  -- attack on the first frame
-  fire.on_spawn_func = function()
-    fire:attack_tile()
-  end
-
-  local time = 60
-  local hit = false
-  fire.on_update_func = function(self)
-    if TurnGauge.frozen() == true then return end
-    if time % 10 == 0 then self:current_tile():attack_entities(self) end
-    if time <= 0 then self:delete() end
-    time = time - 1
-  end
-
-  fire.on_attack_func = function(self, other)
-    if not hit and burnCD == 0 then
-      local vuln_prop = AuxProp.new()
-        :require_hit_damage(Compare.GE, 100)
-        :require_hit_flags_absent(Hit.Drain)
-        :increase_hit_damage("DAMAGE / 3")
-        :with_callback(function()
-          spawn_pop(user)
-        end)
-        :once()
-      other:add_aux_prop(vuln_prop)
-      burnCD = 150
-      hit = true
-    end
-  end
-
-  Resources.play_audio(F_AUDIO)
-
-  -- spawn the fire
-  Field.spawn(fire, spawn_tile)
 end
 
 function create_artifact(user)

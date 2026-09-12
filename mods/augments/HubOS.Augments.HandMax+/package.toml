@@ -1,0 +1,6 @@
+[package]
+category = "augment"
+id = "HubOS.Augments.HandMax+"
+name = "Hidden HandMax+"
+description = "A HandMax+1 Boost not tied to any system."
+max_hand_size_boost = 1

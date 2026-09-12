@@ -1,7 +1,6 @@
 ---@type BattleNetwork.Emotions
 local EmotionsLib = require("BattleNetwork.Emotions")
-local ICON_TEXTURE = Resources.load_texture("supp_up.png")
-local ICON_ANIM = "supp_up.animation"
+
 
 function player_init(player)
     player:set_height(40)
@@ -13,7 +12,11 @@ function player_init(player)
     --- emotions
     EmotionsLib.implement_supported_full(player)
 
-    local MINI_TEXTURE = Resources.load_texture("mini.png")
+    local ICON_TEXTURE = Resources.load_texture("misc/supp_up.png")
+    local ICON_ANIM = "misc/supp_up.animation"
+    local MINI_TEXTURE = Resources.load_texture("misc/mini.png")
+    local MINI_ANIM = "misc/mini.animation"
+    local norm_cs = require("misc/cann.lua")
     local rng = 0
     local special = 0
 
@@ -49,8 +52,7 @@ function player_init(player)
     local function create_projectile(player, tile)
         local spell = Spell.new(player:team())
         spell:set_facing(player:facing())
-        spell:set_hit_props(HitProps.new(math.ceil(player:attack_level() * 1.5), Hit.NoCounter, Element.None,
-            player:context()))
+        spell:set_hit_props(HitProps.new(player:attack_level(), Hit.NoCounter, Element.None, player:context()))
         spell:set_texture(MINI_TEXTURE)
 
         -- Use layering to draw on top of enemies
@@ -60,7 +62,7 @@ function player_init(player)
         -- obtain and set up the animatino so it knows how to draw
         -- instead of just using the entire sprite sheet
         local animation = spell:animation()
-        animation:load("mini.animation")
+        animation:load(MINI_ANIM)
         animation:set_state("DEFAULT")
 
         local origin = player:sprite():origin()
@@ -93,6 +95,10 @@ function player_init(player)
             spell:delete()
         end
 
+        spell.on_delete_func = function(self)
+            self:erase()
+        end
+
         Field.spawn(spell, tile)
     end
 
@@ -113,9 +119,13 @@ function player_init(player)
     end
 
     player.charged_attack_func = function()
-        local card_props = CardProperties.from_package("LDR100.card.plyr.23.NormCann")
-        card_props.damage = 65 + math.min(5, player:attack_level()) * 15
-        return Action.from_card(player, card_props)
+        local hit_props = HitProps.new(
+            65 + math.min(5, player:attack_level()) * 15,
+            Hit.Flinch | Hit.Flash,
+            Element.None,
+            player:context()
+        )
+        return norm_cs(player, hit_props)
     end
 
     -- Special Once per turn summon a random support

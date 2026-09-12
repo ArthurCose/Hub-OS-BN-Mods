@@ -94,25 +94,6 @@ function Lib.MobMoveAction.new(user, size_prefix, target_tile_callback)
     local action = Action.new(user)
     action:set_lockout(ActionLockout.new_sequence())
 
-    local step = action:create_step()
-    local start_poof
-
-    if not target_tile_callback then
-        -- default implementation
-        target_tile_callback = function()
-            local current_tile = user:current_tile()
-            local valid_tiles = Field.find_tiles(function(tile)
-                return user:can_move_to(tile) and tile ~= current_tile
-            end)
-
-            if #valid_tiles == 0 then
-                return nil
-            end
-
-            return valid_tiles[math.random(#valid_tiles)]
-        end
-    end
-
     local cancelled = false
 
     action.on_action_end_func = function()
@@ -121,11 +102,39 @@ function Lib.MobMoveAction.new(user, size_prefix, target_tile_callback)
 
     action.on_execute_func = function()
         if Living.from(user) and user:is_immobile() then
-            step:complete_step()
             return
         end
 
-        start_poof = Lib.MobMove.new(size_prefix .. "_START")
+        if not target_tile_callback then
+            -- default implementation
+            target_tile_callback = function()
+                local current_tile = user:current_tile()
+                local valid_tiles = Field.find_tiles(function(tile)
+                    return user:can_move_to(tile) and tile ~= current_tile
+                end)
+
+                if #valid_tiles == 0 then
+                    return nil
+                end
+
+                return valid_tiles[math.random(#valid_tiles)]
+            end
+        end
+
+        -- resolve and reserve tile
+        local tile, facing = target_tile_callback()
+
+        if tile then
+            tile:reserve_for(user)
+
+            action:on_end(function()
+                tile:remove_reservation_for(user)
+            end)
+        end
+
+        -- create step and poof artifacts
+        local step = action:create_step()
+        local start_poof = Lib.MobMove.new(size_prefix .. "_START")
 
         -- setup final poof early to keep animations in sync
         local end_poof = Lib.MobMove.new(size_prefix .. "_END")
@@ -156,8 +165,6 @@ function Lib.MobMoveAction.new(user, size_prefix, target_tile_callback)
             step:complete_step()
             end_poof_anim:resume()
             end_poof_sprite:set_visible(true)
-
-            local tile, facing = target_tile_callback()
 
             if tile and tile ~= start_tile and user:can_move_to(tile) and (not Living.from(user) or not user:is_immobile()) then
                 tile:add_entity(user)

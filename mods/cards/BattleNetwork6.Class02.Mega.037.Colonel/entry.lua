@@ -75,44 +75,44 @@ local function spawn_slash(team, facing, hit_props, tile, state)
 end
 
 local function make_cube(user)
-    Resources.play_audio(SPAWN_SFX)
+	Resources.play_audio(SPAWN_SFX)
 
-    local cube = RockCube:create_obstacle()
-    cube:set_owner(user:team())
-    cube:set_facing(user:facing())
+	local cube = RockCube:create_obstacle()
+	cube:set_owner(user:team())
+	cube:set_facing(user:facing())
 
-    local anim = cube:animation()
-    anim:set_state("SPAWN")
-    anim:apply(cube:sprite())
-    anim:on_complete(function()
-        local tile = cube:current_tile()
-        if tile:is_walkable() then
-            anim:set_state("ROCK")
-            anim:apply(cube:sprite())
-            anim:set_playback(Playback.Loop)
-        else
-            cube:delete()
-        end
-    end)
+	local anim = cube:animation()
+	anim:set_state("SPAWN")
+	anim:apply(cube:sprite())
+	anim:on_complete(function()
+		local tile = cube:current_tile()
+		if tile:is_walkable() then
+			anim:set_state("ROCK")
+			anim:apply(cube:sprite())
+			anim:set_playback(Playback.Loop)
+		else
+			cube:delete()
+		end
+	end)
 
-    return cube
+	return cube
 end
 
 ---@param user Entity
 local function spawn_cubes(user)
-    local amount_of_cubes = 2
+	local amount_of_cubes = 2
 
-    --gets all enemy tiles
-    local enemy_tiles = Field.find_tiles(function(tile)
-        return not user:is_team(tile:team()) and tile:is_walkable()
-    end)
+	--gets all enemy tiles
+	local enemy_tiles = Field.find_tiles(function(tile)
+		return not user:is_team(tile:team()) and tile:is_walkable() and not tile:is_reserved()
+	end)
 
-    for _ = 1, math.min(#enemy_tiles, amount_of_cubes) do
-        local tile = table.remove(enemy_tiles, math.random(#enemy_tiles))
-        local cube = make_cube(user)
+	for _ = 1, math.min(#enemy_tiles, amount_of_cubes) do
+		local tile = table.remove(enemy_tiles, math.random(#enemy_tiles))
+		local cube = make_cube(user)
 
-        Field.spawn(cube, tile)
-    end
+		Field.spawn(cube, tile)
+	end
 end
 
 ---@param user Entity
@@ -216,11 +216,11 @@ function card_init(user, props)
 							spawn_slash(team, facing, hit_props, tile, "SLASH_Z")
 						end
 						navi_animation:on_complete(function()
-						    navi_animation:set_state("INTRO")
-						    navi_animation:on_frame(4, function()
-						      spawn_cubes(user)
-						    end)
-					    end)
+							navi_animation:set_state("INTRO")
+							navi_animation:on_frame(4, function()
+								spawn_cubes(user)
+							end)
+						end)
 					end)
 				end)
 			end)

@@ -1,0 +1,8 @@
+animation state="ON"
+frame duration="0.05" x="0" y="0" w="23" h="24"  originx="-3" originy="-1"
+
+animation state="USED"
+frame duration="0.05" x="0" y="24" w="23" h="24" originx="-3" originy="-1"
+
+animation state="OFF"
+frame duration="0.05" x="0" y="48" w="23" h="24" originx="-3" originy="-1"

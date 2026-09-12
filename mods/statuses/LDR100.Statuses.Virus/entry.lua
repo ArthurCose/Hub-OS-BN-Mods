@@ -31,7 +31,7 @@ function status_init(status)
   local popupCD = 0
   local timer = 0
   local mini_time = 0
-  local flash_armr = nil
+  local active = false
 
   local purp = Color.new(170, 90, 170)
   local black = Color.new(0, 0, 0)
@@ -76,15 +76,17 @@ function status_init(status)
       -- Check the amount gain and if its 10 or more
       check = entity:health() - vHealth
       if check >= 10 then
-        -- Find 60% of the difference
-        diff = diff + math.floor(check * 0.6)
+        -- Find 50% of the difference
+        diff = diff + math.floor(check * 0.5)
         -- Increase duration by amount x2 since it takes hp every 2 frames
         status:set_remaining_time(entity:remaining_status_time(Hit.VirusLDR) + diff*2)
+        entity:apply_status(Hit.Silence, math.max(60, diff))
       else
         mini = mini + check
         mini_time = 120
         status:set_remaining_time(entity:remaining_status_time(Hit.VirusLDR) + check)
       end
+      entity:current_tile():set_state(TileState.TShadow)
       vHealth = entity:health()
     end
     
@@ -95,32 +97,16 @@ function status_init(status)
         entity:set_health(math.max(1, entity:health() - 1))
         diff = diff - 1
         timer = 0
-        if not flash_armr then
-          flash_armr = AuxProp.new():declare_immunity(Hit.Flash)
-          entity:add_aux_prop(flash_armr)
-        end
       end
     end
 
     if mini > 0 then
       if mini_time > 0 then mini_time = mini_time - 1 end
       if mini_time <= 0 then
-        entity:set_health(math.max(1, entity:health() - math.floor(mini*0.6)))
+        entity:set_health(math.max(1, entity:health() - math.floor(mini*0.5)))
+        entity:apply_status(Hit.Root, 45)
         mini = 0
       end
-      if not flash_armr then
-        flash_armr = AuxProp.new():declare_immunity(Hit.Flash)
-        entity:add_aux_prop(flash_armr)
-      end
-    end
-    if mini > 0 or diff > 0 then 
-      active = true
-    else
-      active = false
-    end
-    if not active and flash_armr then
-      entity:remove_aux_prop(flash_armr)
-      flash_armr = nil
     end
 
     -- Update vHealth every frame
@@ -143,7 +129,7 @@ function status_init(status)
         diff = diff + math.max(5, hit_props.damage//5)
       end
       -- Max duration of the status can still be 2 turns
-      status:set_remaining_time(math.max(1024, entity:remaining_status_time(Hit.VirusLDR) + 256))
+      status:set_remaining_time(math.min(1024, entity:remaining_status_time(Hit.VirusLDR) + 256))
     end
 
     return hit_props
@@ -154,8 +140,5 @@ function status_init(status)
     component:eject()
     entity:remove_defense_rule(defense_rule)
     entity:sprite():remove_node(head)
-    if flash_armr then
-      entity:remove_aux_prop(flash_armr)
-    end
   end
 end
