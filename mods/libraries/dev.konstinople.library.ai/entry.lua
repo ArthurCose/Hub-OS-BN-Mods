@@ -128,15 +128,6 @@ function Ai:_create_component()
       plans_attempted[i] = nil
     end
 
-    -- update plan cooldowns
-    for i = 1, #self._plans do
-      local plan = self._plans[i]
-
-      if plan._current_cooldown and plan._current_cooldown > 0 then
-        plan._current_cooldown = plan._current_cooldown - 1
-      end
-    end
-
     ---@type Action?
     local action
 
@@ -178,9 +169,28 @@ function Ai:_create_component()
       action = self._action_iter()
 
       if action then
-        if plan and plan._repeat_cooldown then
-          -- new plan selected, update cooldown
-          plan._current_cooldown = plan._repeat_cooldown + 1
+        if plan then
+          -- new plan selected
+
+          -- update plan cooldowns
+          for i = 1, #self._plans do
+            local p = self._plans[i]
+
+            if p._current_cooldown and p._current_cooldown > 0 then
+              p._current_cooldown = p._current_cooldown - 1
+            end
+          end
+
+          for i = 1, #plans_attempted do
+            local p = plans_attempted[i]
+
+            if p._current_cooldown and p._current_cooldown > 0 then
+              p._current_cooldown = p._current_cooldown - 1
+            end
+          end
+
+          -- update cooldown for the selected plan
+          plan._current_cooldown = plan._repeat_cooldown
         end
 
         break

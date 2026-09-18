@@ -34,7 +34,7 @@ animation state="GIGA_TIMEBOMB_IDLE"
 frame x="1" y="37" w="32" h="34" originx="16" originy="29" duration="0.0170"
 point label="countdown" x="12" y="17"
 
-animation state="DUD_TIME_BOMB"
+animation state="TIMEBOMB_DUD"
 frame x="1" y="73" w="28" h="31" originx="14" originy="27" duration="0.067"
 frame x="31" y="73" w="28" h="31" originx="14" originy="27" duration="0.067"
 frame x="61" y="73" w="28" h="31" originx="14" originy="27" duration="0.033"
@@ -45,3 +45,15 @@ frame x="91" y="73" w="8" h="8" duration="1"
 frame x="101" y="73" w="8" h="8" duration="1"
 frame x="111" y="73" w="8" h="8" duration="1"
 frame x="121" y="73" w="8" h="8" duration="0.5"
+
+animation state="3"
+frame x="91" y="73" w="8" h="8"
+
+animation state="2"
+frame x="101" y="73" w="8" h="8"
+
+animation state="1"
+frame x="111" y="73" w="8" h="8"
+
+animation state="0"
+frame x="121" y="73" w="8" h="8"

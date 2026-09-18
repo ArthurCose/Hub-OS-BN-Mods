@@ -1,0 +1,15 @@
+[package]
+category = "encounter"
+id = "BattleNetwork5.Handi"
+name = "Handi"
+preview_texture_path = "preview.png"
+
+[defines]
+characters = [
+  { id = "BattleNetwork5.Handi.Enemy", path = "handi" },
+  { id = "BattleNetwork5.Hando.Enemy", path = "hando" },
+  { id = "BattleNetwork5.Handum.Enemy", path = "handum" },
+]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]

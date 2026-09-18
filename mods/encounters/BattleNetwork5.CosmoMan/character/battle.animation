@@ -1,0 +1,122 @@
+animation state="CHARACTER_IDLE"
+frame x="84" y="162" w="40" h="67" originx="22" originy="62" duration="0.233"
+frame x="126" y="162" w="40" h="67" originx="22" originy="62" duration="0.2"
+frame x="168" y="162" w="40" h="67" originx="22" originy="62" duration="0.233"
+frame x="126" y="162" w="40" h="67" originx="22" originy="62" duration="0.2"
+
+animation state="CHARACTER_HIT"
+frame x="113" y="93" w="56" h="61" originx="28" originy="56" duration="0.067"
+frame x="113" y="93" w="56" h="61" originx="30" originy="56" duration="0.033"
+frame x="113" y="93" w="56" h="61" originx="31" originy="56" duration="0.05"
+frame x="113" y="93" w="56" h="61" originx="30" originy="56" duration="0.05"
+
+animation state="CHARACTER_MOVE"
+frame x="84" y="162" w="40" h="67" originx="22" originy="62" duration="0.016"
+frame x="84" y="162" w="40" h="67" originx="22" originy="62" duration="0.016"
+frame x="43" y="162" w="39" h="71" originx="21" originy="66" duration="0.016"
+frame x="43" y="162" w="39" h="71" originx="21" originy="66" duration="0.016"
+
+animation state="CHARACTER_GUARD"
+frame x="1" y="93" w="54" h="67" originx="24" originy="62" duration="0.233"
+frame x="57" y="93" w="54" h="67" originx="24" originy="62" duration="0.2"
+
+animation state="TOSS_RING"
+frame x="222" y="1" w="49" h="63" originx="24" originy="58" duration="5f"
+frame x="222" y="66" w="49" h="63" originx="24" originy="58" duration="5f"
+frame x="117" y="1" w="55" h="67" originx="16" originy="62" duration="2f"
+frame x="117" y="1" w="55" h="67" originx="16" originy="62" duration="1f"
+frame x="174" y="78" w="40" h="77" originx="15" originy="72" duration="3f"
+frame x="1" y="162" w="40" h="76" originx="15" originy="71" duration="10f"
+frame x="1" y="162" w="40" h="76" originx="15" originy="71" duration="13f"
+
+animation state="COSMO_PLANET_START"
+frame x="84" y="162" w="40" h="67" originx="22" originy="62" duration="1f"
+frame x="210" y="162" w="40" h="67" originx="22" originy="62" duration="9f"
+
+animation state="COSMO_PLANET_DOUBLE"
+frame x="210" y="162" w="40" h="67" originx="22" originy="62" duration="1f"
+frame x="174" y="1" w="46" h="75" originx="24" originy="65" duration="10f"
+frame x="1" y="1" w="56" h="90" originx="30" originy="71" duration="1f"
+
+animation state="COSMO_PLANET_LOOP"
+frame x="1" y="1" w="56" h="90" originx="30" originy="46" duration="0.25"
+frame x="59" y="1" w="56" h="90" originx="30" originy="46" duration="0.25"
+
+animation state="METEOR"
+frame x="306" y="25" w="39" h="40" originx="27" originy="35" duration="0.033"
+
+animation state="PLANET_SPAWN"
+frame x="378" y="147" w="20" h="20" originx="10" originy="10" duration="0.05"
+frame x="306" y="197" w="31" h="30" originx="16" originy="15" duration="0.05"
+
+animation state="PLANET_RINGED"
+frame x="273" y="83" w="31" h="74" originx="15" originy="37" duration="0.133"
+frame x="273" y="1" w="31" h="80" originx="15" originy="40" duration="0.133"
+frame x="273" y="159" w="31" h="74" originx="15" originy="37" duration="0.133"
+frame x="273" y="1" w="31" h="80" originx="15" originy="40" duration="0.133"
+
+animation state="PLANET"
+frame x="339" y="197" w="31" h="30" originx="15" originy="15" duration="0.4"
+frame x="306" y="229" w="31" h="30" originx="15" originy="15" duration="0.133"
+
+animation state="RING"
+frame x="347" y="25" w="40" h="28" originx="20" originy="15" duration="0.033"
+
+animation state="RING_WOBBLE"
+frame x="347" y="25" w="40" h="28" originx="20" originy="15" duration="0.1"
+frame x="306" y="117" w="40" h="28" originx="20" originy="14" duration="0.1"
+frame x="347" y="25" w="40" h="28" originx="20" originy="15" flipx="1" duration="0.1"
+frame x="306" y="117" w="40" h="28" originx="20" originy="14" duration="0.1"
+
+animation state="SMALL_PLANET_SPAWN"
+frame x="347" y="55" w="10" h="10" originx="5" originy="5" duration="0.033"
+frame x="378" y="147" w="20" h="20" originx="10" originy="10" duration="0.033"
+
+animation state="SMALL_PLANET_RINGED"
+frame x="372" y="197" w="22" h="28" originx="11" originy="14" duration="0.1"
+frame x="25" y="288" w="22" h="32" originx="11" originy="16" duration="0.1"
+frame x="339" y="229" w="22" h="28" originx="11" originy="14" duration="0.1"
+frame x="25" y="288" w="22" h="32" originx="11" originy="16" duration="0.1"
+
+animation state="SMALL_PLANET"
+frame x="306" y="261" w="22" h="20" originx="11" originy="10" duration="0.3"
+frame x="330" y="261" w="22" h="20" originx="11" originy="10" duration="0.1"
+
+animation state="COSMO_GATE_OPEN"
+frame x="348" y="117" w="48" h="18" originx="24" originy="9" duration="0.05"
+frame x="306" y="1" w="92" h="22" originx="46" originy="11" duration="0.05"
+frame x="1" y="240" w="112" h="22" originx="56" originy="11" duration="0.05"
+frame x="115" y="240" w="112" h="22" originx="56" originy="11" duration="0.017"
+
+animation state="COSMO_GATE_LOOP"
+frame x="115" y="240" w="112" h="22" originx="56" originy="11" duration="0.167"
+frame x="1" y="264" w="110" h="22" originx="55" originy="11" duration="0.15"
+frame x="113" y="264" w="108" h="22" originx="54" originy="11" duration="0.167"
+frame x="1" y="264" w="110" h="22" originx="55" originy="11" duration="0.15"
+
+# unused
+animation state="COSMO_GATE_SHIELD_SPAWN"
+frame x="363" y="229" w="24" h="20" originx="12" originy="14" duration="0.05"
+frame x="1" y="288" w="22" h="40" originx="10" originy="20" duration="0.05"
+frame x="360" y="67" w="22" h="48" originx="10" originy="24" duration="0.05"
+frame x="306" y="147" w="22" h="48" originx="10" originy="24" duration="0.017"
+
+# unused
+animation state="COSMO_GATE_SHIELD_LOOP"
+frame x="306" y="147" w="22" h="48" originx="10" originy="24" duration="0.167"
+frame x="330" y="147" w="22" h="46" originx="10" originy="23" duration="0.15"
+frame x="354" y="147" w="22" h="44" originx="10" originy="22" duration="0.167"
+frame x="330" y="147" w="22" h="46" originx="10" originy="23" duration="0.15"
+
+animation state="COSMO_GATE_SHIELD"
+frame x="306" y="147" w="22" h="48" originx="10" originy="24" duration="0.017"
+frame x="306" y="67" w="26" h="48" originx="10" originy="24" duration="0.05"
+frame x="334" y="67" w="24" h="48" originx="10" originy="24" duration="0.05"
+frame x="360" y="67" w="22" h="48" originx="10" originy="24" duration="0.05"
+frame x="306" y="147" w="22" h="48" originx="10" originy="24" duration="0.017"
+
+# unused
+animation state="COSMO_GATE_SHIELD_CLOSE"
+frame x="306" y="147" w="22" h="48" originx="10" originy="24" duration="0.017"
+frame x="1" y="288" w="22" h="40" originx="10" originy="20" duration="0.05"
+frame x="363" y="229" w="24" h="20" originx="12" originy="14" duration="0.05"
