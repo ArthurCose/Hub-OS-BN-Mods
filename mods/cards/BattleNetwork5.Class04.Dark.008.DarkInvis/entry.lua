@@ -15,8 +15,18 @@ artifact.on_update_func = function()
   end)
 end
 
+local chip_used = {}
+
 ---@param user Entity
 function card_init(user)
+  -- prevent multiple usage in one battle
+  if chip_used[user:id()] then
+    return
+  end
+
+  chip_used[user:id()] = true
+
+  -- create the action
   local action = Action.new(user)
 
   action:set_lockout(ActionLockout.new_async(20))
