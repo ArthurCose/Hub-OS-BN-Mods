@@ -1,0 +1,5 @@
+animation state="UNSELECTED"
+frame        w="27" h="15" originx="13" originy="7" duration="1f"
+
+animation state="SELECTED"
+frame x="27" w="27" h="15" originx="13" originy="7" duration="1f"

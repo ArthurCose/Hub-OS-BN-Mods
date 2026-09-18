@@ -18,54 +18,60 @@ local RECOVER_SFX = bn_assets.load_audio("recover.ogg")
 ---@param player Entity
 ---@param form PlayerForm
 ---@param base_animation_path string
-return function(player, form, base_animation_path)
+return function(player, form, base_animation_path, beast_table)
   local aqua_charge_aux_prop
   local aqua_heal_aux_prop
 
   shared.implement_form(player, form, {
-    folder_path = _folder_path,
-    base_animation_path = base_animation_path,
-    element = Element.Aqua,
-    charge_timing = { 60, 50, 40, 30, 20 },
-    activate_callback = function()
-      aqua_charge_aux_prop = AuxProp.new()
-          :require_card_primary_element(Element.Aqua)
-          :require_card_time_freeze(false)
-          :require_charged_card()
-          :increase_card_multiplier(1)
-      player:add_aux_prop(aqua_charge_aux_prop)
+      name = "spout",
+      is_beast = false,
+      is_base_beast = false,
+      folder_path = _folder_path,
+      base_animation_path = base_animation_path,
+      element = Element.Aqua,
+      charge_timing = { 60, 50, 40, 30, 20 },
+      activate_callback = function()
+        aqua_charge_aux_prop = AuxProp.new()
+            :require_card_primary_element(Element.Aqua)
+            :require_card_time_freeze(false)
+            :require_charged_card()
+            :increase_card_multiplier(1)
+        player:add_aux_prop(aqua_charge_aux_prop)
 
-      aqua_heal_aux_prop = AuxProp.new()
-          :require_card_primary_element(Element.Aqua)
-          :require_card_time_freeze(false)
-          :require_action(ActionType.Card)
-          :update_context(function(context)
-            player:set_health(player:health() + math.min(player:max_health() * 0.05, 50))
+        aqua_heal_aux_prop = AuxProp.new()
+            :require_card_primary_element(Element.Aqua)
+            :require_card_time_freeze(false)
+            :require_action(ActionType.Card)
+            :update_context(function(context)
+              player:set_health(player:health() + math.min(player:max_health() * 0.05, 50))
 
-            Resources.play_audio(RECOVER_SFX)
+              Resources.play_audio(RECOVER_SFX)
 
-            local artifact = Artifact.new()
-            artifact:set_texture(RECOVER_TEXTURE)
-            artifact:sprite():set_layer(-2)
+              local artifact = Artifact.new()
+              artifact:set_texture(RECOVER_TEXTURE)
+              artifact:sprite():set_layer(-2)
 
-            local artifact_anim = artifact:animation()
-            artifact_anim:load(RECOVER_ANIMATION_PATH)
-            artifact_anim:set_state("DEFAULT")
-            artifact_anim:on_complete(function()
-              artifact:delete()
+              local artifact_anim = artifact:animation()
+              artifact_anim:load(RECOVER_ANIMATION_PATH)
+              artifact_anim:set_state("DEFAULT")
+              artifact_anim:on_complete(function()
+                artifact:delete()
+              end)
+
+              Field.spawn(artifact, player:current_tile())
+
+              return context
             end)
+        player:add_aux_prop(aqua_heal_aux_prop)
+      end,
+      deactivate_callback = function()
+        player:remove_aux_prop(aqua_charge_aux_prop)
+        player:remove_aux_prop(aqua_heal_aux_prop)
+      end
+    },
+    beast_table)
 
-            Field.spawn(artifact, player:current_tile())
-
-            return context
-          end)
-      player:add_aux_prop(aqua_heal_aux_prop)
-    end,
-    deactivate_callback = function()
-      player:remove_aux_prop(aqua_charge_aux_prop)
-      player:remove_aux_prop(aqua_heal_aux_prop)
-    end
-  })
+  form:set_description("Chrg WatrChip: \nAtk x2! Watr \nChip = HP Rcvr")
 
   form:set_mugshot_texture(FORM_MUG)
 
@@ -99,6 +105,16 @@ return function(player, form, base_animation_path)
       local spell = Spell.new(player:team())
       spell:set_facing(player:facing())
 
+      -- avoid hitting yourself in FFA
+      spell:set_hit_props(
+        HitProps.new(
+          0,
+          Hit.None,
+          Element.None,
+          player:context()
+        )
+      )
+
       local hit_props = HitProps.new(
         10 * math.min(5, player:attack_level()) + 20,
         Hit.Flinch | Hit.Flash,
@@ -128,10 +144,7 @@ return function(player, form, base_animation_path)
       end
 
       spell.on_collision_func = function()
-        if spell:deleted() then
-          return
-        end
-
+        if spell:deleted() then return end
         spell:delete()
 
         Resources.play_audio(BUBBLES_SFX)

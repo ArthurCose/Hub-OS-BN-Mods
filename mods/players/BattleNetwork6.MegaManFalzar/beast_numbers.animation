@@ -1,0 +1,32 @@
+animation state="0"
+frame x="8"  w="13" h="16" duration="1f"
+
+animation state="1"
+frame x="25"  w="13" h="16" duration="1f"
+
+animation state="2"
+frame x="42"  w="13" h="16" duration="1f"
+
+animation state="3"
+frame x="59"  w="13" h="16" duration="1f"
+
+animation state="4"
+frame x="76"  w="13" h="16" duration="1f"
+
+animation state="5"
+frame x="93"  w="13" h="16" duration="1f"
+
+animation state="6"
+frame x="110" w="13" h="16" duration="1f"
+
+animation state="7"
+frame x="127" w="13" h="16" duration="1f"
+
+animation state="8"
+frame x="144" w="13" h="16" duration="1f"
+
+animation state="9"
+frame x="161" w="13" h="16" duration="1f"
+
+animation state="NONE"
+frame x="0"   w="1"  h="1"  duration="1f"

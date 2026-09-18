@@ -1,24 +1,34 @@
 [package]
-category = "player"
-id = "BattleNetwork6.MegaManFalzar"
-name = "MegaMan"
-long_name = "Megaman (Falzar)"
+category    = "player"
+#id          = "FalzarTest"
+id          = "BattleNetwork6.MegaManFalzar"
+name        = "MegaMan"
+long_name   = "MegaMan (Falzar)"
+tags        = ["BEAST"]
 description = "So, what should we do now?"
-preview_texture_path = "preview.png"
+health      = 1000
+preview_texture_path     = "preview.png"
 overworld_animation_path = "overworld.animation"
-overworld_texture_path = "overworld.png"
-mugshot_texture_path = "mug.png"
-mugshot_animation_path = "mug.animation"
-health = 1000
-emotions_texture_path = "emotions.png"
-emotions_animation_path = "emotions.animation"
+overworld_texture_path   = "overworld.png"
+mugshot_texture_path     = "mug.png"
+mugshot_animation_path   = "mug.animation"
+emotions_texture_path    = "emotions.png"
+emotions_animation_path  = "emotions.animation"
+
 
 [dependencies]
 libraries = [
+  "dev.konstinople.library.panel_step",
+  "dev.konstinople.library.chip_jump",
+  "BattleNetwork.FormIntro",
   "BattleNetwork.Assets",
   "BattleNetwork.Emotions",
   "BattleNetwork.FallingRock",
   "BattleNetwork.WindGust",
   "dev.konstinople.library.sword"
 ]
-augments = ["HubOS.Augments.IgnoreHoles", "BattleNetwork6.Program01.SuperArmor"]
+augments = [
+  "HubOS.Augments.IgnoreHoles", 
+  "HubOS.Augments.IgnoreNegativeTileEffects",
+  "BattleNetwork6.Program01.SuperArmor"
+]
