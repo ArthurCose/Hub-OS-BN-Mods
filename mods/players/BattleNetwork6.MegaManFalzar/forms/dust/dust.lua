@@ -18,18 +18,12 @@ local PUNCH_SFX = bn_assets.load_audio("golmhit2.ogg")
 
 ---@param player Entity
 ---@param form PlayerForm
----@param base_animation_path string
-return function(player, form, base_animation_path, beast_table)
+return function(player, form)
   shared.implement_form(player, form, {
-      name = "dust",
-      is_beast = false,
-      is_base_beast = false,
-      folder_path = _folder_path,
-      base_animation_path = base_animation_path,
-      element = Element.Break,
-      charge_timing = { 80, 70, 60, 55, 50 }
-    },
-    beast_table)
+    folder_path = _folder_path,
+    element = Element.Break,
+    charge_timing = { 80, 70, 60, 55, 50 }
+  })
 
   form:set_description("CustScrn:Dscrd \nChip.Special: \nSuckIn. B:Fire!")
 

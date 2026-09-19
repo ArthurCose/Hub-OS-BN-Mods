@@ -1,15 +1,58 @@
 local bn_assets = require("BattleNetwork.Assets")
-local beast_claw = require("./base_beast/beast_claw.lua")
+local BaseBeast = require("base_beast/base_beast.lua")
 local FormIntroLib = require("BattleNetwork.FormIntro")
 
 local HIT_TEXTURE = bn_assets.load_texture("bn6_hit_effects.png")
 local HIT_ANIMATION_PATH = bn_assets.fetch_animation_path("bn6_hit_effects.animation")
 
+local BASE_BEAST_TEXTURE = Resources.load_texture("base_beast/battle.png")
+local BASE_BEAST_ANIM_PATH = _folder_path .. "base_beast/battle.animation"
+local BASE_BEAST_EMOTIONS_TEXTURE = Resources.load_texture("base_beast/emotions.png")
+local BASE_BEAST_EMOTIONS_ANIM_PATH = _folder_path .. "base_beast/emotions.animation"
+
 local Shared = {}
 
----@class _BattleNetwork6.FalzarMegaman.FormConfig
+---@class _BattleNetwork6.MegaManFalzar.SharedState
 ---@field base_animation_path string
+---@field beastout_active boolean
+---@field beastout_cleanup fun()?
+---@field base_beast_form PlayerForm?
+---@field beast_out_map table<PlayerForm, PlayerForm> Base form -> Beast out form
+---@field beast_in_map table<PlayerForm, PlayerForm> Beast out form -> Base form
+---@field selected_form PlayerForm? Form being selected/staged in CustScreen before activation
+---@field active_form PlayerForm? Form in use for deactivating / activating beast out
+
+
+---@type table<EntityId, _BattleNetwork6.MegaManFalzar.SharedState>
+local shared_states = {}
+
+---@param player Entity
+function Shared.build_state(player, base_animation_path)
+  ---@type _BattleNetwork6.MegaManFalzar.SharedState
+  local state = {
+    base_animation_path = base_animation_path,
+    beastout_active = false,
+    beast_out_map = {},
+    beast_in_map = {},
+    props_enabled = false,
+    button_pressed = false,
+    button_anim = 0,
+  }
+  shared_states[player:id()] = state
+
+  return state
+end
+
+---@param player Entity
+function Shared.get_state(player)
+  return shared_states[player:id()]
+end
+
+---@class _BattleNetwork6.FalzarMegaman.FormConfig
+---@field is_beast boolean
 ---@field folder_path string
+---@field emotions_folder_path string?
+---@field intro_sfx string?
 ---@field element Element
 ---@field charge_timing number[]
 ---@field activate_callback fun()?
@@ -18,34 +61,36 @@ local Shared = {}
 ---@param player Entity
 ---@param form PlayerForm
 ---@param config _BattleNetwork6.FalzarMegaman.FormConfig
-function Shared.implement_form(player, form, config, beast_table)
+function Shared.implement_form(player, form, config)
+  local shared_state = Shared.get_state(player)
+
   -- form assets
   local form_texture = Resources.load_texture(config.folder_path .. "battle.png")
   local form_animation_path = config.folder_path .. "battle.animation"
-  local form_emotions_texture = Resources.load_texture(config.folder_path .. "emotions.png")
-  local form_emotions_animation_path = config.folder_path .. "emotions.animation"
+  local emotions_folder_path = config.emotions_folder_path or config.folder_path
+  local form_emotions_texture = Resources.load_texture(emotions_folder_path .. "emotions.png")
+  local form_emotions_animation_path = emotions_folder_path .. "emotions.animation"
 
   -- resolve base assets to restore on deactivate
   -- however, base_beast assets will be applied instead if beastout is still active
   local base_element = player:element()
   local base_texture = player:texture()
-  local base_animation_path = config.base_animation_path
+  local base_animation_path = shared_state.base_animation_path
   local base_emotions_texture = player:emotions_texture()
   local base_emotions_animation_path = player:emotions_animation_path()
-
-  local base_beast_texture = Resources.load_texture("./base_beast/battle.png")
-  local base_beast_animation_path = "./base_beast/battle.animation"
-  local base_beast_emotions_texture = Resources.load_texture("./base_beast/emotions.png")
-  local base_beast_emotions_animation_path = "./base_beast/emotions.animation"
 
   local decross_auxprop
 
   -- Intro animations for each form. Uses the FormIntro Library
   form.on_intro_func = function()
-    if config.is_beast and not beast_table.beastout_active then
+    if config.is_beast and not shared_state.beastout_active then
       FormIntroLib.animate_beast_out(player)
     else
       FormIntroLib.spawn_vibrating_form(player, form_texture, form_animation_path)
+    end
+
+    if config.intro_sfx then
+      Resources.play_audio(config.intro_sfx)
     end
   end -- Trying to mimc the animations of BN6 as closely as I can
 
@@ -58,7 +103,7 @@ function Shared.implement_form(player, form, config, beast_table)
     prev_emotion = player:emotion()
     prev_emotions_texture = player:emotions_texture()
     prev_emotions_animation_path = player:emotions_animation_path()
-    beast_table.selected_form_name = config.name
+    shared_state.selected_form = form
 
     player:set_emotions_texture(form_emotions_texture)
     player:load_emotions_animation(form_emotions_animation_path)
@@ -66,15 +111,11 @@ function Shared.implement_form(player, form, config, beast_table)
   end
 
   form.on_deselect_func = function()
+    shared_state.selected_form = nil
+
     player:set_emotions_texture(prev_emotions_texture)
     player:load_emotions_animation(prev_emotions_animation_path)
     player:set_emotion(prev_emotion)
-
-    -- For handling button behavior. Button is in base_beast.lua
-    if config.name == "base_beast" then
-      beast_table.button_pressed = false
-      beast_table.button_anim:set_state("UNSELECTED")
-    end
   end
 
   form.on_activate_func = function(self)
@@ -83,16 +124,7 @@ function Shared.implement_form(player, form, config, beast_table)
     player:load_animation(form_animation_path)
 
     -- handling data relevant to BeastOut
-    beast_table.active_form_name = config.name -- Update string of "currently active" form
-    beast_table.active_form = self             -- places current form to deactivate when BeastOut turns are up
-    if config.is_beast then
-      player:set_charge_with_shoot(false)      -- temp sim for feathershoot
-      beast_table.beastout_active = true       -- for proper turn count behavior
-
-      beast_table.button_pressed = true        -- prevents issue with button becoming selectable again
-      beast_table.button_anim:set_state("SELECTED")
-    end
-
+    shared_state.active_form = self -- places current form to deactivate when BeastOut turns are up
 
     -- load emotions again in case we activated outside of card select
     player:set_emotions_texture(form_emotions_texture)
@@ -118,11 +150,9 @@ function Shared.implement_form(player, form, config, beast_table)
 
     if config.activate_callback then config.activate_callback() end
 
-    if config.is_beast and not beast_table.props_enabled then
-      player:add_aux_prop(beast_table.null_plus_30)
-      player:boost_augment("HubOS.Augments.IgnoreHoles", 1)               -- AirShoes
-      player:boost_augment("HubOS.Augments.IgnoreNegativeTileEffects", 1) -- FloatShoes
-      beast_table.props_enabled = true
+    if config.is_beast and not shared_state.beastout_active then
+      shared_state.beastout_active = true
+      shared_state.beastout_cleanup = BaseBeast.override(player)
     end
   end
 
@@ -131,47 +161,40 @@ function Shared.implement_form(player, form, config, beast_table)
     if decross_auxprop then player:remove_aux_prop(decross_auxprop) end -- minor optimization?
     if config.deactivate_callback then config.deactivate_callback() end
 
-    if beast_table.beastout_active then
-      player:set_texture(base_beast_texture)
-      player:load_animation(base_beast_animation_path)
-      player:set_emotions_texture(base_beast_emotions_texture)
-      player:load_emotions_animation(base_beast_emotions_animation_path)
+    if shared_state.beastout_active then
+      player:set_texture(BASE_BEAST_TEXTURE)
+      player:load_animation(BASE_BEAST_ANIM_PATH)
+      player:set_emotions_texture(BASE_BEAST_EMOTIONS_TEXTURE)
+      player:load_emotions_animation(BASE_BEAST_EMOTIONS_ANIM_PATH)
 
-      beast_table.active_form = beast_table.base_beast_form
-      beast_table.active_form_name = "base_beast"
-
-      player.calculate_card_charge_time_func = function(self, card_properties)
-        if not card_properties.time_freeze and card_properties.element == Element.None then
-          return 40 -- only charge nondim null chips for FalzarClaw
-        end
-      end
-
-      player.charged_card_func = function(self, card_properties)
-        card_properties.damage = (player:attack_level() * 10) + 50
-        return beast_claw(player, card_properties)
-      end
+      shared_state.active_form = shared_state.base_beast_form
     else -- i.e., if beastout_active is false
       player:set_texture(base_texture)
       player:load_animation(base_animation_path)
       player:set_emotions_texture(base_emotions_texture)
       player:load_emotions_animation(base_emotions_animation_path)
-      beast_table.active_form = 0 -- back to init value
-      beast_table.active_form_name = "base"
+      shared_state.active_form = nil
 
-      if beast_table.props_enabled then
-        player.calculate_card_charge_time_func = beast_table.base_card_charge_time
-        player.charged_card_func = beast_table.base_card_charge
-        player:set_charge_with_shoot(beast_table.charges_with_shoot)
-        player:boost_augment("HubOS.Augments.IgnoreHoles", -1)
-        player:boost_augment("HubOS.Augments.IgnoreNegativeTileEffects", -1)
-        player:remove_aux_prop(beast_table.null_plus_30)
-        beast_table.props_enabled = false
-      end
+      Shared.cancel_beast_out(player)
     end
   end
 
   form.calculate_charge_time_func = function()
     return config.charge_timing[player:charge_level()] or config.charge_timing[#config.charge_timing]
+  end
+end
+
+---@param player Entity
+function Shared.cancel_beast_out(player)
+  local shared_state = Shared.get_state(player)
+
+  if shared_state.beastout_active then
+    shared_state.beastout_active = false
+
+    if shared_state.beastout_cleanup then
+      shared_state.beastout_cleanup()
+      shared_state.beastout_cleanup = nil
+    end
   end
 end
 

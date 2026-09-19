@@ -12,55 +12,49 @@ local DRILL_SFX = bn_assets.load_audio("drillarm3.ogg")
 
 ---@param player Entity
 ---@param form PlayerForm
----@param base_animation_path string
-return function(player, form, base_animation_path, beast_table)
+return function(player, form)
   local break_boost_aux_prop
   local rock_aux_prop
 
   shared.implement_form(player, form, {
-      name = "grnd",
-      is_beast = false,
-      is_base_beast = false,
-      folder_path = _folder_path,
-      base_animation_path = base_animation_path,
-      element = Element.Break,
-      charge_timing = { 100, 90, 80, 75, 70 },
-      activate_callback = function()
-        break_boost_aux_prop = AuxProp.new()
-            :require_card_primary_element(Element.Break)
-            :require_card_time_freeze(false)
-            :increase_card_damage(10)
-        player:add_aux_prop(break_boost_aux_prop)
+    folder_path = _folder_path,
+    element = Element.Break,
+    charge_timing = { 100, 90, 80, 75, 70 },
+    activate_callback = function()
+      break_boost_aux_prop = AuxProp.new()
+          :require_card_primary_element(Element.Break)
+          :require_card_time_freeze(false)
+          :increase_card_damage(10)
+      player:add_aux_prop(break_boost_aux_prop)
 
-        rock_aux_prop = AuxProp.new()
-            :require_card_primary_element(Element.Break)
-            :require_card_time_freeze(false)
-            :require_charged_card()
-            :require_action(ActionType.Card)
-            :update_context(function(context)
-              local hit_props =
-                  HitProps.new(
-                    20 * math.min(5, player:attack_level()) + 30,
-                    Hit.Flinch,
-                    Element.Break
-                  )
+      rock_aux_prop = AuxProp.new()
+          :require_card_primary_element(Element.Break)
+          :require_card_time_freeze(false)
+          :require_charged_card()
+          :require_action(ActionType.Card)
+          :update_context(function(context)
+            local hit_props =
+                HitProps.new(
+                  20 * math.min(5, player:attack_level()) + 30,
+                  Hit.Flinch,
+                  Element.Break
+                )
 
-              FallingRockLib.spawn_falling_rocks(player:team(), 3, hit_props)
-              Field.shake(3, 40)
+            FallingRockLib.spawn_falling_rocks(player:team(), 3, hit_props)
+            Field.shake(3, 40)
 
-              return context
-            end)
-        player:add_aux_prop(rock_aux_prop)
+            return context
+          end)
+      player:add_aux_prop(rock_aux_prop)
 
-        player:boost_augment("BattleNetwork6.Program01.SuperArmor", 1)
-      end,
-      deactivate_callback = function()
-        player:remove_aux_prop(break_boost_aux_prop)
-        player:remove_aux_prop(rock_aux_prop)
-        player:boost_augment("BattleNetwork6.Program01.SuperArmor", -1)
-      end
-    },
-    beast_table)
+      player:boost_augment("BattleNetwork6.Program01.SuperArmor", 1)
+    end,
+    deactivate_callback = function()
+      player:remove_aux_prop(break_boost_aux_prop)
+      player:remove_aux_prop(rock_aux_prop)
+      player:boost_augment("BattleNetwork6.Program01.SuperArmor", -1)
+    end
+  })
 
   form:set_description("BrkChip Atk+10 \nChrg Brk: Fall \nRck! SuprArmrOn")
 

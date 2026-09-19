@@ -1,7 +1,7 @@
 ---@type BattleNetwork.Assets
 local bn_assets = require("BattleNetwork.Assets")
 local shared = require("../shared")
-local beast_claw = require("../beast_base/beast_claw.lua")
+local beast_claw = require("../base_beast/beast_claw.lua")
 local implement_trash_chute = require("../dust/trash_chute/trash_chute")
 
 local VACUUM_TEXTURE = Resources.load_texture("vacuum.png")
@@ -13,17 +13,14 @@ local BUSTER_PEA_SHOT_SFX = bn_assets.load_audio("buster_pshot.ogg")
 
 ---@param player Entity
 ---@param form PlayerForm
----@param base_animation_path string
-return function(player, form, base_animation_path, beast_table)
+return function(player, form)
   shared.implement_form(player, form, {
-      name = "dust_beast",
-      is_beast = true,
-      folder_path = _folder_path,
-      base_animation_path = base_animation_path,
-      element = Element.Break,
-      charge_timing = { 80, 70, 60, 55, 50 }
-    },
-    beast_table)
+    is_beast = true,
+    folder_path = _folder_path,
+    emotions_folder_path = _folder_path .. "../dust/",
+    element = Element.Break,
+    charge_timing = { 80, 70, 60, 55, 50 }
+  })
 
   implement_trash_chute(player, form)
 

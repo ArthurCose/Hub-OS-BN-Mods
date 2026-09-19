@@ -41,17 +41,14 @@ end
 
 ---@param player Entity
 ---@param form PlayerForm
----@param base_animation_path string
-return function(player, form, base_animation_path, beast_table)
+return function(player, form)
   shared.implement_form(player, form, {
-      name = "tengu_beast",
-      is_beast = true,
-      folder_path = _folder_path,
-      base_animation_path = base_animation_path,
-      element = Element.Wind,
-      charge_timing = { 100, 90, 80, 75, 70 }
-    },
-    beast_table)
+    is_beast = true,
+    folder_path = _folder_path,
+    emotions_folder_path = _folder_path .. "../tengu/",
+    element = Element.Wind,
+    charge_timing = { 100, 90, 80, 75, 70 }
+  })
 
   local special_cooldown = 0
   form.on_update_func = function()

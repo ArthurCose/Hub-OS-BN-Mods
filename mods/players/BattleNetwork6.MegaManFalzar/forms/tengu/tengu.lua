@@ -74,24 +74,18 @@ end
 
 ---@param player Entity
 ---@param form PlayerForm
----@param base_animation_path string
-return function(player, form, base_animation_path, beast_table)
+return function(player, form)
   shared.implement_form(player, form, {
-      name = "tengu",
-      is_beast = false,
-      is_base_beast = false,
-      folder_path = _folder_path,
-      base_animation_path = base_animation_path,
-      element = Element.Wind,
-      charge_timing = { 100, 90, 80, 75, 70 },
-      activate_callback = function()
-        player:boost_augment("HubOS.Augments.IgnoreHoles", 1)
-      end,
-      deactivate_callback = function()
-        player:boost_augment("HubOS.Augments.IgnoreHoles", -1)
-      end
-    },
-    beast_table)
+    folder_path = _folder_path,
+    element = Element.Wind,
+    charge_timing = { 100, 90, 80, 75, 70 },
+    activate_callback = function()
+      player:boost_augment("HubOS.Augments.IgnoreHoles", 1)
+    end,
+    deactivate_callback = function()
+      player:boost_augment("HubOS.Augments.IgnoreHoles", -1)
+    end
+  })
 
   form:set_description("WindChip Atk \n+10!AirShsOn!\n Special:SuckIn")
 

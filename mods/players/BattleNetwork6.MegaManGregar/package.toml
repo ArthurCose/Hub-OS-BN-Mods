@@ -3,7 +3,7 @@ category = "player"
 id = "BattleNetwork6.MegaManGregar"
 past_ids = ["BattleNetwork6.MegaMan"]
 name = "MegaMan"
-long_name = "Megaman (Gregar)"
+long_name = "MegaMan (Gregar)"
 description = "So, what should we do now?"
 preview_texture_path = "preview.png"
 overworld_animation_path = "overworld.animation"
@@ -13,6 +13,7 @@ mugshot_animation_path = "mug.animation"
 health = 1000
 emotions_texture_path = "emotions.png"
 emotions_animation_path = "emotions.animation"
+emblem_texture_path = "emblem.png"
 
 [dependencies]
 libraries = ["BattleNetwork.Assets", "BattleNetwork.Emotions"]

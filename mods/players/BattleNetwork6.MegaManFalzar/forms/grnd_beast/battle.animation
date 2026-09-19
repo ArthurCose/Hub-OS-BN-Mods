@@ -127,3 +127,6 @@ frame x="353" y="256" w="62" h="79" originx="38" originy="74" duration="0.05"
 animation state="22"
 frame x="1" y="1" w="108" h="72" originx="26" originy="68" duration="0.05"
 frame x="111" y="1" w="108" h="72" originx="27" originy="68" duration="0.05"
+
+animation state="FEATHER"
+frame x="477" y="175" w="30" h="10" originx="16" originy="5"

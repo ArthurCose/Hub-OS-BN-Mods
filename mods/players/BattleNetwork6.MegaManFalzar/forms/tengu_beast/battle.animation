@@ -67,3 +67,6 @@ frame x="400" y="76" w="20" h="26" originx="2" originy="8" duration="0"
 point label="ENDPOINT" x="20" y="13"
 frame x="400" y="76" w="20" h="26" originx="2" originy="8" duration="0"
 point label="ENDPOINT" x="20" y="13"
+
+animation state="FEATHER"
+frame x="400" y="104" w="30" h="10" originx="16" originy="5"

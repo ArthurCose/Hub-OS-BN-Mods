@@ -1,4 +1,4 @@
 animation state="IDLE"
-frame x="1"   y="1" w="56" h="70" originx="28" originy="35" duration="8f"
-frame x="58"  y="1" w="60" h="70" originx="30" originy="35" duration="8f"
-frame x="119" y="1" w="60" h="70" originx="30" originy="35" duration="8f"
+frame x="1" y="1" w="34" h="34" originx="17" originy="20" duration="8f"
+frame x="37" y="1" w="32" h="32" originx="16" originy="19" duration="8f"
+frame x="1" y="37" w="30" h="30" originx="15" originy="18" duration="8f"

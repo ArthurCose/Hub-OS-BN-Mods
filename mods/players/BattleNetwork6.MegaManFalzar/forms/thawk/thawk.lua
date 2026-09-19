@@ -10,42 +10,36 @@ local SLASH_SFX = bn_assets.load_audio("thawk_swing.ogg")
 
 ---@param player Entity
 ---@param form PlayerForm
----@param base_animation_path string
-return function(player, form, base_animation_path, beast_table)
+return function(player, form)
   local wood_boost_aux_prop, status_guard_aux_prop
 
   shared.implement_form(player, form, {
-      name = "thawk",
-      is_beast = false,
-      is_base_beast = false,
-      folder_path = _folder_path,
-      base_animation_path = base_animation_path,
-      element = Element.Wood,
-      charge_timing = { 120, 110, 100, 95, 90 },
-      activate_callback = function()
-        wood_boost_aux_prop = AuxProp.new()
-            :require_card_primary_element(Element.Wood)
-            :require_card_time_freeze(false)
-            :require_charged_card()
-            :increase_card_multiplier(1)
-        player:add_aux_prop(wood_boost_aux_prop)
+    folder_path = _folder_path,
+    element = Element.Wood,
+    charge_timing = { 120, 110, 100, 95, 90 },
+    activate_callback = function()
+      wood_boost_aux_prop = AuxProp.new()
+          :require_card_primary_element(Element.Wood)
+          :require_card_time_freeze(false)
+          :require_charged_card()
+          :increase_card_multiplier(1)
+      player:add_aux_prop(wood_boost_aux_prop)
 
-        local immunities = Hit.Freeze | Hit.Paralyze | Hit.Blind | Hit.Confuse | Hit.Root
+      local immunities = Hit.Freeze | Hit.Paralyze | Hit.Blind | Hit.Confuse | Hit.Root
 
-        if Hit.Bubble then
-          immunities = immunities | Hit.Bubble
-        end
-
-        status_guard_aux_prop = AuxProp.new()
-            :declare_immunity(immunities)
-        player:add_aux_prop(status_guard_aux_prop)
-      end,
-      deactivate_callback = function()
-        player:remove_aux_prop(wood_boost_aux_prop)
-        player:remove_aux_prop(status_guard_aux_prop)
+      if Hit.Bubble then
+        immunities = immunities | Hit.Bubble
       end
-    },
-    beast_table)
+
+      status_guard_aux_prop = AuxProp.new()
+          :declare_immunity(immunities)
+      player:add_aux_prop(status_guard_aux_prop)
+    end,
+    deactivate_callback = function()
+      player:remove_aux_prop(wood_boost_aux_prop)
+      player:remove_aux_prop(status_guard_aux_prop)
+    end
+  })
 
   form:set_description("Chrg WoodChip:\n Atk x2! Status\n Guard:NoAbnorm")
 

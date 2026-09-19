@@ -1,15 +1,15 @@
 -- BeastClaw for Base Falzar.
-local bn_assets       = require("BattleNetwork.Assets")
-local PanelStepLib    = require("dev.konstinople.library.panel_step")
-local SwordLib        = require("dev.konstinople.library.sword")
+local bn_assets = require("BattleNetwork.Assets")
+local PanelStepLib = require("dev.konstinople.library.panel_step")
+local SwordLib = require("dev.konstinople.library.sword")
 
-local SLASH_TEXTURE   = Resources.load_texture("claw.png")
---local COL_TEXTURE     = bn_assets.load_texture("colonel_slashes.png")
+local SLASH_TEXTURE = Resources.load_texture("claw.png")
+--local COL_TEXTURE= bn_assets.load_texture("colonel_slashes.png")
 local SLASH_ANIM_PATH = "claw.animation"
---local COL_ANIM        = bn_assets.fetch_animation_path("colonel_slashes.animation")
-local AUDIO           = bn_assets.load_audio("sword.ogg") -- temporary
+--local COL_ANIM= bn_assets.fetch_animation_path("colonel_slashes.animation")
+local AUDIO = bn_assets.load_audio("sword.ogg") -- temporary
 
-local sword           = SwordLib.new_sword()
+local sword = SwordLib.new_sword()
 sword:use_hand()
 sword:set_frame_data({ { 1, 2 }, { 2, 2 }, { 3, 2 }, { 4, 1 }, { 4, 1 } })
 

@@ -1,18 +1,21 @@
 ---@type BattleNetwork.Assets
-local bn_assets                 = require("BattleNetwork.Assets")
-local shared                    = require("../shared")
-local beast_claw                = require("beast_claw.lua")
+local bn_assets = require("BattleNetwork.Assets")
+local beast_claw = require("beast_claw.lua")
 
-local BEASTOUT_ICON             = Resources.load_texture("beastout_icon.png")
-local BEASTOUT_BUTTON_PREVIEW   = Resources.load_texture("beastout_preview.png")
-local BEASTOUT_BUTTON_TEXTURE   = Resources.load_texture("beastout_button.png")
+local BEASTOUT_ICON = Resources.load_texture("beastout_icon.png")
+local BEASTOUT_BUTTON_PREVIEW = Resources.load_texture("beastout_preview.png")
+local BEASTOUT_BUTTON_TEXTURE = Resources.load_texture("beastout_button.png")
 local BEASTOUT_BUTTON_ANIMATION = "beastout_button.animation"
 
+local BUTTON_SFX = bn_assets.load_audio("falzar_mid.ogg")
+local INTRO_SFX = bn_assets.load_audio("falzar_high.ogg")
+local FEATHER_SFX = bn_assets.load_audio("feather.ogg")
+
+local BaseBeast = {}
 
 ---@param player Entity
 ---@param form PlayerForm
----@param base_animation_path string
-return function(player, form, base_animation_path, beast_table)
+function BaseBeast.implement_form(player, form)
   -- BeastOut Button
   local beastout_button = player:create_special_button()
   beastout_button:set_texture(BEASTOUT_BUTTON_TEXTURE)
@@ -36,59 +39,314 @@ This form has no elemental weakness, but lasts 3 turns.")
   -- OmniShoes is DONE, in shared.lua
   -- 3-turn limit and emowindow is DONE, in entry.lua
 
-  beast_table.button_anim = beastout_button:animation()
-  beast_table.button_anim:load(BEASTOUT_BUTTON_ANIMATION)
-  beast_table.button_anim:set_state("UNSELECTED") -- unselected button shown first
+  local button_anim = beastout_button:animation()
+  button_anim:load(BEASTOUT_BUTTON_ANIMATION)
+  button_anim:set_state("UNSELECTED")
 
-  beastout_button.use_func = function(self)
-    -- Important to check button hasn't already been pressed
-    -- AND we aren't at the staged_item limit
-    -- Also important to check the staged items are just chips,
-    -- and not another Form!
+  local pressable = true
+  local staged = false
+
+  beastout_button.on_selection_change_func = function()
+    if staged then
+      return
+    end
+
+    -- Make sure there's an open slot for a form
     local staged_items = player:staged_items()
-    local staged_chips = 0
+    local slots_used = 0
+
     for i = 1, #staged_items do
-      local categ = staged_items[i].category
-      if (categ == "deck_card") or (categ == "card") then
-        staged_chips = staged_chips + 1
+      local c = staged_items[i].category
+
+      if c == "form" then
+        slots_used = 5
+        break
+      elseif c ~= "deck_discard" then
+        slots_used = slots_used + 1
       end
     end
-    if not beast_table.button_pressed and staged_chips < 5 then
-      beast_table.button_pressed = true
-      beast_table.button_anim:set_state("SELECTED")
-      player:stage_form(form, BEASTOUT_ICON)
-      --if player:is_local() then Resources.play_audio(sf_server_access) end
+
+    pressable = slots_used < 5
+
+    if pressable then
+      button_anim:set_state("UNSELECTED")
+    else
+      button_anim:set_state("SELECTED")
+    end
+  end
+
+  beastout_button.use_func = function()
+    if not pressable then
+      return false
+    end
+
+    pressable = false
+    staged = true
+    button_anim:set_state("SELECTED")
+
+    if player:is_local() then
+      Resources.play_audio(BUTTON_SFX)
+    end
+
+    player:stage_form(form, BEASTOUT_ICON, function()
+      pressable = true
+      staged = false
+      button_anim:set_state("UNSELECTED")
+    end)
+
+    return true
+  end
+
+  -- require here to fix the circular dependency
+  local Shared = require("../shared")
+  Shared.implement_form(player, form, {
+    is_beast = true,
+    folder_path = _folder_path,
+    intro_sfx = INTRO_SFX,
+    element = Element.None,
+    charge_timing = { 0 }
+  })
+end
+
+local BUSTER_FRAMES = { { 1, 1 }, { 2, 2 }, { 3, 2 }, { 4, 3 } }
+local DIRECTION_INPUTS = {
+  { Input.Held.Left,  Direction.Left },
+  { Input.Held.Right, Direction.Right },
+  { Input.Held.Up,    Direction.Up },
+  { Input.Held.Down,  Direction.Down },
+}
+
+---@param player Entity
+local function movement_check(player)
+  for _, tuple in ipairs(DIRECTION_INPUTS) do
+    if not player:input_has(tuple[1]) then
+      goto continue
+    end
+
+    local tile = player:get_tile(tuple[2], 1)
+
+    if player:can_move_to(tile) then
       return true
     end
-    return false
+
+    ::continue::
   end
 
+  return false
+end
 
-  form.normal_attack_func = function()
-    return Buster.new(player, false, player:attack_level())
+---@param player Entity
+---@param hit_props HitProps
+---@param max_dist number
+---@param tile Tile
+local function spawn_feather(player, hit_props, max_dist, tile)
+  local feather = Spell.new(player:team())
+  feather:set_facing(player:facing())
+  feather:set_hit_props(hit_props)
+  feather:set_texture(player:texture())
+  feather:set_elevation(24)
+
+  local feather_anim = feather:animation()
+  feather_anim:copy_from(player:animation())
+  feather_anim:set_state("FEATHER")
+
+  feather.on_update_func = function()
+    feather:attack_tile()
+
+    if feather:is_moving() then
+      return
+    end
+
+    if max_dist <= 0 then
+      feather:delete()
+      return
+    end
+
+    max_dist = max_dist - 1
+
+    local next_tile = feather:get_tile(feather:facing(), 1)
+
+    if not next_tile then
+      feather:delete()
+    end
+
+    feather:slide(next_tile, 3)
   end
 
-  form:set_charge_with_shoot(false)
-  --form.charged_attack_func = function() return end
+  feather.on_attack_func = function()
+    local particle = bn_assets.HitParticle.new("CHARGED_SHOT")
 
-  form.calculate_card_charge_time_func = function(self, card_properties)
+    local movement_offset = feather:movement_offset()
+    particle:set_offset(
+      movement_offset.x + math.random(-8, 8),
+      movement_offset.y + math.random(-8, 8) - feather:elevation()
+    )
+
+    Field.spawn(particle, feather:current_tile())
+
+    feather:erase()
+  end
+
+  feather.on_delete_func = function()
+    local particle = bn_assets.HitParticle.new("PEASHOT")
+    particle:set_elevation(feather:elevation())
+    Field.spawn(particle, feather:current_tile())
+
+    feather:erase()
+  end
+
+  Field.spawn(feather, tile)
+end
+
+---@param player Entity
+local function create_buster_action(player)
+  local action = Action.new(player)
+  action:set_lockout(ActionLockout.new_sequence())
+
+  local step = action:create_step()
+
+  action.on_execute_func = function()
+    -- buster attachment
+    local buster = action:create_attachment("BUSTER")
+    buster:sprite():set_texture(player:texture())
+
+    local buster_anim = buster:animation()
+    buster_anim:copy_from(player:animation())
+    buster_anim:set_state("BUSTER", BUSTER_FRAMES)
+    buster_anim:set_playback(Playback.Loop)
+
+    -- feather hit props
+    local hit_props = HitProps.new(
+      player:attack_level(),
+      Hit.None,
+      Element.None,
+      player:context()
+    )
+
+    -- animation
+    local animation = player:animation()
+    animation:set_state("CHARACTER_SHOOT", BUSTER_FRAMES)
+    animation:set_playback(Playback.Loop)
+
+    local completed = false
+
+    ---@type Tile[]
+    local side_tiles = {}
+    local odd = false
+    animation:on_frame(1, function()
+      if completed then
+        return
+      end
+
+      local tile_ahead = player:get_tile(player:facing(), 1)
+
+      if tile_ahead then
+        spawn_feather(player, hit_props, math.huge, tile_ahead)
+      end
+
+      odd = not odd
+
+      if odd then
+        return
+      end
+
+      side_tiles[1] = player:get_tile(Direction.Up, 1)
+      side_tiles[2] = player:get_tile(Direction.Down, 1)
+
+      for i = 1, #side_tiles do
+        local tile = side_tiles[i]
+
+        if not tile:is_edge() then
+          spawn_feather(player, hit_props, 2, tile)
+        end
+      end
+    end)
+
+    animation:on_frame(2, function()
+      Resources.play_audio(FEATHER_SFX)
+    end)
+
+    animation:on_complete(function()
+      if not player:input_has(Input.Held.Shoot) or movement_check(player) then
+        step:complete_step()
+        completed = true
+        return
+      end
+    end)
+  end
+
+  return action
+end
+
+---@param player Entity
+function BaseBeast.override(player)
+  local base_height = player:height()
+  local base_charge_position = player:charge_position()
+
+  -- adapt to new visuals
+  player:set_height(55)
+  player:set_charge_position(0, -30)
+
+  -- air + float
+  player:boost_augment("HubOS.Augments.IgnoreHoles", 1)
+  player:boost_augment("HubOS.Augments.IgnoreNegativeTileEffects", 1)
+
+  -- boosts
+  local null_plus_30 = AuxProp.new()
+      :require_card_primary_element(Element.None)
+      :require_card_time_freeze(false)
+      :increase_card_damage(30)
+
+  player:add_aux_prop(null_plus_30)
+
+  -- buster
+  player:set_charge_with_shoot(false)
+
+
+  local buster_component = player:create_component(Lifetime.Local)
+  local previously_acting = false
+  buster_component.on_update_func = function()
+    -- prioritize new movements
+    local should_test_movement = previously_acting
+    previously_acting = player:has_actions()
+
+    if should_test_movement and movement_check(player) then
+      return
+    end
+
+    if player:input_has(Input.Held.Shoot) and not player:has_actions() and not player:is_inactionable() then
+      player:start_context(ActionType.Normal)
+      player:queue_action(create_buster_action(player))
+    end
+  end
+
+  -- chip charge
+  player.calculate_card_charge_time_func = function(self, card_properties)
     if not card_properties.time_freeze and card_properties.element == Element.None then
       return 40 -- only charge nondim null chips for FalzarClaw
     end
   end
 
-  form.charged_card_func = function(self, card_properties)
+  player.charged_card_func = function(self, card_properties)
     card_properties.damage = (player:attack_level() * 10) + 50
     return beast_claw(player, card_properties)
   end
 
-  shared.implement_form(player, form, {
-      name = "base_beast",
-      is_beast = true,
-      folder_path = _folder_path,
-      base_animation_path = base_animation_path,
-      element = Element.None,
-      charge_timing = { 0 }
-    },
-    beast_table)
+  -- cleanup
+  return function()
+    player:set_height(base_height)
+    player:set_charge_position(base_charge_position.x, base_charge_position.y)
+
+    player:boost_augment("HubOS.Augments.IgnoreHoles", -1)
+    player:boost_augment("HubOS.Augments.IgnoreNegativeTileEffects", -1)
+
+    player:set_charge_with_shoot(true)
+
+    player.calculate_card_charge_time_func = nil
+    player.charged_card_func = nil
+
+    buster_component:eject()
+  end
 end
+
+return BaseBeast
