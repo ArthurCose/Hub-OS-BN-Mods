@@ -1,0 +1,8 @@
+animation state="DEFAULT"
+frame y=32 w="43" h="16"
+
+animation state="TIRED"
+frame y=32 w="43" h="16"
+
+animation state="EXHAUSTED"
+frame y=32 w="43" h="16"

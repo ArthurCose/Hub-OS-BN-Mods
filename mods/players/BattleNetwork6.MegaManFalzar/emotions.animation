@@ -9,3 +9,6 @@ frame y="32" w="44" h="16"
 
 animation state="TIRED"
 frame y="48" w="44" h="16"
+
+animation state="EXHAUSTED"
+frame y="64" w="44" h="16"

@@ -9,16 +9,21 @@ local BASE_BEAST_TEXTURE = Resources.load_texture("base_beast/battle.png")
 local BASE_BEAST_ANIM_PATH = _folder_path .. "base_beast/battle.animation"
 local BASE_BEAST_EMOTIONS_TEXTURE = Resources.load_texture("base_beast/emotions.png")
 local BASE_BEAST_EMOTIONS_ANIM_PATH = _folder_path .. "base_beast/emotions.animation"
+local BEAST_OVER_EMOTIONS_ANIM_PATH = _folder_path .. "base_beast/emotions_beast_over.animation"
 
 local Shared = {}
 
 ---@class _BattleNetwork6.MegaManFalzar.SharedState
 ---@field base_animation_path string
+---@field beastouts_remaining number
 ---@field beastout_active boolean
 ---@field beastout_cleanup fun()?
+---@field emotion_override string?
 ---@field base_beast_form PlayerForm?
+---@field beast_over_form PlayerForm?
 ---@field beast_out_map table<PlayerForm, PlayerForm> Base form -> Beast out form
 ---@field beast_in_map table<PlayerForm, PlayerForm> Beast out form -> Base form
+---@field base_forms PlayerForm[]
 ---@field selected_form PlayerForm? Form being selected/staged in CustScreen before activation
 ---@field active_form PlayerForm? Form in use for deactivating / activating beast out
 
@@ -31,14 +36,41 @@ function Shared.build_state(player, base_animation_path)
   ---@type _BattleNetwork6.MegaManFalzar.SharedState
   local state = {
     base_animation_path = base_animation_path,
+    beastouts_remaining = 0,
     beastout_active = false,
     beast_out_map = {},
     beast_in_map = {},
+    base_forms = {},
     props_enabled = false,
     button_pressed = false,
     button_anim = 0,
   }
   shared_states[player:id()] = state
+
+  -- handle emotions
+  local component = player:create_component(Lifetime.Scene)
+
+  component.on_update_func = function()
+    if player:get_augment("BattleNetwork.Evil") then
+      component:eject()
+
+      -- remove form options
+      for _, base_form in ipairs(state.base_forms) do
+        base_form:deactivate()
+      end
+
+      -- cancel current form
+      if state.active_form then
+        state.active_form:deactivate()
+      end
+
+      return
+    end
+
+    if state.emotion_override then
+      player:set_emotion(state.emotion_override)
+    end
+  end
 
   return state
 end
@@ -48,8 +80,22 @@ function Shared.get_state(player)
   return shared_states[player:id()]
 end
 
+---@param player Entity
+---@param form_map [PlayerForm, PlayerForm][] Base Form -> Beast Form
+function Shared.build_beast_out_map(player, form_map)
+  local state = Shared.get_state(player)
+
+  for _, tuple in ipairs(form_map) do
+    local base_form, beast_form = table.unpack(tuple)
+
+    state.beast_out_map[base_form] = beast_form
+    state.beast_out_map[beast_form] = base_form
+    state.base_forms[#state.base_forms + 1] = base_form
+  end
+end
+
 ---@class _BattleNetwork6.FalzarMegaman.FormConfig
----@field is_beast boolean
+---@field is_beast boolean?
 ---@field folder_path string
 ---@field emotions_folder_path string?
 ---@field intro_sfx string?
@@ -106,7 +152,13 @@ function Shared.implement_form(player, form, config)
     shared_state.selected_form = form
 
     player:set_emotions_texture(form_emotions_texture)
-    player:load_emotions_animation(form_emotions_animation_path)
+
+    if form == shared_state.beast_over_form then
+      player:load_emotions_animation(BEAST_OVER_EMOTIONS_ANIM_PATH)
+    else
+      player:load_emotions_animation(form_emotions_animation_path)
+    end
+
     player:set_emotion("DEFAULT")
   end
 
@@ -128,7 +180,13 @@ function Shared.implement_form(player, form, config)
 
     -- load emotions again in case we activated outside of card select
     player:set_emotions_texture(form_emotions_texture)
-    player:load_emotions_animation(form_emotions_animation_path)
+
+    if form == shared_state.beast_over_form then
+      player:load_emotions_animation(BEAST_OVER_EMOTIONS_ANIM_PATH)
+    else
+      player:load_emotions_animation(form_emotions_animation_path)
+    end
+
     player:set_emotion("DEFAULT")
 
     -- handle decross (only if the form has an element other than None, minor optimization?)
@@ -153,6 +211,7 @@ function Shared.implement_form(player, form, config)
     if config.is_beast and not shared_state.beastout_active then
       shared_state.beastout_active = true
       shared_state.beastout_cleanup = BaseBeast.override(player)
+      shared_state.beastouts_remaining = shared_state.beastouts_remaining - 1
     end
   end
 
@@ -188,12 +247,24 @@ end
 function Shared.cancel_beast_out(player)
   local shared_state = Shared.get_state(player)
 
-  if shared_state.beastout_active then
-    shared_state.beastout_active = false
+  if not shared_state.beastout_active then
+    return
+  end
 
-    if shared_state.beastout_cleanup then
-      shared_state.beastout_cleanup()
-      shared_state.beastout_cleanup = nil
+  shared_state.beastout_active = false
+
+  if shared_state.beastout_cleanup then
+    shared_state.beastout_cleanup()
+    shared_state.beastout_cleanup = nil
+  end
+
+  if not shared_state.emotion_override then
+    shared_state.emotion_override = "TIRED"
+  elseif shared_state.emotion_override == "TIRED" then
+    shared_state.emotion_override = "EXHAUSTED"
+
+    for _, base_form in ipairs(shared_state.base_forms) do
+      base_form:deactivate()
     end
   end
 end

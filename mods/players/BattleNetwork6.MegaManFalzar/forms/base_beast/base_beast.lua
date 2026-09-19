@@ -1,5 +1,8 @@
 ---@type BattleNetwork.Assets
 local bn_assets = require("BattleNetwork.Assets")
+---@type dev.konstinople.library.ai
+local Ai = require("dev.konstinople.library.ai")
+local IteratorLib = Ai.IteratorLib
 local beast_claw = require("beast_claw.lua")
 
 local BEASTOUT_ICON = Resources.load_texture("beastout_icon.png")
@@ -12,101 +15,6 @@ local INTRO_SFX = bn_assets.load_audio("falzar_high.ogg")
 local FEATHER_SFX = bn_assets.load_audio("feather.ogg")
 
 local BaseBeast = {}
-
----@param player Entity
----@param form PlayerForm
-function BaseBeast.implement_form(player, form)
-  -- BeastOut Button
-  local beastout_button = player:create_special_button()
-  beastout_button:set_texture(BEASTOUT_BUTTON_TEXTURE)
-  beastout_button:set_preview_texture(BEASTOUT_BUTTON_PREVIEW)
-  beastout_button:set_description("Falzar. \
-MegaMan's Beast form. \
-\
-Buster becomes FeatherShoot, a RapidBuster which \
-spreads feathers that each deal BusterAttack damage. \
-Non-dimming Null chips gain +30 ATK, and can be charged. \
-The charge deals \
-(BusterAttack * 10)+50 and hits twice.\
-The charge changes depending on which Cross MegaMan is adopting.\
-MegaMan also jumps to the nearest foe with any non-dimming chips.\
-Finally, MegaMan gains AirShoes and FloatShoes. \
-This form has no elemental weakness, but lasts 3 turns.")
-  -- Konst will make the FeatherShoot
-  -- NondimNull+30 is DONE, in shared.lua
-  -- Konst is working on a library for BeastJump
-  -- FalzarClaw is DONE
-  -- OmniShoes is DONE, in shared.lua
-  -- 3-turn limit and emowindow is DONE, in entry.lua
-
-  local button_anim = beastout_button:animation()
-  button_anim:load(BEASTOUT_BUTTON_ANIMATION)
-  button_anim:set_state("UNSELECTED")
-
-  local pressable = true
-  local staged = false
-
-  beastout_button.on_selection_change_func = function()
-    if staged then
-      return
-    end
-
-    -- Make sure there's an open slot for a form
-    local staged_items = player:staged_items()
-    local slots_used = 0
-
-    for i = 1, #staged_items do
-      local c = staged_items[i].category
-
-      if c == "form" then
-        slots_used = 5
-        break
-      elseif c ~= "deck_discard" then
-        slots_used = slots_used + 1
-      end
-    end
-
-    pressable = slots_used < 5
-
-    if pressable then
-      button_anim:set_state("UNSELECTED")
-    else
-      button_anim:set_state("SELECTED")
-    end
-  end
-
-  beastout_button.use_func = function()
-    if not pressable then
-      return false
-    end
-
-    pressable = false
-    staged = true
-    button_anim:set_state("SELECTED")
-
-    if player:is_local() then
-      Resources.play_audio(BUTTON_SFX)
-    end
-
-    player:stage_form(form, BEASTOUT_ICON, function()
-      pressable = true
-      staged = false
-      button_anim:set_state("UNSELECTED")
-    end)
-
-    return true
-  end
-
-  -- require here to fix the circular dependency
-  local Shared = require("../shared")
-  Shared.implement_form(player, form, {
-    is_beast = true,
-    folder_path = _folder_path,
-    intro_sfx = INTRO_SFX,
-    element = Element.None,
-    charge_timing = { 0 }
-  })
-end
 
 local BUSTER_FRAMES = { { 1, 1 }, { 2, 2 }, { 3, 2 }, { 4, 3 } }
 local DIRECTION_INPUTS = {
@@ -346,7 +254,199 @@ function BaseBeast.override(player)
     player.charged_card_func = nil
 
     buster_component:eject()
+
+    player:cancel_actions()
+    player:cancel_movement()
   end
+end
+
+---@param player Entity
+local function create_random_movement_factory(player)
+  return function()
+    local tile = Ai.pick_same_team_tile(player)
+
+    if not tile then
+      return
+    end
+
+    tile:reserve_for(player)
+
+    local action = Action.new(player)
+    action:set_lockout(ActionLockout.new_sequence())
+
+    local move_step = action:create_step()
+    move_step.on_update_func = function()
+      if not player:is_moving() then
+        move_step:complete_step()
+      end
+    end
+
+    action.on_execute_func = function()
+      player:queue_default_player_movement(tile)
+    end
+
+    action.on_action_end_func = function()
+      tile:remove_reservation_for(player)
+    end
+
+    return action
+  end
+end
+
+---@param player Entity
+local function beast_over(player)
+  -- become invulnerable
+  local defense_rule = DefenseRule.new(DefensePriority.Last, DefenseOrder.Always)
+  defense_rule.defense_func = function(defense)
+    defense:block_damage()
+  end
+  player:add_defense_rule(defense_rule)
+
+  -- build AI
+  local ai = Ai.new_ai(player)
+
+  local random_movement_factory = create_random_movement_factory(player)
+
+  local plan = ai:create_plan()
+  plan:set_action_iter_factory(function()
+    return IteratorLib.chain(
+      random_movement_factory
+    )
+  end)
+
+  return function()
+    ai:eject()
+    player:remove_defense_rule(defense_rule)
+  end
+end
+
+---@param player Entity
+---@param base_form PlayerForm
+---@param beast_over_form PlayerForm
+function BaseBeast.implement_forms(player, base_form, beast_over_form)
+  -- require here to fix the circular dependency
+  local Shared = require("../shared")
+
+  ---@type _BattleNetwork6.MegaManFalzar.SharedState
+  local shared_state = Shared.get_state(player)
+
+  -- BeastOut Button
+  local beastout_button = player:create_special_button()
+  beastout_button:set_texture(BEASTOUT_BUTTON_TEXTURE)
+  beastout_button:set_preview_texture(BEASTOUT_BUTTON_PREVIEW)
+  beastout_button:set_description("Falzar. \
+MegaMan's Beast form. \
+\
+Buster becomes FeatherShoot, a RapidBuster which \
+spreads feathers that each deal BusterAttack damage. \
+Non-dimming Null chips gain +30 ATK, and can be charged. \
+The charge deals \
+(BusterAttack * 10)+50 and hits twice.\
+The charge changes depending on which Cross MegaMan is adopting.\
+MegaMan also jumps to the nearest foe with any non-dimming chips.\
+Finally, MegaMan gains AirShoes and FloatShoes. \
+This form has no elemental weakness, but lasts 3 turns.")
+
+  local button_anim = beastout_button:animation()
+  button_anim:load(BEASTOUT_BUTTON_ANIMATION)
+
+  local pressable = shared_state.beastouts_remaining > 0
+  local staged = false
+
+  if pressable then
+    button_anim:set_state("UNSELECTED")
+  else
+    button_anim:set_state("SELECTED")
+  end
+
+  beastout_button.on_selection_change_func = function()
+    if staged or shared_state.beastout_active or shared_state.beastouts_remaining <= 0 then
+      return
+    end
+
+    -- Make sure there's an open slot for a form
+    local staged_items = player:staged_items()
+    local slots_used = 0
+
+    for i = 1, #staged_items do
+      local c = staged_items[i].category
+
+      if c == "form" then
+        slots_used = 5
+        break
+      elseif c ~= "deck_discard" then
+        slots_used = slots_used + 1
+      end
+    end
+
+    pressable = slots_used < 5 and not player:get_augment("BattleNetwork.Evil")
+
+    if pressable then
+      button_anim:set_state("UNSELECTED")
+    else
+      button_anim:set_state("SELECTED")
+    end
+  end
+
+  beastout_button.use_func = function()
+    if not pressable then
+      return false
+    end
+
+    pressable = false
+    staged = true
+    button_anim:set_state("SELECTED")
+
+    if player:is_local() then
+      Resources.play_audio(BUTTON_SFX)
+    end
+
+    local form = base_form
+
+    if shared_state.emotion_override == "TIRED" then
+      form = beast_over_form
+    end
+
+    player:stage_form(form, BEASTOUT_ICON, function()
+      pressable = true
+      staged = false
+      button_anim:set_state("UNSELECTED")
+    end)
+
+    return true
+  end
+
+  Shared.implement_form(player, base_form, {
+    is_beast = true,
+    folder_path = _folder_path,
+    intro_sfx = INTRO_SFX,
+    element = Element.None,
+    charge_timing = { 0 },
+    activate_callback = function()
+      staged = false
+    end
+  })
+
+  ---@type fun()?
+  local beast_over_cleanup
+
+  Shared.implement_form(player, beast_over_form, {
+    is_beast = true,
+    folder_path = _folder_path,
+    intro_sfx = INTRO_SFX,
+    element = Element.None,
+    charge_timing = { 0 },
+    activate_callback = function()
+      beast_over_cleanup = beast_over(player)
+      staged = false
+    end,
+    deactivate_callback = function()
+      if beast_over_cleanup then
+        beast_over_cleanup()
+        beast_over_cleanup = nil
+      end
+    end
+  })
 end
 
 return BaseBeast

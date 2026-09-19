@@ -17,6 +17,7 @@ emblem_texture_path = "emblem.png"
 
 [dependencies]
 libraries = [
+  "dev.konstinople.library.ai",
   "dev.konstinople.library.panel_step",
   "dev.konstinople.library.chip_jump",
   "BattleNetwork.FormIntro",

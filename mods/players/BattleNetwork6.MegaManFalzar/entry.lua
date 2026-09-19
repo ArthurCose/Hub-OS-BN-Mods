@@ -70,6 +70,7 @@ function player_init(player)
 
   -- Initializing BeastOut Forms. Require the so-called Fursuit to use
   local base_beast = player:create_hidden_form()  -- IMPLEMENTED
+  local beast_over = player:create_hidden_form()  -- IMPLEMENTED
   local spout_beast = player:create_hidden_form() -- MISSING CHIP CHARGE
   local thawk_beast = player:create_hidden_form() -- MISSING CHIP CHARGE
   local tengu_beast = player:create_hidden_form() -- MISSING CHIP CHARGE
@@ -80,20 +81,20 @@ function player_init(player)
   local window_count = player:emotion_node():create_node()
   window_count:set_offset(31, 0) -- Could probably do this from the .animation file
 
-  -- PvP checker, relevant to BeastOut (similar to Tango check)
-  local find_func = function(entity)
-    return not player:is_team(entity:team()) and not (player:id() == entity:id())
-  end
-
   -- intializing beast out variables on spawn
-  local fursuit              -- Will check for Augments on Turn 1
+  local fursuit -- Will check for Augments on Turn 1
   local beast_limit = 0
-  local beastover_on = false -- NOT FULLY IMPLEMENTED YET
 
   local beast_turns = player:recall("BEASTOUT_COUNTER")
+  local beast_used_last_battle = player:recall("BEASTOUT_USED") ~= nil
   local is_pvp = false
 
   player.on_spawn_func = function()
+    -- handle carried over TIRED + EXHAUSTED emotions
+    if player:emotion() == "TIRED" or player:emotion() == "EXHAUSTED" then
+      player:set_emotion("DEFAULT")
+    end
+
     -- each part of the fursuit grants an extra BeastOut turn
     if player:get_augment("BattleNetwork6.BeastHelm") then beast_limit = beast_limit + 1 end
     if player:get_augment("BattleNetwork6.BeastLegs") then beast_limit = beast_limit + 1 end
@@ -103,21 +104,32 @@ function player_init(player)
     fursuit = beast_limit > 0
 
     if beast_limit > 3 then -- with all the drives, BeastOver becomes available
-      beastover_on = true
+      shared_state.beastouts_remaining = 2
       beast_limit = 3
     end
 
-    is_pvp = #Field.find_players(find_func) > 0
+    -- detect PvP
+    local oppponent_find_func = function(entity)
+      return not player:is_team(entity)
+    end
+
+    is_pvp = #Field.find_players(oppponent_find_func) > 0
 
     if is_pvp then
       -- Allow full beast turns in PVP
       beast_turns = beast_limit
     else
-      -- If we are not in PvP, the turn counter increases by 1 for every PvE battle
-      -- assuming it isn't already at the limit
       beast_turns = beast_turns or beast_limit
-      beast_turns = math.min(beast_turns + 1, beast_limit)
-      player:remember("BEASTOUT_COUNTER", beast_turns)
+
+      -- If we are not in PvP and we didn't use beast out in our last battle,
+      -- the turn counter increases by 1 at the start of each PvE battle
+      if not beast_used_last_battle then
+        beast_turns = math.min(beast_turns + 1, beast_limit)
+        player:remember("BEASTOUT_COUNTER", beast_turns)
+      end
+
+
+      player:forget("BEASTOUT_USED")
     end
 
     --local soul_turn = player:get_augment("BattleNetwork5.NaviCustomizer.Program35.SoulTime1")
@@ -127,31 +139,33 @@ function player_init(player)
       return
     end
 
+    if beast_turns == 0 then
+      shared_state.emotion_override = "TIRED"
+      -- prevent two uses of beast over
+      shared_state.beastouts_remaining = math.min(shared_state.beastouts_remaining, 1)
+    else
+      -- allow at least one beast out
+      shared_state.beastouts_remaining = math.max(shared_state.beastouts_remaining, 1)
+    end
+
     window_count:set_texture(BEASTOUT_NUMBER_TEXTURE) -- display beastout turn counter
 
-    BaseBeast.implement_form(player, base_beast)
+    BaseBeast.implement_forms(player, base_beast, beast_over)
     implement_spout_beast(player, spout_beast)
     implement_thawk_beast(player, thawk_beast)
     implement_tengu_beast(player, tengu_beast)
     implement_grnd_beast(player, grnd_beast)
     implement_dust_beast(player, dust_beast)
     shared_state.base_beast_form = base_beast
+    shared_state.beast_over_form = beast_over
 
-    shared_state.beast_out_map = {
-      [spout_form] = spout_beast,
-      [thawk_form] = thawk_beast,
-      [tengu_form] = tengu_beast,
-      [grnd_form] = grnd_beast,
-      [dust_form] = dust_beast,
-    }
-
-    shared_state.beast_in_map = {
-      [spout_beast] = spout_form,
-      [thawk_beast] = thawk_form,
-      [tengu_beast] = tengu_form,
-      [grnd_beast] = grnd_form,
-      [dust_beast] = dust_form,
-    }
+    Shared.build_beast_out_map(player, {
+      { spout_form, spout_beast },
+      { thawk_form, thawk_beast },
+      { tengu_form, tengu_beast },
+      { grnd_form,  grnd_beast },
+      { dust_form,  dust_beast },
+    })
 
     COUNT_ANIM:set_state(tostring(beast_turns))
     COUNT_ANIM:apply(window_count)
@@ -186,7 +200,7 @@ function player_init(player)
       return
     end
 
-    -- deactivte beast out
+    -- deactivate beast out
     if shared_state.active_form then
       shared_state.active_form:deactivate()
       shared_state.active_form = nil
@@ -204,22 +218,34 @@ function player_init(player)
   -- Function to replace staged forms when relevant (i.e., when BeastOut is active)
   -- May be temporary, might be a cleaner way to go about this
   local form_replacer = function()
+    local staging_beast = true
+
     if shared_state.active_form and shared_state.selected_form == shared_state.base_beast_form then
       -- if Cross active and player stages Beast
-      local beast_form = shared_state.beast_out_map[shared_state.active_form]
-      player:stage_form(beast_form)
+      -- convert form to beast variant, unless we're entering beast over
+      if shared_state.emotion_override ~= "TIRED" then
+        local beast_form = shared_state.beast_out_map[shared_state.active_form]
+        player:stage_form(beast_form)
+      end
     elseif shared_state.beastout_active and shared_state.selected_form then
       -- if BeastOut active and player stages a Cross
       local beast_form = shared_state.beast_out_map[shared_state.selected_form]
       shared_state.selected_form:deactivate()
       player:stage_form(beast_form)
+    else
+      staging_beast = shared_state.selected_form == shared_state.beast_over_form
     end
 
-    if shared_state.selected_form == shared_state.base_beast_form then
+    if staging_beast then
       -- decrement immediately
-      beast_turns = beast_turns - 1
+      beast_turns = math.max(beast_turns - 1, 0)
+
       COUNT_ANIM:set_state(tostring(beast_turns))
       COUNT_ANIM:apply(window_count)
+
+      -- remember beast out being used for the next battle
+      player:remember("BEASTOUT_USED", 1)
+      player:remember("BEASTOUT_COUNTER", beast_turns)
     end
   end
 
