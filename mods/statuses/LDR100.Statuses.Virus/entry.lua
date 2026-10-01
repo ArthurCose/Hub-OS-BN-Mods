@@ -28,10 +28,10 @@ function status_init(status)
   local check = 0
   local diff = 0
   local mini = 0
+  local breakpoint = 100
   local popupCD = 0
   local timer = 0
   local mini_time = 0
-  local active = false
 
   local purp = Color.new(170, 90, 170)
   local black = Color.new(0, 0, 0)
@@ -41,7 +41,7 @@ function status_init(status)
   local sprite = entity:sprite()
   local time = 32
 
-    --Handling the overhead sprite
+  --Handling the overhead sprite
   local head = entity:create_node()
   head:set_texture(TEXTURE)
   head:set_never_flip(true)
@@ -50,8 +50,8 @@ function status_init(status)
   -- recycling animator
   local anim = Animation.new()
   anim:load("icon.animation")
-	anim:set_state("DEFAULT")	
-	anim:set_playback(Playback.Loop)
+  anim:set_state("DEFAULT")
+  anim:set_playback(Playback.Loop)
   anim:apply(head)
 
   component.on_update_func = function()
@@ -75,12 +75,12 @@ function status_init(status)
       end
       -- Check the amount gain and if its 10 or more
       check = entity:health() - vHealth
-      if check >= 10 then
+      if check >= breakpoint then
         -- Find 50% of the difference
         diff = diff + math.floor(check * 0.5)
         -- Increase duration by amount x2 since it takes hp every 2 frames
-        status:set_remaining_time(entity:remaining_status_time(Hit.VirusLDR) + diff*2)
-        entity:apply_status(Hit.Silence, math.max(60, diff))
+        status:set_remaining_time(entity:remaining_status_time(Hit.VirusLDR) + diff * 2)
+        entity:apply_status(Hit.Silence, math.max(15, check // 3))
       else
         mini = mini + check
         mini_time = 120
@@ -89,7 +89,7 @@ function status_init(status)
       entity:current_tile():set_state(TileState.TShadow)
       vHealth = entity:health()
     end
-    
+
     if diff > 0 then
       timer = timer + 1
       if timer >= 2 then
@@ -103,7 +103,7 @@ function status_init(status)
     if mini > 0 then
       if mini_time > 0 then mini_time = mini_time - 1 end
       if mini_time <= 0 then
-        entity:set_health(math.max(1, entity:health() - math.floor(mini*0.5)))
+        entity:set_health(math.max(1, entity:health() - math.floor(mini * 0.5)))
         entity:apply_status(Hit.Root, 45)
         mini = 0
       end
@@ -125,11 +125,11 @@ function status_init(status)
     end
 
     if hit_props.flags & Hit.VirusLDR ~= 0 then
-      if hit_props.damage > 0 then 
-        diff = diff + math.max(5, hit_props.damage//5)
+      if hit_props.damage > 0 then
+        diff = diff + math.max(5, hit_props.damage // 5)
       end
       -- Max duration of the status can still be 2 turns
-      status:set_remaining_time(math.min(1024, entity:remaining_status_time(Hit.VirusLDR) + 256))
+      status:set_remaining_time(math.min(768, entity:remaining_status_time(Hit.VirusLDR) + 256))
     end
 
     return hit_props

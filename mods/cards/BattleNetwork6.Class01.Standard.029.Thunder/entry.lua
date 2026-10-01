@@ -77,7 +77,7 @@ local function get_chase_direction(entity, aggressor_id)
 		local target_coordinates = { x = target_tile:x(), y = target_tile:y() }
 
 		if own_coordinates == target_coordinates then
-			result = direction_table[math.random(1, #direction_table)]
+			result = entity:facing()
 		elseif own_coordinates.x < target_coordinates.x then
 			result = Direction.Right
 		elseif own_coordinates.x > target_coordinates.x then
@@ -88,11 +88,7 @@ local function get_chase_direction(entity, aggressor_id)
 			result = Direction.Up
 		end
 	else
-		result = direction_table[math.random(1, #direction_table)]
-	end
-
-	if own_tile:get_tile(result, 1):is_edge() then
-		result = Direction.reverse(result)
+		result = direction_table[math.random(#direction_table)]
 	end
 
 	return result

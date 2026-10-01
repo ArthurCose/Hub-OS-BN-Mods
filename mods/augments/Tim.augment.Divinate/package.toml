@@ -16,6 +16,7 @@ Aquarius = Expand Custom to 10!
 Cancer = All allies ChipRecov +10!
 """
 flat = true
+hidden = true
 colors = ["yellow"]
 
 # Raises the Custom hand cap from the engine's default (MAX_HAND_SIZE - 2 = 8) to

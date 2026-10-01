@@ -371,13 +371,13 @@ function augment_init(augment)
   --             100 -- odds are weight / sum -- but keep the sum at 100 to read
   --             them as percentages.) Set a weight to 0 to disable that outcome.
   local OUTCOMES = {
-   { state = "PISCES",      weight = 8 },   -- dud: dissolving, formless -- no effect
-   { state = "TAURUS",      weight = 13, on_battle = function() apply_card_boost(10) end }, -- +10 non-dimming null (fixed earth)
-   { state = "CAPRICORN",   weight = 10, on_battle = function() apply_card_boost(30) end }, -- +30 non-dimming null (cardinal earth)
+   { state = "PISCES",      weight = 6 },   -- dud: dissolving, formless -- no effect
+   { state = "TAURUS",      weight = 12, on_battle = function() apply_card_boost(10) end }, -- +10 non-dimming null (fixed earth)
+   { state = "CAPRICORN",   weight = 11, on_battle = function() apply_card_boost(30) end }, -- +30 non-dimming null (cardinal earth)
    { state = "LEO",         weight = 12, on_battle = blind_enemies }, --  blind opponent
-   { state = "SCORPIO",     weight = 8,  on_battle = blind_user },    --  blind user (downside)
+   { state = "SCORPIO",     weight = 6,  on_battle = blind_user },    --  blind user (downside)
    { state = "SAGITTARIUS", weight = 13, on_battle = shooting_star }, --  twinkle meteors
-   { state = "AQUARIUS",    weight = 6, on_pick = satellite },       --  custom -> 10
+   { state = "AQUARIUS",    weight = 8, on_pick = satellite },       --  custom -> 10
    { state = "CANCER",      weight = 10, on_battle = cancer },        --  team chip recov +10 (Moon: healing)
   }
 

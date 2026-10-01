@@ -276,7 +276,7 @@ function player_init(player)
 			end)
 
 			local hit_props = HitProps.new(
-				30 * math.min(player:attack_level(), 5) + 70,
+				20 * math.min(player:attack_level(), 5) + 100,
 				Hit.Flinch | Hit.Flash,
 				Element.Fire,
 				player:context()
@@ -405,7 +405,7 @@ function player_init(player)
 			anim:set_playback(Playback.Loop)
 
 			local hit_props = HitProps.new(
-				10 * math.min(player:attack_level(), 5) + 10,
+				5 * math.min(player:attack_level(), 5) + 5,
 				Hit.Flinch | Hit.Hit2,
 				Element.Fire,
 				Element.Wind,

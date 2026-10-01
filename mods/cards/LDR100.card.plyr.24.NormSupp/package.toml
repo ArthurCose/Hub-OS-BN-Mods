@@ -2,6 +2,7 @@
 category = "card"
 id = "LDR100.card.plyr.24.NormSupp"
 name = "NormSupp"
+long_name = "NormalSupport"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["*"]
@@ -9,7 +10,7 @@ damage = 0
 time_freeze = true
 element = "Summon"
 description = "Get a rdm support chip!"
-long_description = "Uses one many support chips between. Fanfare, Discord, Timpani, Silence, Horn, Panic, Outrage, Wind, Fan, Guardian."
+long_description = "Uses one many support chips between. Fanfare, Discord, Timpani, Silence, Horn, Panic, Outrage, Wind, Fan, Candle1, Pawn & Guardian."
 limit = 5
 regular_allowed = true
 can_boost = false
@@ -17,6 +18,17 @@ can_boost = false
 tags = ["LDR"]
 
 [dependencies]
-cards = ["BattleNetwork6.Class01.Standard.149", "BattleNetwork6.Class01.Standard.150", "BattleNetwork6.Class01.Standard.151", "BattleNetwork6.Class01.Standard.152",
-"BattleNetwork6.Class01.Standard.154.Guardian", "BattleNetwork6.Class01.Standard.134.Wind", "BattleNetwork6.Class01.Standard.135.Fan", "dev.delta.card.xylos",
-"Purin.Card.Class10.Standard.024", "MysticalSobble.card.mega.10.Outrage"]
+cards = [
+    "BattleNetwork2.Class01.Standard.137.Candle1",
+    "BattleNetwork3.Class01.Standard.124.Pawn",
+    "BattleNetwork6.Class01.Standard.134.Wind",
+    "BattleNetwork6.Class01.Standard.135.Fan",
+    "BattleNetwork6.Class01.Standard.149",
+    "BattleNetwork6.Class01.Standard.150",
+    "BattleNetwork6.Class01.Standard.151",
+    "BattleNetwork6.Class01.Standard.152",
+    "BattleNetwork6.Class01.Standard.154.Guardian",
+    "dev.delta.card.xylos",
+    "Purin.Card.Class10.Standard.024",
+    "MysticalSobble.card.mega.10.Outrage"
+]

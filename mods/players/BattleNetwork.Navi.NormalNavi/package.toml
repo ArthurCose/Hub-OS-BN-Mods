@@ -13,7 +13,10 @@ Normal Power: Null chips deal 25% extra damage.
 
 Normal Attacker: Buster has a 33% chance to shoot an extra mini shot for buster damage. Speed of the shot scales with SPD.
 
-Special = NormSupp(768f Cooldown).
+Special = NormSupp(900f Cooldown).
+
+Credits:
+Emotion Window Sprites: SpiritDrop
 """
 health = 1000
 icon_texture_path = "icon.png"

@@ -5,8 +5,8 @@ name = "Virus Status"
 icon_texture_path = "icon.png"
 flag_name = "VirusLDR"
 description = """
-When you heal 10 or more drain 50% of that value over 1HP every 2 frames and apply Silence equal to the HP that would be drained min 60f.
-Healing under 10 pops for 50% of the damage healed after 120f, apply root(45f).
+When you heal 100 or more drain 50% of that value over 1HP every 2 frames and apply Silence equal to 1/3rd of the HP healed min 15f.
+Healing under 100 pops for 50% of the damage healed after 120f, apply root(45f).
 Re-applying this status adds 20% dealt damage as drain.
 Triggering either effect places a Torment panel.
 """

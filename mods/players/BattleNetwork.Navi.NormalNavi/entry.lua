@@ -136,7 +136,7 @@ function player_init(player)
     player.special_attack_func = function()
         if special == 0 then
             local card_props = CardProperties.from_package("LDR100.card.plyr.24.NormSupp")
-            special = 768
+            special = 900
             return Action.from_card(player, card_props)
         end
     end

@@ -6,10 +6,10 @@ description = "Kyohoho."
 long_description = """
 Charged Attack = FlareBomber(60+ATKx20)
 
-Special = BlastHurricane(10+ATKx10) Cooldown: 480f
+Special = BlastHurricane(5+ATKx5) Cooldown: 480f
 Attack with a Fire/Wind tornado that attacks in HeroSword range 3 times.
 
-ChipCharge(Fire[90f]) = BlastFire(70+ATKx30)
+ChipCharge(Fire[90f]) = BlastFire(100+ATKx20)
 Shoot a wave of delayed fireballs from behind. the first fireball will always be on the row you are on.
 
 Abilities:

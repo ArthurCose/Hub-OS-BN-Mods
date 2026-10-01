@@ -1,61 +1,30 @@
 local FRAME1 = { 1, 6 }
-local FRAMES = {FRAME1}
+local FRAMES = { FRAME1 }
 
-function card_init(user, props)
+function card_init(user)
 	local action = Action.new(user, "CHARACTER_IDLE")
 	action:override_animation_frames(FRAMES)
 	action:set_lockout(ActionLockout.new_animation())
 	action.on_execute_func = function(self, user)
 		self:on_anim_frame(1, function()
-			local rng = math.random(1, 10)
+			local attack_ids = {
+				"BattleNetwork2.Class01.Standard.137.Candle1",
+				"BattleNetwork3.Class01.Standard.124.Pawn",
+				"BattleNetwork6.Class01.Standard.134.Wind",
+				"BattleNetwork6.Class01.Standard.135.Fan",
+				"BattleNetwork6.Class01.Standard.149",
+				"BattleNetwork6.Class01.Standard.150",
+				"BattleNetwork6.Class01.Standard.151",
+				"BattleNetwork6.Class01.Standard.152",
+				"BattleNetwork6.Class01.Standard.154.Guardian",
+				"dev.delta.card.xylos",
+				"Purin.Card.Class10.Standard.024",
+				"MysticalSobble.card.mega.10.Outrage"
+			}
+			local chosen = attack_ids[math.random(#attack_ids)]
 			user:set_counterable(false)
-			if rng == 1 then
-				local obj = CardProperties.from_package("BattleNetwork6.Class01.Standard.149")
-				obj.prevent_time_freeze_counter = true
-				obj.skip_time_freeze_intro = true
-				user:queue_action(Action.from_card(user, obj))
-			elseif rng == 2 then
-				local obj = CardProperties.from_package("BattleNetwork6.Class01.Standard.150")
-				obj.prevent_time_freeze_counter = true
-				obj.skip_time_freeze_intro = true
-				user:queue_action(Action.from_card(user, obj))
-			elseif rng == 3 then
-				local obj = CardProperties.from_package("BattleNetwork6.Class01.Standard.151")
-				obj.prevent_time_freeze_counter = true
-				obj.skip_time_freeze_intro = true
-				user:queue_action(Action.from_card(user, obj))
-			elseif rng == 4 then
-				local obj = CardProperties.from_package("BattleNetwork6.Class01.Standard.152")
-				obj.prevent_time_freeze_counter = true
-				obj.skip_time_freeze_intro = true
-				user:queue_action(Action.from_card(user, obj))
-			elseif rng == 5 then
-				local obj = CardProperties.from_package("dev.delta.card.xylos")
-				obj.prevent_time_freeze_counter = true
-				obj.skip_time_freeze_intro = true
-				user:queue_action(Action.from_card(user, obj))
-			elseif rng == 6 then
-				local obj = CardProperties.from_package("Purin.Card.Class10.Standard.024")
-				obj.prevent_time_freeze_counter = true
-				obj.skip_time_freeze_intro = true
-				user:queue_action(Action.from_card(user, obj))
-			elseif rng == 7 then
-				local obj = CardProperties.from_package("MysticalSobble.card.mega.10.Outrage")
-				obj.prevent_time_freeze_counter = true
-				obj.skip_time_freeze_intro = true
-				user:queue_action(Action.from_card(user, obj))
-			elseif rng == 8 then
-				local obj = CardProperties.from_package("BattleNetwork6.Class01.Standard.154.Guardian")
-				obj.prevent_time_freeze_counter = true
-				obj.skip_time_freeze_intro = true
-				user:queue_action(Action.from_card(user, obj))
-			elseif rng == 9 then
-				local obj = CardProperties.from_package("BattleNetwork6.Class01.Standard.134.Wind")
-				obj.prevent_time_freeze_counter = true
-				obj.skip_time_freeze_intro = true
-				user:queue_action(Action.from_card(user, obj))
-			else
-				local obj = CardProperties.from_package("BattleNetwork6.Class01.Standard.135.Fan")
+			if chosen then
+				local obj = CardProperties.from_package(chosen)
 				obj.prevent_time_freeze_counter = true
 				obj.skip_time_freeze_intro = true
 				user:queue_action(Action.from_card(user, obj))

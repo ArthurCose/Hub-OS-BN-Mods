@@ -72,7 +72,7 @@ local function create_needle_component(user, hit_props)
   end
 
   local target_list = resolve_targets()
-  local initial_cooldown = 0
+  local initial_cooldown = 2
   local attack_cooldown = 8
   local count = 3
 
