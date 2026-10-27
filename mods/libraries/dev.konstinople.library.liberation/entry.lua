@@ -1,5 +1,16 @@
 ---@class dev.konstinople.library.liberation
-local Lib = {}
+local Lib = {
+
+}
+
+local ALLOWED_TILE_STATES = {
+  [TileState.Normal] = true
+}
+
+---@param tile_state TileState
+function Lib.allow_spawn_on(tile_state)
+  ALLOWED_TILE_STATES[tile_state] = true
+end
 
 ---@param encounter Encounter
 ---@param terrain Liberation.TerrainString
@@ -60,7 +71,7 @@ function Lib.apply_spawn_positions_for_terrain(encounter, terrain)
     local position = spawn_positions[i]
     local tile = Field.tile_at(position[1], position[2])
 
-    if tile and not tile:is_reserved() and tile:state() == TileState.Normal then
+    if tile and not tile:is_reserved() and ALLOWED_TILE_STATES[tile:state()] then
       valid_positions[#valid_positions + 1] = position
     end
   end
@@ -77,9 +88,17 @@ function Lib.apply_spawn_positions_for_terrain(encounter, terrain)
     end
   end
 
+  local spawn_i = 0
   for i = 0, encounter:player_count() - 1 do
-    local position = valid_positions[i % #valid_positions + 1]
+    if encounter:marked_spectator(i) then
+      goto continue
+    end
+
+    spawn_i = spawn_i % #valid_positions + 1
+    local position = valid_positions[spawn_i]
     encounter:spawn_player(i, position[1], position[2])
+
+    ::continue::
   end
 end
 

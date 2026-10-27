@@ -47,7 +47,7 @@ function SlidingObstacle:set_damage(damage)
   self.damage = damage
 end
 
---- Element.Break by default
+--- Element.None by default
 function SlidingObstacle:set_element(element)
   self.element = element
 end
@@ -106,7 +106,7 @@ function SlidingObstacle:create_obstacle()
   obstacle:set_hit_props(HitProps.new(
     self.damage or 200,
     Hit.Flinch | Hit.Flash | Hit.PierceGuard,
-    self.element or Element.Break,
+    self.element or Element.None,
     nil,
     Drag.None
   ))
@@ -181,7 +181,9 @@ function SlidingObstacle:create_obstacle()
       obstacle:delete()
     end
 
-    tile:attack_entities(self)
+    if obstacle:is_moving() then
+      tile:attack_entities(self)
+    end
   end
 
   if self.delete_func then
