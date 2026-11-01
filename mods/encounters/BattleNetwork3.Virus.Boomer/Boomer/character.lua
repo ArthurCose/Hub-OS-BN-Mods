@@ -132,36 +132,36 @@ local function shared_character_init(self, character_info)
     self:ignore_negative_tile_effects(true)
 
     local defense_rule = DefenseRule.new(DefensePriority.Last, DefenseOrder.Always)
-    defense_rule.defense_func = function(defense, attacker, defender)
-        local attacker_hit_props = attacker:copy_hit_props()
-
-        if guarding then
-            if attacker_hit_props.flags & Hit.PierceGuard ~= 0 then
-                --cant block breaking hits
-                return
-            end
-            if attacker_hit_props.flags & Hit.Drain ~= 0 then
-                --cant block non impact hits
-                return
-            end
-            defense:set_responded()
-            defense:block_damage()
-
-            local artifact = Spell.new(self:team())
-            artifact:set_texture(SHIELD_IMPACT_TEXTURE)
-
-            local anim = artifact:animation()
-            anim:load(SHIELD_IMPACT_ANIM)
-            anim:set_state("DEFAULT")
-            anim:apply(artifact:sprite())
-            anim:on_complete(function()
-                artifact:erase()
-            end)
-
-            Field.spawn(artifact, self:current_tile())
-
-            Resources.play_audio(SHIELD_IMPACT_SFX)
+    defense_rule.defense_func = function(defense, attacker, defender, attacker_hit_props)
+        if not guarding then
+            return
         end
+
+        if attacker_hit_props.flags & Hit.PierceGuard ~= 0 then
+            --cant block breaking hits
+            return
+        end
+        if attacker_hit_props.flags & Hit.Drain ~= 0 then
+            --cant block non impact hits
+            return
+        end
+        defense:set_responded()
+        defense:block_damage()
+
+        local artifact = Spell.new(self:team())
+        artifact:set_texture(SHIELD_IMPACT_TEXTURE)
+
+        local anim = artifact:animation()
+        anim:load(SHIELD_IMPACT_ANIM)
+        anim:set_state("DEFAULT")
+        anim:apply(artifact:sprite())
+        anim:on_complete(function()
+            artifact:erase()
+        end)
+
+        Field.spawn(artifact, self:current_tile())
+
+        Resources.play_audio(SHIELD_IMPACT_SFX)
     end
 
     self:add_defense_rule(defense_rule)

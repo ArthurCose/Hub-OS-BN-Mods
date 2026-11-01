@@ -869,7 +869,7 @@ local function spawn_ring_hitbox(props, planet, direction)
     return
   end
 
-  local hitbox = Obstacle.new()
+  local hitbox = Obstacle.new(planet:team())
   hitbox:set_health(props.planet_health)
   hitbox:enable_sharing_tile()
   hitbox:enable_hitbox(false)

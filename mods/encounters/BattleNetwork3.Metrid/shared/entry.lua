@@ -328,8 +328,10 @@ function character_init(self)
     end
 
     self.on_idle_func = function()
-        anim:set_state("IDLE")
-        anim:set_playback(Playback.Loop)
+        if not self:deleted() then
+            anim:set_state("IDLE")
+            anim:set_playback(Playback.Loop)
+        end
     end
 
     local ai = Ai.new_ai(self)

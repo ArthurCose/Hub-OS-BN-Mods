@@ -84,6 +84,7 @@ local function create_move_factory(entity)
 
                 if target_tile then
                     entity:jump(target_tile, Tile:height() * 3.5, 30)
+                    entity:enable_hitbox(false)
                 else
                     jump_step:complete_step()
                 end
@@ -94,6 +95,7 @@ local function create_move_factory(entity)
 
         action.on_action_end_func = function()
             entity:show_shadow(false)
+            entity:enable_hitbox()
         end
 
         return action
@@ -576,7 +578,7 @@ local function spawn_cage(entity, callback)
 
     -- figure out where to spawn
     local enemies = Field.find_characters(function(enemy)
-        return enemy:team() ~= team and entity:hittable()
+        return not enemy:is_team(entity) and enemy:hittable()
     end)
 
     if #enemies == 0 then

@@ -60,7 +60,7 @@ local function queue_plant_bomb_action(character, props)
           return
         end
 
-        if not tile_ahead:is_walkable() then
+        if not tile_ahead:is_walkable() or character:is_team(tile_ahead:team()) then
           step:complete_step()
 
           local poof = bn_assets.MobMove.new("MEDIUM_END")

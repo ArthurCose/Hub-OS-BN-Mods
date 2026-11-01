@@ -394,7 +394,7 @@ return function(character, data)
   local animation = character:animation()
 
   character.on_idle_func = function()
-    if not character:deleted() and not character:has_actions() then
+    if not character:deleted() then
       animation:set_state("IDLE")
       animation:set_playback(Playback.Loop)
     end
