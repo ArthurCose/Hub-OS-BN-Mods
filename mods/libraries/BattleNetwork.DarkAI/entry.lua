@@ -26,8 +26,16 @@ local DARK_COLOR_MODE = ColorMode.Multiply
 
 local RECLAIM_CARD_IDS = {
   "BattleNetwork6.Class01.Standard.165", -- AreaGrab
+  "BattleNetwork6.Class01.Standard.165", -- AreaGrab
+  "BattleNetwork6.Class01.Standard.165", -- AreaGrab
   "BattleNetwork6.Class01.Standard.166", -- GrabBanish
   "BattleNetwork6.Class01.Standard.167", -- GrabRevenge
+}
+
+local RECLAIM_WHITELIST = {
+  ["BattleNetwork6.Class01.Standard.165"] = true, -- AreaGrab
+  ["BattleNetwork6.Class01.Standard.166"] = true, -- GrabBanish
+  ["BattleNetwork6.Class01.Standard.167"] = true, -- GrabRevenge
 }
 
 local REPAIR_CARD_IDS = {
@@ -323,11 +331,19 @@ local function create_triple_buster_factory(entity, owner)
 end
 
 local function card_props_from_ids(ids)
+  local cached = {}
   ---@type CardProperties[]
   local props_list = {}
 
   for i, id in ipairs(ids) do
-    props_list[i] = CardProperties.from_package(id)
+    local props = cached[id]
+
+    if not props then
+      props = CardProperties.from_package(id)
+      cached[id] = props
+    end
+
+    props_list[i] = props
   end
 
   return props_list
@@ -419,29 +435,38 @@ end
 ---@param entity Entity
 ---@param folder CardProperties[]?
 local function create_random_card_factory(entity, folder)
-  local dark_pool = DARK_CARD_PROPS
-  local standard_pool = {}
+  local standard_pool, dark_pool, reclaim_pool
   local ailments = Hit.ailments()
 
   if folder then
+    standard_pool = {}
     dark_pool = {}
+    reclaim_pool = {}
 
     for _, card in ipairs(folder) do
-      if card.card_class == CardClass.Dark or card.hit_flags & ailments ~= 0 then
+      if RECLAIM_WHITELIST[card.package_id] then
+        reclaim_pool[#reclaim_pool + 1] = card
+      elseif card.card_class == CardClass.Dark or card.hit_flags & ailments ~= 0 then
         dark_pool[#dark_pool + 1] = card
       else
         standard_pool[#standard_pool + 1] = card
       end
     end
+  else
+    standard_pool = {}
+    dark_pool = { table.unpack(DARK_CARD_PROPS) }
+    reclaim_pool = { table.unpack(RECLAIM_CARD_PROPS) }
   end
 
   return function()
     local pool
+    local remove_card = false
 
     if think_about_reclaiming(entity) then
-      pool = RECLAIM_CARD_PROPS
+      pool = reclaim_pool
+      remove_card = true
     elseif think_about_repairing(entity) then
-      pool = REPAIR_CARD_PROPS
+      pool = { table.unpack(REPAIR_CARD_PROPS) }
     elseif #dark_pool > 0 and math.random(4) == 1 then
       pool = dark_pool
     else
@@ -452,7 +477,12 @@ local function create_random_card_factory(entity, folder)
       return
     end
 
-    local card = pool[math.random(#pool)]
+    local i = math.random(#pool)
+    local card = pool[i]
+
+    if remove_card or card.recover > 0 then
+      table.remove(pool, i)
+    end
 
     if has_enemy_in_attack_range(entity, card) then
       return Action.from_card(entity, card)
@@ -477,7 +507,9 @@ function Lib.create_berserk_folder(player)
 
     i = i + 1
 
-    if card.card_class == CardClass.Standard and not card.time_freeze then
+    if RECLAIM_WHITELIST[card.package_id] then
+      folder[#folder + 1] = card
+    elseif card.card_class == CardClass.Standard and not card.time_freeze then
       folder[#folder + 1] = card
     elseif card.card_class == CardClass.Dark then
       folder[#folder + 1] = card
