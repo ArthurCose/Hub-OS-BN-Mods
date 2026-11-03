@@ -172,6 +172,10 @@ local function create_attack_factory(character, props)
       Field.spawn(warning_spell, target_tile)
     end
 
+    action:on_anim_frame(4, function()
+      character:set_counterable(true)
+    end)
+
     action:on_anim_frame(6, function()
       local spell = create_fist(character, warning_spell, props)
       Field.spawn(spell, target_tile)
@@ -179,7 +183,13 @@ local function create_attack_factory(character, props)
       warning_spell = nil
     end)
 
+    action:on_anim_frame(7, function()
+      character:set_counterable(false)
+    end)
+
     action.on_action_end_func = function()
+      character:set_counterable(false)
+
       if warning_spell then
         warning_spell:delete()
       end
