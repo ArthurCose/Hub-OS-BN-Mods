@@ -2,6 +2,7 @@
 category = "card"
 id = "BattleNetwork5.Class01.Standard.076.AqWhirl3"
 name = "AqWhirl3"
+long_name = "AquaWhirl3"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["D", "I", "R"]
