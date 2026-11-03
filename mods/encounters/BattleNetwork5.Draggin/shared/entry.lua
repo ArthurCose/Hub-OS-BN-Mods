@@ -8,8 +8,8 @@ local turn_lock = TurnBasedLib.new_lock()
 local TEXTURE = Resources.load_texture("battle.grayscale.png")
 local ANIM_PATH = "battle.animation"
 
-local FIRE_TEXTURE = Resources.load_texture("fire_circle.png")
-local FIRE_ANIM_PATH = "fire_circle.animation"
+local FIRE_TEXTURE = bn_assets.load_texture("fire_circle.png")
+local FIRE_ANIM_PATH = bn_assets.fetch_animation_path("fire_circle.animation")
 
 local FIRE_SFX = bn_assets.load_audio("dragon1.ogg")
 
