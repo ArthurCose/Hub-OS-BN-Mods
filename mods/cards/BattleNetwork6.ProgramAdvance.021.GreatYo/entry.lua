@@ -17,8 +17,7 @@ function card_init(user, props)
 
     local stop = false
 
-    ---@param user Entity
-    ---@param props CardProperties
+    ---@param spawn_tile Tile
     local function create_attack(spawn_tile)
         if spawn_tile:is_edge() then return end
         local team = user:team()

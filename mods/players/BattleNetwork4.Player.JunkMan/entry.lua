@@ -61,6 +61,7 @@ function player_init(player)
 
     local component = player:create_component(Lifetime.CardSelectOpen)
     component.on_update_func = function()
-        used = false
+        -- Leftover code? -Dawn
+        -- used = false
     end
 end

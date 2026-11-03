@@ -1,3 +1,9 @@
+---@type BattleNetwork.PlayerSkins
+local SkinsLib = require("BattleNetwork.PlayerSkins")
+
+local skins = SkinsLib.new_skins()
+skins:add_skin({ texture = Resources.load_texture("battle2.png") })
+
 local bn_assets = require("BattleNetwork.Assets")
 
 ---@type BombLib
@@ -33,6 +39,17 @@ function player_init(player)
     player:set_emotions_texture(Resources.load_texture("emotions.png"))
     player:load_emotions_animation("emotions.animation")
     player:set_emotion("DEFAULT")
+    local red_eyes_overlay
+
+    skins:apply_on_input(player, function(alternate_index)
+        if alternate_index == 1 then
+            player:set_name("HeelShadow")
+            red_eyes_overlay = player:create_sync_node()
+            red_eyes_overlay:sprite():set_texture(Resources.load_texture("red_heel_eyes.png"))
+            red_eyes_overlay:animation():copy_from(player:animation())
+            red_eyes_overlay:animation():set_state("CHARACTER_IDLE")
+        end
+    end)
 
     --- emotions
     EmotionsLib.implement_supported_full(player)

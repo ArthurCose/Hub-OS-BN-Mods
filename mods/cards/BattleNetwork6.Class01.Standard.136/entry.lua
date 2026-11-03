@@ -8,17 +8,17 @@ local EXPLOSION_TEXTURE = bn_assets.load_texture("spell_explosion.png")
 local EXPLOSION_ANIM_PATH = bn_assets.fetch_animation_path("spell_explosion.animation")
 
 local function create_explosion()
-  local artifact = Artifact.new(team)
-  artifact:set_texture(EXPLOSION_TEXTURE)
+	local artifact = Artifact.new(Team.Other)
+	artifact:set_texture(EXPLOSION_TEXTURE)
 
-  local animation = artifact:animation()
-  animation:load(EXPLOSION_ANIM_PATH)
-  animation:set_state("Default")
-  animation:on_complete(function()
-    artifact:delete()
-  end)
+	local animation = artifact:animation()
+	animation:load(EXPLOSION_ANIM_PATH)
+	animation:set_state("Default")
+	animation:on_complete(function()
+		artifact:delete()
+	end)
 
-  return artifact
+	return artifact
 end
 
 ---@param user Entity

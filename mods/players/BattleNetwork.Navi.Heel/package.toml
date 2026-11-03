@@ -28,6 +28,6 @@ mugshot_texture_path = "mug.png"
 mugshot_animation_path = "mug.animation"
 
 [dependencies]
-libraries = ["BattleNetwork.Assets", "BattleNetwork.Emotions", "dev.konstinople.library.bomb"]
+libraries = ["BattleNetwork.Assets", "BattleNetwork.Emotions", "BattleNetwork.PlayerSkins", "dev.konstinople.library.bomb"]
 cards = ["dev.GladeWoodsgrove.Summon.Spikey"]
 augments = ["dev.GladeWoodsgrove.SwitchDrives.SummonerMount"]

@@ -51,20 +51,7 @@ function card_init(user, props)
 
     local offset = { x = 0, y = -math.ceil(user:height() / 2) }
 
-    action.on_execute_func = function(self)
-        -- Adds the barrier to the user, completing the process.
-        barrier:add_to_owner(offset)
-
-        barrier:set_on_hit_func(function(block_damage, entity, user, hit_props)
-            if hit_props.damage == 0 then return end
-            local enemy_filter = function(character) return character:team() ~= entity:team() and character:hittable() end
-            enemy_list = Field.find_nearest_characters(entity, enemy_filter)
-            local recovery_artifact = bn_assets.Recovery.new(user, hit_props.damage)
-            Field.spawn(recovery_artifact, user:current_tile())
-        end)
-
-
-
+   
 
         local fire_weakness = AuxProp.new()
             :require_hit_flags_absent(Hit.Drain)
@@ -87,8 +74,23 @@ function card_init(user, props)
 
         user:add_aux_prop(fire_weakness)
 
+        
         -- Play the audio
         Resources.play_audio(BARRIER_UP_SOUND)
-    end
-    return action
+    
+     action.on_execute_func = function(self)
+        -- Adds the barrier to the user, completing the process.
+        barrier:add_to_owner(offset)
+
+        barrier:set_on_hit_func(function(block_damage, entity, user, hit_props)
+            if hit_props.damage == 0 then return end
+            local enemy_filter = function(character) return character:team() ~= entity:team() and character:hittable() end
+            enemy_list = Field.find_nearest_characters(entity, enemy_filter)
+            local recovery_artifact = bn_assets.Recovery.new(user, hit_props.damage)
+            Field.spawn(recovery_artifact, user:current_tile())
+            user:remove_aux_prop(fire_weakness)
+        end)
+
+end
+ return action
 end

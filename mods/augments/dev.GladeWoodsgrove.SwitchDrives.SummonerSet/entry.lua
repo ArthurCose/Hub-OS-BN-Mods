@@ -338,7 +338,7 @@ function augment_init(augment)
 
         local boosted_summons = AuxProp.new()
             :require_card_tag("VIRUS SUMMON")
-            :require_card_not_tag("BELLIGERENT SUMMON")
+            :require_card_tag_absent("BELLIGERENT SUMMON")
             :intercept_action(function(action)
                 local old_list = Field.find_characters(function(character)
                     return character:team() == owner:team() and Player.from(character) == nil

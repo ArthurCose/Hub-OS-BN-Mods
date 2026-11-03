@@ -1,5 +1,6 @@
 local bn_assets = require("BattleNetwork.Assets")
 local create_version_selector = require("./version_selector")
+local state = "INACTIVE"
 
 ---@type PanelStepLib
 local PanelStepLib = require("dev.konstinople.library.panel_step")
@@ -1967,7 +1968,7 @@ function player_init(player)
     -- Soul Unison Button Functions
     local function obey_rules(count, item)
         local has_regular_card = player:has_regular_card()
-        local state = "INACTIVE"
+        state = "INACTIVE"
 
         -- Cannot unify if there are no staged items.
         if count < 1 then return state end
@@ -2037,13 +2038,13 @@ function player_init(player)
             local item = player:staged_item(count)
 
             -- Feed the above values in to a rule checking function.
-            local state = obey_rules(count, item)
+            state = obey_rules(count, item)
 
             self:animation():set_state(state)
         end
 
         unison_button.use_func = function(self)
-            if chosen_souls ~= nil and readied_form ~= nil then
+            if chosen_souls ~= nil and readied_form ~= nil and state == "ACTIVE" then
                 handle_staging_form()
 
                 self:animation():set_state("INACTIVE")
