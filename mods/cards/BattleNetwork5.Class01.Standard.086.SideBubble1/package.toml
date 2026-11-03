@@ -1,0 +1,17 @@
+[package]
+category = "card"
+id = "BattleNetwork5.Class01.Standard.086.SideBubble1"
+name = "SideBub1"
+long_name = "SideBubble1"
+description = "Bubbles spread in a big V"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+element = "aqua"
+damage = 90
+hit_flags = ["Flinch", "Flash"]
+codes = ["*", "D", "Q", "S"]
+limit = 4
+tags = ["JUMP:*_-2_-1_1"]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]
