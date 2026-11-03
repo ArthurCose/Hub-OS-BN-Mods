@@ -1,0 +1,18 @@
+[package]
+category = "card"
+id = "BattleNetwork5.Class01.Standard.014.Pulsar3"
+name = "Pulsar3"
+description = "Sonic atk spreads when hits"
+long_description = """
+Attack adds paralysis and echos in a 3x3 when an obstacle is hit.
+"""
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["C", "R", "S"]
+damage = 110
+hit_flags = ["Flinch"]
+limit = 4
+tags = []
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]

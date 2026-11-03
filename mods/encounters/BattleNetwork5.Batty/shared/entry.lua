@@ -10,10 +10,10 @@ local FLY_HEIGHT = 40
 local PULSAR_SFX = bn_assets.load_audio("sonar.ogg")
 local PULSAR_BOUNCE_SFX = bn_assets.load_audio("elecpulse.ogg")
 
-local PULSAR_TEXTURE = Resources.load_texture("pulsar.png")
-local PULSAR_ANIM_PATH = "pulsar.animation"
-local PULSAR_BOUNCE_TEXTURE = Resources.load_texture("pulsar_bounce.png")
-local PULSAR_BOUNCE_ANIM_PATH = "pulsar_bounce.animation"
+local PULSAR_TEXTURE = bn_assets.load_texture("pulsar.png")
+local PULSAR_ANIM_PATH = bn_assets.fetch_animation_path("pulsar.animation")
+local PULSAR_BOUNCE_TEXTURE = bn_assets.load_texture("pulsar_bounce.png")
+local PULSAR_BOUNCE_ANIM_PATH = bn_assets.fetch_animation_path("pulsar_bounce.animation")
 
 ---@class _BattleNetwork5.Batty.Data
 ---@field attack number
