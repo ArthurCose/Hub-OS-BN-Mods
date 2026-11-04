@@ -1,0 +1,10 @@
+animation state="SPAWN"
+frame x="1" y="30" w="29" h="18" originx="2" originy="9" duration="0.033"
+frame x="32" y="30" w="29" h="18" originx="2" originy="9" duration="0.05"
+frame x="1" y="50" w="29" h="18" originx="2" originy="9" duration="0.033"
+
+animation state="SHOOT"
+frame x="1" y="50" w="29" h="18" originx="2" originy="9" duration="0.017"
+frame x="1" y="1" w="35" h="27" originx="4" originy="14" duration="0.05"
+frame x="38" y="1" w="31" h="26" originx="3" originy="14" duration="0.05"
+frame x="1" y="50" w="29" h="18" originx="2" originy="9" duration="0.033"
