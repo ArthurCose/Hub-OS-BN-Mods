@@ -1,0 +1,17 @@
+[package]
+category = "card"
+id = "BattleNetwork5.Class01.Standard.128.RedFruit2"
+name = "RedFrut2"
+long_name = "RedFruit2"
+description = "Hit apple for temp no damage"
+long_description = "Hit apple for 6s of invincibility"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["F", "T", "W"]
+element = "summon"
+limit = 4
+tags = []
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]
+statuses = ["BattleNetwork6.Statuses.Invincible"]

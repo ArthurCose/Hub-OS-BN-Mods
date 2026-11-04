@@ -1,0 +1,15 @@
+[package]
+category = "card"
+id = "BattleNetwork5.Class01.Standard.129.RedFruit3"
+name = "RedFrut3"
+long_name = "RedFruit3"
+description = "Hit apple for Full Synchro"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["H", "O", "U"]
+element = "summon"
+limit = 4
+tags = []
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]

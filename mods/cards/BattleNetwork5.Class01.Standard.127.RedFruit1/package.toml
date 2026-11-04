@@ -1,0 +1,15 @@
+[package]
+category = "card"
+id = "BattleNetwork5.Class01.Standard.127.RedFruit1"
+name = "RedFrut1"
+long_name = "RedFruit1"
+description = "Hit apple for +300HP"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["E", "K", "Z"]
+element = "summon"
+limit = 4
+tags = []
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]
