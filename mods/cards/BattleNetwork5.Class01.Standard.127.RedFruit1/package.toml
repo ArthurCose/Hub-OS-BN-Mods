@@ -8,7 +8,7 @@ icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["E", "K", "Z"]
 element = "summon"
-limit = 4
+limit = 1
 tags = []
 
 [dependencies]
