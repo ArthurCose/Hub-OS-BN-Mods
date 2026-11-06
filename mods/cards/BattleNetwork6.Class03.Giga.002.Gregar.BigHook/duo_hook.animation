@@ -1,0 +1,5 @@
+animation state="UP"
+frame x="2" y="64" w="61" h="55" originx="29" originy="63"
+
+animation state="DOWN"
+frame x="2" y="2" w="45" h="58" originx="23" originy="42"
