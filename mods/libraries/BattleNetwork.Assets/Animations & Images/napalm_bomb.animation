@@ -1,0 +1,6 @@
+animation state="FIRE_BOMB"
+frame duration="0.017" x="2" y="24" w="20" h="14" originx="9" originy="7"
+
+animation state="NAPALM"
+frame duration="0.017" x="2" y="2" w="30" h="18" originx="15" originy="10"
+
