@@ -51,7 +51,7 @@ end
 ---@param owner Entity
 ---@param spawn_tile Tile
 local function spawn_apple(owner, spawn_tile)
-  local apple = Obstacle.new()
+  local apple = Obstacle.new(Team.Other)
   apple:set_owner(owner)
   apple:set_health(1)
 
