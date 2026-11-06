@@ -1,0 +1,24 @@
+imagePath="C:/Users/seven/OneDrive/Documents/My Games/Hub OS/mods/cards/BattleNetwork6.Class03.Giga.001.Gregar.Bass/bass.png"
+
+animation state="CHARACTER_IDLE"
+frame duration="0.117" x="76" y="70" w="38" h="68" originx="18" originy="62" flipx="0" flipy="0"
+frame duration="0.1" x="38" y="70" w="38" h="69" originx="18" originy="63" flipx="0" flipy="0"
+frame duration="0.1" x="0" y="70" w="38" h="70" originx="18" originy="64" flipx="0" flipy="0"
+frame duration="0.117" x="182" y="0" w="38" h="71" originx="18" originy="65" flipx="0" flipy="0"
+frame duration="0.1" x="0" y="70" w="38" h="70" originx="18" originy="64" flipx="0" flipy="0"
+frame duration="0.1" x="38" y="70" w="38" h="69" originx="18" originy="63" flipx="0" flipy="0"
+
+animation state="BUSTER_SHOOTING_START"
+frame duration="0.067" x="114" y="70" w="38" h="68" originx="18" originy="62" flipx="0" flipy="0"
+frame duration="0.067" x="142" y="0" w="40" h="70" originx="17" originy="64" flipx="0" flipy="0"
+frame duration="0.067" x="50" y="0" w="46" h="70" originx="17" originy="64" flipx="0" flipy="0"
+frame duration="0.067" x="142" y="0" w="40" h="70" originx="17" originy="64" flipx="0" flipy="0"
+frame duration="0.067" x="50" y="0" w="46" h="70" originx="17" originy="64" flipx="0" flipy="0"
+
+animation state="BUSTER_SHOOTING"
+frame duration="0.067" x="96" y="0" w="46" h="70" originx="24" originy="64" flipx="0" flipy="0"
+frame duration="0.067" x="0" y="0" w="50" h="70" originx="25" originy="64" flipx="0" flipy="0"
+
+animation state="BUSTER_SHOOTING_END"
+frame duration="0.083" x="142" y="0" w="40" h="70" originx="17" originy="64" flipx="0" flipy="0"
+frame duration="0.083" x="114" y="70" w="38" h="68" originx="18" originy="62" flipx="0" flipy="0"

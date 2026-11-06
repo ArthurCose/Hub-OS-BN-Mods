@@ -8,6 +8,7 @@ icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["H", "O", "U"]
 element = "summon"
+regular_allowed = false
 limit = 1
 tags = []
 

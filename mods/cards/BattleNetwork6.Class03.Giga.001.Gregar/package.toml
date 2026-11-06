@@ -1,0 +1,19 @@
+[package]
+category = "card"
+id = "BattleNetwork6.Class03.Giga.001.Gregar"
+name = "Bass"
+long_name = "Bass (Shooting Buster)"
+description = "Buster rake wide enmy area"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+card_class = "giga"
+codes = ["F"]
+damage = 60
+element = "none"
+hit_flags = ["Flinch", "Flash", "PierceGround"]
+time_freeze = true
+limit = 1
+tags = ["BN6", "EXE6", "VERSION_GREGAR"]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets", "BattleNetwork6.Libraries.ChipNavi"]

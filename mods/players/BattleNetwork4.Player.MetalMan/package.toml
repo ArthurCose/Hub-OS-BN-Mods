@@ -4,13 +4,13 @@ id = "BattleNetwork4.Player.MetalMan"
 past_ids = ["BattleNetwork4.player.MetalMan"]
 name = "MetalMan"
 element = "Break"
-description = "Charged Attack 1 = Metal Fist\n\nCharged Attack 2 = Metal Blade\n\nSuperArmor\nFloatShoes\n\nCharge Break Chip = x2"
+description = "Charged Attack 1 = Metal Fist (20 x AttackLv. + 90)\n\nCharged Attack 2 = Metal Blade (AttackLv. x 20)\n\nSuperArmor\nFloatShoes\n\nCharge Break Chip = x1.5"
 preview_texture_path = "preview.png"
 overworld_animation_path = "overworld.animation"
 overworld_texture_path = "overworld.png"
 mugshot_texture_path = "mug.png"
 mugshot_animation_path = "mug.animation"
-health = 1200
+health = 1000
 emotions_texture_path = "emotions.png"
 emotions_animation_path = "emotions.animation"
 emblem_texture_path = "emblem.png"

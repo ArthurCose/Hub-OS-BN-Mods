@@ -23,7 +23,7 @@ local CHARGE_CONFIG = {
 }
 
 -- Chip charge time in frames (Break, boostable, non-timefreeze cards).
-local CARD_CHARGE_TIME = 60
+local CARD_CHARGE_TIME = 90
 
 local panel_step = PanelStepLib.new_panel_step()
 panel_step:set_return_frame(60)
@@ -240,8 +240,8 @@ function player_init(player)
         return panel_step:wrap_action(action)
     end
 
-    -- Chip Charge: Break chips deal X2 damage
-    player:add_aux_prop(AuxProp.new():require_charged_card():increase_card_multiplier(1))
+    -- Chip Charge: Break chips deal x1.5 damage
+    player:add_aux_prop(AuxProp.new():require_charged_card():increase_card_multiplier(0.5))
 
     player.calculate_card_charge_time_func = function(_, card)
         if not card.time_freeze and card.element == Element.Break and card.can_boost then

@@ -11,7 +11,7 @@ local DOT_ANIM_PATH = bn_assets.fetch_animation_path("erase_beam_dot.animation")
 local NAVI_TEXTURE = bn_assets.load_texture("navi_eraseman.png")
 local NAVI_ANIM_PATH = bn_assets.fetch_animation_path("navi_eraseman.animation")
 
-local DOT_AUDIO = bn_assets.load_audio("magnum_cursor.ogg")
+local DOT_AUDIO = bn_assets.load_audio("scan.ogg")
 local ATTACK_AUDIO = bn_assets.load_audio("eraseman_beam.ogg")
 local APPEAR_AUDIO = bn_assets.load_audio("appear.ogg")
 
@@ -29,7 +29,7 @@ function card_init(user, props)
 	local begin_countdown = false
 
 	-- Overall timer, chip will execute without input after this many frames
-	local timer = 360
+	local timer = 359
 
 	-- How long to let the beam animation play out before EraseMan vanishes
 	local endlag = 60

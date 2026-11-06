@@ -10,7 +10,7 @@ element = "aqua"
 damage = 130
 hit_flags = ["Flinch", "Flash"]
 codes = ["E", "N", "P"]
-limit = 4
+limit = 3
 tags = ["JUMP:*_-2_-1_1"]
 
 [dependencies]

@@ -5,7 +5,7 @@ local FieldMath = require("dev.konstinople.library.field_math")
 
 local PIXEL_TEXTURE = bn_assets.load_texture("pixel.png")
 
-local DUO_SWING_SFX = bn_assets.load_audio("thawk_swing.ogg")
+local DUO_SWING_SFX = bn_assets.load_audio("bighook_swing.ogg")
 
 local FIST_TEXTURE = Resources.load_texture("duo_hook.grayscale.png")
 local FIST_BASE_PALETTE = Resources.load_texture("duo_hook.palette.png")
@@ -196,14 +196,14 @@ function card_init(user, props)
         step.on_update_func = function()
             time = time + 1
 
-            if time == 16 then
+            if time == 20 then
                 outer_fist = create_fist(user, "DOWN", hit_props, resolve_outer_offset)
                 Field.spawn(outer_fist, 0, 0)
             elseif time == 24 then
                 inner_fist:delete()
-            elseif time == 36 then
+            elseif time == 40 then
                 outer_fist:delete()
-            elseif time == 60 then
+            elseif time == 64 then
                 step:complete_step()
             end
         end

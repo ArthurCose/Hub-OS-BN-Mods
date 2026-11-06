@@ -8,7 +8,7 @@ preview_texture_path = "preview.png"
 damage = 170
 hit_flags = ["Flinch", "Flash", "Confuse"]
 codes = ["G", "N", "U"]
-limit = 4
+limit = 3
 tags = []
 
 [dependencies]

@@ -10,7 +10,7 @@ The user throws a guard-piercing Metal Blade that acts like a Boomer chip when u
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["*"]
-element = "sword"
+element = "break"
 damage = 70
 limit = 2
 hidden = true
