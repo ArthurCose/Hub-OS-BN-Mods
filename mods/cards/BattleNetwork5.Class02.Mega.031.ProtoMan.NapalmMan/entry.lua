@@ -13,6 +13,7 @@ local NAPALM_FIRE_TEXTURE = bn_assets.load_texture("napalm_fire.png")
 local NAPALM_FIRE_ANIM_PATH = bn_assets.fetch_animation_path("napalm_fire.animation")
 
 local LAUNCH_SFX = bn_assets.load_audio("canguard.ogg")
+local EXPLOSION_SFX = bn_assets.load_audio("magnum_explode.ogg")
 
 ---@param user Entity
 ---@param tile Tile
@@ -101,6 +102,7 @@ local function launch_napalm(user, hit_props)
     end
 
     spawn_fire(user, target_tile)
+    Resources.play_audio(EXPLOSION_SFX)
 
     if hit_enemy then
       return

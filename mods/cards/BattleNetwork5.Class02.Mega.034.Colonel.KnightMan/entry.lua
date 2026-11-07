@@ -14,8 +14,7 @@ local MACE_TEXTURE = bn_assets.load_texture("navi_knightman_mace.png")
 local MACE_ANIM_PATH = bn_assets.fetch_animation_path("navi_knightman_mace.animation")
 local MACE_OVERLAY_ANIM_PATH = bn_assets.fetch_animation_path("navi_knightman_mace_overlay.animation")
 
--- not sure where to find this
-local MACE_SFX = bn_assets.load_audio("dust_chute2.ogg")
+local MACE_SFX = bn_assets.load_audio("aqua_whirl.ogg")
 
 local THUD_SFX = bn_assets.load_audio("golmhit_high.ogg")
 

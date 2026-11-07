@@ -1,7 +1,7 @@
 local bn_assets = require("BattleNetwork.Assets")
 local spell_texture = "AquaWhirl.png"
 local spell_anim_path = "AquaWhirl.animation"
-local spell_audio = bn_assets.load_audio("aqua_stream.ogg") -- this is not the exact sound, but close enough for now
+local spell_audio = bn_assets.load_audio("aqua_whirl.ogg")
 
 function card_init(user, props)
 	local action = Action.new(user, "CHARACTER_SWING_HAND")

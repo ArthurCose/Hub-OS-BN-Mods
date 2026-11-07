@@ -1,0 +1,22 @@
+[package]
+category = "card"
+id = "BattleNetwork5.Class02.Mega.041.BlizzardManEX"
+name = "BlizMan\ue000"
+long_name = "BlizzardManEX"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+card_class = "mega"
+codes = ["B"]
+element = "aqua"
+damage = 190
+hit_flags = ["Flinch", "Flash"]
+description = "Snowball expands when hit"
+time_freeze = true
+regular_allowed = false
+can_boost = true
+limit = 1
+tags = ["NAVI"]
+
+[dependencies]
+libraries = ["BattleNetwork6.Libraries.ChipNavi", "BattleNetwork.Assets"]
+cards = ["BattleNetwork5.Class02.Mega.040.BlizzardMan"]

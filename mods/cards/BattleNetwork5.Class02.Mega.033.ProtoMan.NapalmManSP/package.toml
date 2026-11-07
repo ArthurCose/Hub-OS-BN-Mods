@@ -1,0 +1,22 @@
+[package]
+category = "card"
+id = "BattleNetwork5.Class02.Mega.033.ProtoMan.NapalmManSP"
+name = "NaplmMn\ue001"
+long_name = "NapalmManSP"
+description = "Explosion spreads 9 panels"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+card_class = "mega"
+codes = ["N"]
+element = "fire"
+damage = 250
+hit_flags = ["Flinch", "Flash", "PierceGround"]
+time_freeze = true
+regular_allowed = false
+can_boost = true
+limit = 1
+tags = ["NAVI"]
+
+[dependencies]
+libraries = ["BattleNetwork6.Libraries.ChipNavi", "BattleNetwork.Assets"]
+cards = ["BattleNetwork5.Class02.Mega.031.ProtoMan.NapalmMan"]

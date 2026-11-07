@@ -10,7 +10,8 @@ card_class = "mega"
 codes = ["K"]
 element = "break"
 damage = 170
-hit_flags = ["Flinch", "Flash", "PierceGuard"]
+hit_flags = ["Flinch", "Flash", "Confuse", "PierceGuard"]
+status_durations = [{ flag_name = "Confuse", duration = 210 }]
 time_freeze = true
 regular_allowed = true
 can_boost = true
