@@ -2,7 +2,7 @@
 category = "card"
 id = "BattleNetwork5.Class02.Mega.035.Colonel.KnightManEX"
 name = "KnigtMn\ue000"
-long_name = "KnightManEX"
+long_name = "KnightMan\ue000"
 description = "Circle around and atk"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"

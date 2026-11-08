@@ -2,7 +2,7 @@
 category = "card"
 id = "BattleNetwork5.Class02.Mega.042.BlizzardManSP"
 name = "BlizMan\ue001"
-long_name = "BlizzardManSP"
+long_name = "BlizzardMan\ue001"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 card_class = "mega"

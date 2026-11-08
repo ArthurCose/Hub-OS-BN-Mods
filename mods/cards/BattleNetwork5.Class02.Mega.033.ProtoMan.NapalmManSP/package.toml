@@ -2,7 +2,7 @@
 category = "card"
 id = "BattleNetwork5.Class02.Mega.033.ProtoMan.NapalmManSP"
 name = "NaplmMn\ue001"
-long_name = "NapalmManSP"
+long_name = "NapalmMan\ue001"
 description = "Explosion spreads 9 panels"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
