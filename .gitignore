@@ -16,6 +16,7 @@ _*
 dev.konstinople.encounters.NormalNPC
 dev.konstinople.encounter.final_destination_multiman
 dev.konstinople.library.ssb
+dev.konstinople.augment.AtkRange
 dev.GladeWoodsgrove.SwitchDrives.DEBUG_GAUGE
 LDR100.Canotest
 Entropy.BigTest

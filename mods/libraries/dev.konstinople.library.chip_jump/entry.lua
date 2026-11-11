@@ -152,11 +152,14 @@ end
 ---@param y0 number
 ---@param y1 number
 function Lib.clamp_range(x0, x1, y0, y1)
+  local max_x = Field.width() - 1
+  local max_y = Field.height() - 1
+
   return
-      math.max(x0, 0),
-      math.min(x1, Field.width() - 1),
-      math.max(y0, 0),
-      math.min(y1, Field.height() - 1)
+      math.max(0, math.min(max_x, x0)),
+      math.max(0, math.min(max_x, x1)),
+      math.max(0, math.min(max_y, y0)),
+      math.max(0, math.min(max_y, y1))
 end
 
 ---Returns non empty tile pools for each tag in the order they appear in the list.
