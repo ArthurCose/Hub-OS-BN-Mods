@@ -527,11 +527,19 @@ end
 ---@param options BattleNetwork.DarkAI.BerserkOptions
 function Lib.go_berserk(owner, options)
   -- prevent damage
-  local defense_rule = DefenseRule.new(DefensePriority.Last, DefenseOrder.Always)
-  defense_rule.defense_func = function(defense, attacker, defender, hit_props)
-    defense:block_damage()
-  end
-  owner:add_defense_rule(defense_rule)
+  -- local defense_rule = DefenseRule.new(DefensePriority.Last, DefenseOrder.Always)
+  -- defense_rule.defense_func = function(defense, attacker, defender, hit_props)
+  --   defense:block_damage()
+  -- end
+  -- owner:add_defense_rule(defense_rule)
+
+  -- recov 25%
+  owner:set_health(owner:health() + owner:max_health() // 4)
+
+  -- reduce damage taken
+  local defense_aux_prop = AuxProp.new()
+      :decrease_hit_damage("DAMAGE / 2")
+  owner:add_aux_prop(defense_aux_prop)
 
   local function create_soul()
     local soul = Artifact.new(owner:team())
@@ -603,7 +611,8 @@ function Lib.go_berserk(owner, options)
       ai:eject()
 
       queue_deactivate_animation(owner, create_soul):on_end(function()
-        owner:remove_defense_rule(defense_rule)
+        -- owner:remove_defense_rule(defense_rule)
+        owner:remove_aux_prop(defense_aux_prop)
       end)
     end
   end)
