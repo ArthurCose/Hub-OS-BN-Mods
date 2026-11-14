@@ -6,6 +6,8 @@ long_name = "ElecReel2"
 description = "Elec wire shocks enemies"
 long_description = """
 Initial shock spreads after 6f.
+
+Secondary shocks spread after 18f.
 """
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
@@ -13,7 +15,7 @@ codes = ["B", "Q", "Y"]
 element = "elec"
 damage = 100
 hit_flags = ["Flinch"]
-limit = 4
+limit = 3
 tags = []
 
 [dependencies]

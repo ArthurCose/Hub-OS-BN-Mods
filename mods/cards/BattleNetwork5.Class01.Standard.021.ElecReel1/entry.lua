@@ -30,13 +30,19 @@ local function tile_contains_enemies(team, tile)
   return contains_enemies
 end
 
+---@type fun(team: Team, facing: Direction, hit_props: HitProps, tile: Tile, spread_again: boolean, delay: number)
+local spawn_spread_spell
+
 ---@param team Team
 ---@param facing Direction
 ---@param hit_props HitProps
----@param tile Tile?
----@param horizontal boolean
+---@param base_tile Tile
+---@param spread_direction Direction
+---@param spread_again boolean
 ---@param offset number
-local function try_spread(team, facing, hit_props, tile, horizontal, offset)
+local function try_spread_to(team, facing, hit_props, base_tile, spread_direction, spread_again, offset)
+  local tile = base_tile:get_tile(spread_direction, 1)
+
   if not tile or not tile_contains_enemies(team, tile) then
     return
   end
@@ -52,7 +58,7 @@ local function try_spread(team, facing, hit_props, tile, horizontal, offset)
   local animation = spell:animation()
   animation:load(ELEC_REEL_ANIM_PATH)
 
-  if horizontal then
+  if spread_direction == Direction.Left or spread_direction == Direction.Right then
     animation:set_state("HORIZONTAL")
     spell:set_offset(offset, 0)
   else
@@ -82,6 +88,44 @@ local function try_spread(team, facing, hit_props, tile, horizontal, offset)
       math.random(-entity:height(), 0)
     )
     Field.spawn(particle, spell:current_tile())
+
+    if not spread_again then
+      return
+    end
+
+    spread_again = false
+
+    spawn_spread_spell(
+      spell:team(),
+      spell:facing(),
+      hit_props,
+      spell:current_tile(),
+      false,
+      6 * 3
+    )
+  end
+
+  Field.spawn(spell, tile)
+end
+
+spawn_spread_spell = function(team, facing, hit_props, tile, spread_again, delay)
+  local spell = Spell.new(team)
+
+  local time = 1 -- starting at 1 to account for spawning 1 frame later
+  spell.on_update_func = function()
+    time = time + 1
+
+    if time < delay then
+      return
+    end
+
+    spell:delete()
+
+    -- spread to adjacent panels
+    try_spread_to(team, facing, hit_props, tile, Direction.Up, spread_again, 8)
+    try_spread_to(team, facing, hit_props, tile, Direction.Down, spread_again, 0)
+    try_spread_to(team, facing, hit_props, tile, Direction.Left, spread_again, 16)
+    try_spread_to(team, facing, hit_props, tile, Direction.Right, spread_again, -16)
   end
 
   Field.spawn(spell, tile)
@@ -121,6 +165,8 @@ local function spawn_projectile(user, hit_props)
     end
   end
 
+  local can_spread = true
+
   spell.on_collision_func = function(self, other)
     local movement_offset = spell:movement_offset()
 
@@ -131,27 +177,22 @@ local function spawn_projectile(user, hit_props)
     )
     Field.spawn(particle, spell:current_tile())
 
-    -- change update func
-    spell:hide()
+    spell:delete()
 
-    local time = 0
-    spell.on_update_func = function()
-      time = time + 1
-
-      if time < 6 then
-        return
-      end
-
-      spell:delete()
-
-      -- spread to adjacent panels
-      local team = spell:team()
-      local facing = spell:facing()
-      try_spread(team, facing, hit_props, spell:get_tile(Direction.Up, 1), false, 8)
-      try_spread(team, facing, hit_props, spell:get_tile(Direction.Down, 1), false, 0)
-      try_spread(team, facing, hit_props, spell:get_tile(Direction.Left, 1), true, 16)
-      try_spread(team, facing, hit_props, spell:get_tile(Direction.Right, 1), true, -16)
+    if not can_spread then
+      return
     end
+
+    can_spread = false
+
+    spawn_spread_spell(
+      spell:team(),
+      spell:facing(),
+      hit_props,
+      spell:current_tile(),
+      true,
+      6
+    )
   end
 
   Field.spawn(spell, spawn_tile)
