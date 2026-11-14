@@ -5,4 +5,7 @@ name = "LDR100 Sword Tile"
 state_name = "SwordLDR"
 texture_path = "texture.png"
 animation_path = "animation.animation"
-description = "Deal x1.5 damage for an attack while on the panel, the panel is reverted after effect. But taking damage over 10 increases damage taken by 30% and paralyzes for 90 frames this effect can occur 3 times without movement before disappearing."
+description = """Deal x1.3 damage for an attack while on the panel, the panel is reverted after effect.
+
+Taking damage over 10 increases damage taken by 30% and paralyzes for 90 frames, after 75 frames this panel disappears.
+"""

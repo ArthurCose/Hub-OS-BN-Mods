@@ -6,4 +6,11 @@ state_name = "TShadow"
 texture_path = "texture.png"
 animation_path = "animation.animation"
 max_lifetime = 360
-description = "Deal 5 Damage every 8 frames for 360 frames. Cursor attacks are boosted by +30 while on this panel. Reduce recovery effect by 25%."
+description = """
+Deal 5 Damage every 12 frames for 360 frames.
+
+Cursor attacks inflict poison while on this panel.
+"""
+
+[dependencies]
+statuses = ["LDR100.Statuses.Poison"]

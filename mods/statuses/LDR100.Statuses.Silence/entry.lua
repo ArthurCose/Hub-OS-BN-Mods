@@ -4,7 +4,7 @@ local TEXTURE = "silence.png"
 function status_init(status)
   local entity = status:owner()
 
-   --Handling the overhead sprite
+  --Handling the overhead sprite
   local head = entity:create_node()
   head:set_texture(TEXTURE)
   head:set_offset(0, -entity:height())
@@ -13,8 +13,8 @@ function status_init(status)
   -- recycling animator
   local anim = Animation.new()
   anim:load("silence.animation")
-	anim:set_state("DEFAULT")
-	anim:set_playback(Playback.Loop)
+  anim:set_state("DEFAULT")
+  anim:set_playback(Playback.Loop)
   anim:apply(head)
 
   local component = entity:create_component(Lifetime.ActiveBattle)
@@ -28,13 +28,17 @@ function status_init(status)
 
   -- prevent cards from being deleted
   local card_aux_prop = AuxProp.new()
-    :intercept_card(function(card)
-      local return_component = entity:create_component(Lifetime.Scene)
-      return_component.on_update_func = function()
-        entity:insert_field_card(0, card)
-        return_component:eject()
-      end
-    end)
+      :intercept_card(function(card)
+        if not TurnGauge.frozen() then
+          local return_component = entity:create_component(Lifetime.Scene)
+          return_component.on_update_func = function()
+            entity:insert_field_card(0, card)
+            return_component:eject()
+          end
+        else
+          return card
+        end
+      end)
   entity:add_aux_prop(card_aux_prop)
 
   --[[ prevent special from being used

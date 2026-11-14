@@ -1,0 +1,11 @@
+animation state="DEFAULT"
+frame duration="0.017" x="1" y="1" w="36" h="45" originx="14" originy="39"
+
+animation state="DESTROYED"
+frame duration="60f" x="37" y="1" w="36" h="45" originx="14" originy="39"
+
+animation state="APPEAR"
+frame duration="4f" x="70" y="0" w="30" h="48" originx="16" originy="49" flipx="0" flipy="0"
+frame duration="2f" x="102" y="0" w=27" h="53" originx="14" originy="51" flipx="0" flipy="0"
+frame duration="2f" x="134" y="0" w=25" h="55" originx="13" originy="52" flipx="0" flipy="0"
+frame duration="2f" x="166" y="0" w=25" h="60" originx="13" originy="54" flipx="0" flipy="0"

@@ -10,15 +10,14 @@ time_freeze = false
 element = "none"
 description = "Shoot a flame of darkness forwards 3 squares! Whole row when on poison panel!"
 long_description = """
-Shoot a flame of darkness 3 tiles forwards that hits 2 times! Standing on a
-darkness panel transforms this attack to extend down the entire row!
+Shoot a flame of darkness 3 tiles forwards.
+Standing on a Poison panel or DarkHole transforms this attack to extend down the entire row hitting twice and setting the panel type stood on!
 """
-hit_flags = ["Flinch"]
+hit_flags = ["Flinch", "Flash"]
 can_boost = true
 card_class = "mega"
-limit = 2
-tags = ["ElemDark"]
+limit = 1
 
 [dependencies]
 libraries = ["BattleNetwork.Assets"] 
-cards = ["BattleNetwork4.Class01.Standard.035.ElemFlar"]
+tile_states = ["BattleNetwork4.TileStates.Dark", "BattleNetwork6.TileStates.Poison"]

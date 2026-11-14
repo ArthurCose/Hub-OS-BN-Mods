@@ -15,7 +15,7 @@ function tile_state_init(custom_state)
 
     local card_boost_prop = AuxProp.new()
         :require_card_damage(Compare.GE, 1)
-        :increase_card_multiplier(0.5)
+        :increase_card_multiplier(0.3)
         :with_callback(function()
           entity:current_tile():set_state(TileState.Normal)
         end)
@@ -26,10 +26,7 @@ function tile_state_init(custom_state)
         :with_callback(function()
           entity:apply_status(Hit.Paralyze, 90)
           entity:remove_status(Hit.Flash)
-          chain = chain + 1
-          if chain >= 3 then
-            entity:current_tile():set_state(TileState.Normal)
-          end
+          if chain == 0 then chain = 1 end
         end)
     entity:add_aux_prop(hit_para_prop)
 
@@ -39,6 +36,15 @@ function tile_state_init(custom_state)
     entity:add_aux_prop(hit_dmg_prop)
 
     tracked_auxprops[entity:id()] = { card_boost_prop, hit_para_prop, hit_dmg_prop }
+  end
+
+  custom_state.on_update_func = function(self, tile)
+    if chain >= 1 then
+      chain = chain + 1
+      if chain >= 75 then
+        tile:set_state(TileState.Normal)
+      end
+    end
   end
 
   custom_state.on_entity_leave_func = function(self, entity)

@@ -1,0 +1,19 @@
+[package]
+category = "card"
+id = "BattleNetwork3.Class01.Standard.126.Rook"
+name = "Rook"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["D", "N", "Q"]
+damage = 0
+time_freeze = true
+element = "summon"
+description = "Protects you from attacks"
+can_boost = false
+limit = 2
+regular_allowed = false
+
+[dependencies]
+libraries = [
+  "BattleNetwork.Assets"
+]

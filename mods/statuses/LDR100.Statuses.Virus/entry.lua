@@ -29,7 +29,6 @@ function status_init(status)
   local diff = 0
   local mini = 0
   local breakpoint = 100
-  local popupCD = 0
   local timer = 0
   local mini_time = 0
 
@@ -68,11 +67,6 @@ function status_init(status)
 
     -- Detect when the player gains HP
     if entity:health() > vHealth then
-      -- Spawn a pop up to show that the heal cut is active
-      if popupCD == 0 then
-        spawn_poi(entity)
-        popupCD = 60
-      end
       -- Check the amount gain and if its 10 or more
       check = entity:health() - vHealth
       if check >= breakpoint then
@@ -81,12 +75,13 @@ function status_init(status)
         -- Increase duration by amount x2 since it takes hp every 2 frames
         status:set_remaining_time(entity:remaining_status_time(Hit.VirusLDR) + diff * 2)
         entity:apply_status(Hit.Silence, math.max(15, check // 3))
+        entity:current_tile():set_state(TileState.TShadow)
+        spawn_poi(entity)
       else
         mini = mini + check
         mini_time = 120
         status:set_remaining_time(entity:remaining_status_time(Hit.VirusLDR) + check)
       end
-      entity:current_tile():set_state(TileState.TShadow)
       vHealth = entity:health()
     end
 
@@ -104,15 +99,15 @@ function status_init(status)
       if mini_time > 0 then mini_time = mini_time - 1 end
       if mini_time <= 0 then
         entity:set_health(math.max(1, entity:health() - math.floor(mini * 0.5)))
-        entity:apply_status(Hit.Root, 45)
+        entity:apply_status(Hit.Silence, 30)
+        entity:current_tile():set_state(TileState.TShadow)
+        spawn_poi(entity)
         mini = 0
       end
     end
 
     -- Update vHealth every frame
     vHealth = entity:health()
-    -- To stop pop up spam
-    if popupCD > 0 then popupCD = popupCD - 1 end
   end
 
   -- spawn_alert(entity) just so i have it incase I need it
@@ -125,11 +120,7 @@ function status_init(status)
     end
 
     if hit_props.flags & Hit.VirusLDR ~= 0 then
-      if hit_props.damage > 0 then
-        diff = diff + math.max(5, hit_props.damage // 5)
-      end
-      -- Max duration of the status can still be 2 turns
-      status:set_remaining_time(math.min(768, entity:remaining_status_time(Hit.VirusLDR) + 256))
+      status:set_remaining_time(math.min(600, entity:remaining_status_time(Hit.VirusLDR) + 180))
     end
 
     return hit_props

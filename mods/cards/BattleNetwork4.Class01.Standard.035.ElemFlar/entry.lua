@@ -6,243 +6,53 @@ local buster_anim_path = bn_assets.fetch_animation_path("bn4_buster_firearm.anim
 local flame_texture = bn_assets.load_texture("bn4_elem_flames.png")
 local flame_animation_path = bn_assets.fetch_animation_path("bn4_elem_flames.animation")
 
-local hit_texture = bn_assets.load_texture("bn6_hit_effects.png")
-local hit_anim_path = bn_assets.fetch_animation_path("bn6_hit_effects.animation")
+local PANELGRAB_TEXTURE = bn_assets.load_texture("panelgrab.png")
+local PANELGRAB_ANIM = bn_assets.fetch_animation_path("panelgrab.animation")
+local PANEL_SFX = bn_assets.load_audio("panel_change_finish.ogg")
 
-local AUDIO = Resources.load_audio("fireburn.ogg")
+local AUDIO = bn_assets.load_audio("fireburn.ogg")
 local BOOSTED_AUDIO = bn_assets.load_audio("panel_change_indicate.ogg")
 
-local function create_flame_spell(user, props, state, effectState, boosted)
-    local spell = Spell.new(user:team())
-    local hits
-    local timer = 0
-    local time = 0
-    local just_hit = false
+local function panel_effect(user, fx_tile)
+    local artifact = Artifact.new()
+    artifact:set_texture(PANELGRAB_TEXTURE)
+    artifact:set_facing(user:facing())
+    artifact:sprite():set_layer(-1)
 
-
-    hits = 1
-
-    if boosted then
-        hits = 2
-    end
-
-    local animation = spell:animation()
-    local hit_props = HitProps.from_card(
-        props,
-        user:context(),
-        Drag.None
-    )
-    spell:set_hit_props(
-        hit_props
-    )
-
-    spell:set_texture(flame_texture)
-
-    animation:load(flame_animation_path)
-    animation:set_state(state)
-    animation:set_playback(Playback.Loop)
-
-    spell:set_tile_highlight(Highlight.Solid)
-
-    local sprite = spell:sprite()
-    sprite:set_layer(-2)
-
-    animation:apply(sprite)
-
-    spell:set_facing(user:facing())
-
-    spell.has_spawned = false
-
-    spell.on_spawn_func = function(self)
-        self.has_spawned = true
-
-        local tile = self:current_tile()
-
-        if not tile:is_walkable() then return end
-    end
-
-    spell.on_collision_func = function(self, other)
-        local fx = Spell.new(self:team())
-
-        fx:set_texture(hit_texture)
-
-        local anim = fx:animation()
-
-        local fx_sprite = fx:sprite()
-
-        anim:load(hit_anim_path)
-        anim:set_state(effectState)
-
-        sprite:set_layer(-3)
-
-        anim:apply(fx_sprite)
-        anim:on_complete(function()
-            fx:erase()
-        end)
-        hits = hits - 1
-        timer = time + 10
-        just_hit = true
-        Field.spawn(fx, self:current_tile())
-    end
-
-
-    spell.on_update_func = function(self)
-        if boosted and time % 10 == 0 then
-            Resources.play_audio(BOOSTED_AUDIO)
-        end
-        time = time + 1
-
-        if hits == 1 then
-            hit_props.flags = hit_props.flags | Hit.Flash
-            spell:set_hit_props(hit_props)
-        end
-
-        if not just_hit and hits > 0 then
-            spell:attack_tile(self:current_tile())
-        end
-
-        if just_hit and timer == time then
-            just_hit = false
-        end
-    end
-
-
-    return spell
-end
-
-
-
-
-local function despawn_flame(flame, state)
-    -- Do nothing if the flame never appeared.
-    if flame._has_spawned ~= true then return end
-
-    -- Change the animation and erase on completion.
-    local anim = flame:animation()
-    anim:set_playback(Playback.Once)
-    anim:set_state(state)
-    anim:apply(flame:sprite())
+    local anim = artifact:animation()
+    anim:load(PANELGRAB_ANIM)
+    anim:set_state("GRAB")
     anim:on_complete(function()
-        flame:erase()
+        fx_tile:set_state(TileState.Normal)
+        artifact:erase()
     end)
+
+    Resources.play_audio(PANEL_SFX, AudioBehavior.Overlap)
+    Field.spawn(artifact, fx_tile)
 end
-
-
-
-
-
 
 function card_init(user, props)
+    local FRAMES = { { 1, 6 }, { 1, 6 }, { 1, 6 }, { 1, 16 } }
+    local empowered = false
+    if user:current_tile():state() == TileState.Lava then empowered = true end
+
     local action = Action.new(user, "CHARACTER_SHOOT")
-    local tile_array = {}
-    local boosted_tile_array = {}
-    local spells = {}
-    local self_tile = user:current_tile()
-    local facing = user:facing()
 
-    local states =
-    {
-        "FIRE",
-        "AQUA",
-        "WOOD",
-        "SAND",
-        "DARK"
-    }
+    action:override_animation_frames(FRAMES)
 
-    local statesDespawn =
-    {
-        "FIRE_DESPAWN",
-        "AQUA_DESPAWN",
-        "WOOD_DESPAWN",
-        "SAND_DESPAWN",
-        "DARK_DESPAWN"
-    }
-
-    local hit_effects =
-    {
-        "FIRE",
-        "AQUA",
-        "WOOD",
-        "PEASHOT",
-        "PEASHOT"
-    }
-
-    local tile_states =
-    {
-        TileState.Lava,
-        TileState.Ice,
-        TileState.Grass,
-        TileState.Sand,
-        TileState.Poison
-    }
-    for i = 1, 3, 1 do
-        local prospective_tile = self_tile:get_tile(facing, i)
-        if prospective_tile and not prospective_tile:is_edge() then
-            table.insert(tile_array, prospective_tile)
-        end
-    end
-
-    for i = 1, Field.width(), 1 do
-        local prospective_tile = self_tile:get_tile(facing, i)
-        if prospective_tile and not prospective_tile:is_edge() then
-            table.insert(boosted_tile_array, prospective_tile)
-        end
-    end
-
-    local index = 3
-    local boosted = false
-    local boosted_frame = 20
-    local normal_frame = 15
-
-
-    for _, value in ipairs(props.tags) do
-        if value == "ElemFlar" then
-            index = 1
-        elseif value == "ElemIce" then
-            index = 2
-        elseif value == "ElemLeaf" then
-            index = 3
-        elseif value == "ElemSand" then
-            index = 4
-        elseif value == "ElemDark" then
-            index = 5
-        end
-    end
-
-
-
-    if self_tile:state() == tile_states[index] then
-        boosted = true
-        self_tile:set_state(TileState.Normal)
-    end
-
-
-
-    local frames = { { 1, 10 }, { 1, 10 }, { 1, 10 }, { 1, 10 } }
-
-
-    action:override_animation_frames(frames)
     action:set_lockout(ActionLockout.new_animation())
+
     action.on_execute_func = function(self, user)
+        user:set_counterable(true)
         local buster = self:create_attachment("BUSTER")
         local buster_sprite = buster:sprite()
-        buster_sprite:set_texture(user:texture())
-        buster_sprite:set_layer(-2)
-        buster_sprite:use_root_shader()
-
-
-
-
-
-
         buster_sprite:set_texture(buster_texture)
-        buster_sprite:set_layer(-2)
-
+        buster_sprite:set_layer(-1)
         local buster_anim = buster:animation()
+
         buster_anim:load(buster_anim_path)
         buster_anim:set_state("SPAWN")
         buster_anim:apply(buster_sprite)
-
         buster_anim:on_complete(function()
             buster_anim:set_state("LOOP")
             buster_anim:set_playback(Playback.Loop)
@@ -250,78 +60,93 @@ function card_init(user, props)
 
         local buster_point = user:animation():get_point("BUSTER")
         local origin = user:sprite():origin()
-        local fire_x = buster_point.x - origin.x + 21 - Tile:width()
+        local fire_x = buster_point.x - origin.x + (21 - user:current_tile():width())
         local fire_y = buster_point.y - origin.y
+        local hit_props = HitProps.from_card(props, user:context())
 
+        self:on_anim_frame(1, function()
+            if empowered then
+                panel_effect(user, user:current_tile())
+                -- audio needs to be looped over a small time when this occurs
+                Resources.play_audio(BOOSTED_AUDIO)
+            end
+        end)
 
-        for _, tile in ipairs(boosted_tile_array) do
-            self.flame = create_flame_spell(user, props, states[index], hit_effects[index], boosted)
-            self.flame:set_offset(fire_x, fire_y)
-            spells[#spells + 1] = self.flame
-        end
-        -- spawn first flame
-        if not boosted then
+        self:on_anim_frame(2, function()
+            user:set_counterable(false)
             Resources.play_audio(AUDIO)
-        end
-        local despawn_index = 1
-        local spawn_index = 1
-        local despawn_timer = 30
-        if #tile_array > 0 or #boosted_tile_array > 0 then
-            Field.spawn(spells[spawn_index], tile_array[spawn_index])
-            spawn_index = spawn_index + 1
-        end
 
-        local time = 0
-        local timer = 5
+            spawn_spell(user:team(), user:facing(), hit_props, fire_x, fire_y, user:get_tile(user:facing(), 1), true, 1,
+                empowered)
+        end)
 
-        action.on_update_func = function()
-            time = time + 1
-
-
-
-            if not boosted then
-                for _, tile in ipairs(tile_array) do
-                    if time == timer then
-                        if #tile_array >= spawn_index then
-                            Field.spawn(spells[spawn_index], tile_array[spawn_index])
-                            spawn_index = spawn_index + 1
-                            timer = timer + 4
-                        end
-                    end
-                    if time >= despawn_timer then
-                        if #tile_array >= despawn_index then
-                            despawn_flame(spells[despawn_index], statesDespawn[index])
-                            despawn_index = despawn_index + 1
-                            despawn_timer = despawn_timer + time
-                        end
-                    end
-                end
+        self:on_anim_frame(3, function()
+            if empowered then
+                spawn_spell(user:team(), user:facing(), hit_props, fire_x, fire_y, user:get_tile(user:facing(), 1), false,
+                    1, empowered)
             end
+        end)
+    end
 
-            if boosted then
-                if time == timer then
-                    if #boosted_tile_array >= spawn_index then
-                        Field.spawn(spells[spawn_index], boosted_tile_array[spawn_index])
-                        spawn_index = spawn_index + 1
-                        timer = timer + 4
-                    end
-                end
+    action.on_action_end_func = function()
+        user:set_counterable(false)
+    end
 
-                if time >= despawn_timer then
-                    if #boosted_tile_array >= despawn_index then
-                        despawn_flame(spells[despawn_index], statesDespawn[index])
-                        despawn_index = despawn_index + 1
-                        despawn_timer = despawn_timer + time
-                    end
-                end
+    return action
+end
+
+function spawn_spell(team, facing, props, fire_x, fire_y, spawn_tile, first_flame, flame_num, empowered)
+    if not spawn_tile or spawn_tile:is_edge() then return end
+
+    local fire = Spell.new(team)
+    fire:set_facing(facing)
+
+    local INV_REMOVE = HitProps.new(0, Hit.Drain | Hit.PierceInvis, Element.None)
+
+    fire:set_hit_props(props)
+    fire:set_texture(flame_texture)
+    fire:sprite():set_layer(-3)
+
+    local fire_anim = fire:animation()
+    fire_anim:load(flame_animation_path)
+    fire_anim:set_state("FIRE")
+    fire_anim:set_playback(Playback.Loop)
+
+    fire:set_offset(fire_x, fire_y)
+
+    fire.on_spawn_func = function(self)
+        if empowered and first_flame then self:current_tile():set_state(TileState.Lava) end
+    end
+
+    local loop_time = 0
+    fire.on_update_func = function(self)
+        loop_time = loop_time + 1
+
+        if loop_time == 6 and spawn_tile:get_tile(self:facing(), 1) and not spawn_tile:get_tile(self:facing(), 1):is_edge() then
+            if empowered or flame_num < 3 then
+                flame_num = flame_num + 1
+                spawn_spell(team, facing, props, fire_x, fire_y, spawn_tile:get_tile(self:facing(), 1),
+                    first_flame, flame_num, empowered)
             end
         end
 
-        action.on_action_end_func = function(self)
-            for i, spell in ipairs(spells) do
-                if not spells[i]:deleted() then spells[i]:erase() end
-            end
+        fire:attack_tile()
+
+        if loop_time >= 60 then
+            fire:erase()
         end
     end
-    return action
+
+    fire.on_collision_func = function(self, other)
+        local hit_fx = bn_assets.HitParticle.new("FIRE", math.random(-5, 5), math.random(-5, 5) - other:height() / 2)
+        Field.spawn(hit_fx, other:current_tile())
+    end
+
+    fire.on_attack_func = function(self, other)
+        if empowered and first_flame then
+            other:hit(INV_REMOVE)
+        end
+    end
+
+    Field.spawn(fire, spawn_tile)
 end

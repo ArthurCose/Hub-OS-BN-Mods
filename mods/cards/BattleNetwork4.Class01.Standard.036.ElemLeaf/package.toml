@@ -6,21 +6,19 @@ name = "ElemLeaf"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
 codes = ["C","D","I"]
-damage = 80
+damage = 100
 time_freeze = false
 element = "wood"
 description = "3-sq atk Powerful on grass!"
 long_description = """
-Shoot a flame of grass 3 tiles forwards that hits 2 times! Standing on a
-grass panel transforms this attack to extend down the entire row!
+Shoot a flame of grass 3 tiles forwards.
+Standing on a grass panel transforms this attack to extend down the entire row hitting twice and setting Grass!
 """
-hit_flags = ["Flinch"]
+hit_flags = ["Flinch", "Flash"]
 can_boost = true
 card_class = "standard"
 limit = 3
 
-tags = ["ElemLeaf"]
-
 [dependencies]
-libraries = ["BattleNetwork.Assets"] 
-cards = ["BattleNetwork4.Class01.Standard.035.ElemFlar"]
+libraries = ["BattleNetwork.Assets"]
+tile_states = ["BattleNetwork6.TileStates.Grass"]

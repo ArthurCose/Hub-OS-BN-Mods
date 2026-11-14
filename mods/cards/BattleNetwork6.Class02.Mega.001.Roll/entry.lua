@@ -10,7 +10,7 @@ local SPARKLE_ANIM_PATH = bn_assets.fetch_animation_path("battle_shine.animation
 
 local APPEAR_SFX = bn_assets.load_audio("appear.ogg")
 local TELEPORT_SFX = bn_assets.load_audio("roll_teleport.ogg")
-local ATTACK_SFX = bn_assets.load_audio("whip_attack.ogg")
+local ATTACK_SFX = bn_assets.load_audio("multi_whip.ogg")
 
 local RECOVER_TEXTURE = bn_assets.load_texture("recover.png")
 local RECOVER_ANIMATION = bn_assets.fetch_animation_path("recover.animation")

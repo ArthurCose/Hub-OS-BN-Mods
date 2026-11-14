@@ -1,7 +1,13 @@
-local DRAIN_INTERVAL = 8 -- copied from poison, uncertain of accuracy
+local DRAIN_INTERVAL = 12 -- copied from poison, uncertain of accuracy
+local HIT_PROPS = HitProps.new(
+  5,
+  Hit.Drain | Hit.NoCounter | Hit.PierceInvis | Hit.RetainIntangible,
+  Element.None
+)
 
 ---@param custom_state CustomTileState
 function tile_state_init(custom_state)
+  local components = {}
   local tracked_auxprops = {}
 
   custom_state.on_entity_enter_func = function(self, entity)
@@ -14,36 +20,40 @@ function tile_state_init(custom_state)
       return
     end
 
-    local healcut_prop = AuxProp.new()
-        :require_card_recover(Compare.GT, 0)
-        :require_action(ActionType.Card)
-        :intercept_action(function(action)
-          local heal = math.floor(action:copy_card_properties().recover * 0.25)
-          --create_artifact(entity)
-          entity:set_health(entity:health() - heal)
-          return action
-        end)
-    entity:add_aux_prop(healcut_prop)
+    if components[entity:id()] then
+      -- already applied
+      return
+    end
 
     local card_aux_prop = AuxProp.new()
         :require_card_element(Element.Cursor)
-        :increase_card_damage(30)
-        :with_callback(function()
-			  entity:current_tile():set_state(TileState.Normal)
+        :require_card_damage(Compare.GE, 1)
+        :require_card_hit_flags_absent(Hit.PoisonLDR)
+        :intercept_card(function(card)
+          card.hit_flags = card.hit_flags & ~Hit.mutual_exclusions_for(Hit.PoisonLDR) | Hit.PoisonLDR
+          return card
         end)
     entity:add_aux_prop(card_aux_prop)
 
-    local drain_aux_prop = AuxProp.new()
-        :require_interval(DRAIN_INTERVAL)
-        :require_negative_tile_interaction()
-        :drain_health(5)
-    entity:add_aux_prop(drain_aux_prop)
-
     tracked_auxprops[entity:id()] = {
-      healcut_prop,
       card_aux_prop,
-      drain_aux_prop,
     }
+
+    local component = entity:create_component(Lifetime.ActiveBattle)
+    local time = 0
+    component.on_update_func = function()
+      if entity:ignoring_negative_tile_effects() then
+        time = 0
+        return
+      end
+
+      if time % DRAIN_INTERVAL == 0 then
+        entity:hit(HIT_PROPS)
+      end
+      time = time + 1
+    end
+
+    components[entity:id()] = component
   end
 
   custom_state.on_entity_leave_func = function(self, entity)
@@ -63,6 +73,20 @@ function tile_state_init(custom_state)
     end
 
     tracked_auxprops[entity:id()] = nil
+
+    local component = components[entity:id()]
+
+    if not component then
+      return
+    end
+
+    if entity:current_tile():state() == TileState.TShadow then
+      -- no need to remove component
+      return
+    end
+
+    component:eject()
+    components[entity:id()] = nil
   end
 
   custom_state.on_replace_func = function(self, tile)
@@ -82,6 +106,23 @@ function tile_state_init(custom_state)
         end
 
         tracked_auxprops[entity:id()] = nil
+      end
+
+      ::continue::
+    end
+
+    for id in pairs(components) do
+      local entity = Field.get_entity(id)
+
+      if not entity then
+        components[id] = nil
+        goto continue
+      end
+
+      if entity:current_tile() == tile then
+        local component = components[id]
+        component:eject()
+        components[id] = nil
       end
 
       ::continue::

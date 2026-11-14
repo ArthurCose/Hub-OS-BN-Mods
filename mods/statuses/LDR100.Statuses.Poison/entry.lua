@@ -1,4 +1,3 @@
-local bn_assets = require("BattleNetwork.Assets")
 local TEXT = Resources.load_texture("pois.png")
 
 local function spawn_poi(parent)
@@ -23,7 +22,7 @@ end
 
 function status_init(status)
   local entity = status:owner()
-  local burst = entity:health()//20
+  local burst = entity:health() // 20
   local bigburst = 0
   local popcd = 0
 
@@ -45,14 +44,14 @@ function status_init(status)
       new_color.a = entity:color().a
       sprite:set_color(new_color)
     end
-    
+
     if popcd >= 1 then
       popcd = popcd - 1
     end
-    
+
     if time % 60 == 0 then
       if bigburst >= 3 then
-        burst = entity:health()//40
+        burst = entity:health() // 40
         if entity:health() > math.max(20, burst) then
           local after = math.min(entity:health() - 20, entity:health() - burst)
           entity:set_health(math.max(1, after))
@@ -70,8 +69,8 @@ function status_init(status)
       end
     end
 
-    if entity:remaining_status_time(Hit.PoisonLDR) > 900 and popcd <= 0 then 
-      burst = entity:health()//40
+    if entity:remaining_status_time(Hit.PoisonLDR) > 900 and popcd <= 0 then
+      burst = entity:health() // 40
       entity:set_health(entity:health() - burst)
       spawn_poi(entity)
       status:set_remaining_time(900)
@@ -96,8 +95,9 @@ function status_init(status)
     end
 
     if hit_props.flags & Hit.PoisonLDR ~= 0 and popcd <= 0 then
-      burst = entity:health()//20
-      entity:set_health(math.min(entity:health() - 30, entity:health() - burst))
+      burst = entity:health() // 20
+      local tox = math.min(entity:health() - 30, entity:health() - burst)
+      entity:set_health(math.max(1, tox))
       spawn_poi(entity)
       if remain < 360 then
         status:set_remaining_time(360)
@@ -107,14 +107,14 @@ function status_init(status)
 
     if entity:current_tile():state() == TileState.Poison then
       local toxic_prop = AuxProp.new()
-        :increase_hit_damage(hit_props.damage//4)
-        :once()
+          :increase_hit_damage("DAMAGE/4")
+          :once()
       entity:add_aux_prop(toxic_prop)
     end
 
     return hit_props
   end
-  
+
   entity:add_defense_rule(defense_rule)
 
   status.on_delete_func = function()

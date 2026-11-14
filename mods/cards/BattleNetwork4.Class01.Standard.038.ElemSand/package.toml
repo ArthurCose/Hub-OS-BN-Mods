@@ -10,15 +10,13 @@ time_freeze = false
 element = "none"
 description = "3-sq atk Powerful on sand!"
 long_description = """
-Shoot a flame of sand 3 tiles forwards that hits 2 times! Standing on a
-sand panel transforms this attack to extend down the entire row!
+Shoot a flame of sand 3 tiles forwards.
+Standing on a Sand panel transforms this attack to extend down the entire row hitting twice, blinding and setting Sand!
 """
-hit_flags = ["Flinch"]
+hit_flags = ["Flinch", "Flash", "Blind"]
 can_boost = true
-card_class = "standard"
 limit = 3
-tags = ["ElemSand"]
 
 [dependencies]
-libraries = ["BattleNetwork.Assets"] 
-cards = ["BattleNetwork4.Class01.Standard.035.ElemFlar"]
+libraries = ["BattleNetwork.Assets"]
+tile_states = ["BattleNetwork3.TileStates.Sand"]
