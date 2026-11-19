@@ -5,10 +5,11 @@ local bn_assets = require("BattleNetwork.Assets")
 
 local TEXTURE = bn_assets.load_texture("moonblade.png")
 local ANIMATION_PATH = bn_assets.fetch_animation_path("moonblade.animation")
-local AUDIO = bn_assets.load_audio("whip_attack.ogg")
+local AUDIO = bn_assets.load_audio("cross_slash.ogg")
 
 local sword = SwordLib.new_sword()
 sword:use_hand()
+sword:set_frame_data({{ 1, 3 }, { 2, 2 }, { 3, 2 }, { 4, 4 }, { 4, 4 }, { 4, 3 }})
 
 ---@param user Entity
 function card_init(user, props)
@@ -22,8 +23,7 @@ function create_slash(animation_state, user, props)
 	local spell = Spell.new(user:team())
 	spell:set_texture(TEXTURE)
 	spell:set_facing(user:facing())
-	spell:set_hit_props(HitProps.from_card(props, user:context()))
-
+	spell:set_hit_props(HitProps.from_card(props, user:context(), Drag.None))
 	local anim = spell:animation()
 	anim:load(ANIMATION_PATH)
 	anim:set_state(animation_state)

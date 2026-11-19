@@ -1,0 +1,45 @@
+[package]
+category = "player"
+id = "BattleNetwork4.Player.BurnerMan"
+name = "BurnerMan"
+health = 1000
+element = "Fire"
+description = "A hotheaded pyromaniac navi. Burns all!"
+long_description = """
+Passives:
+Blue Flame:
+Fire Chips inflict Burn.
+
+Heat Up:
+Using Fire-element Chips grants a BurnCharge (max: 2)
+
+Burning Drive:
+Every 120f held with full charge gives 1 BurnCharge.
+
+Charge Shot: Strike Burner (30+ATKx20) [Scales to ATK 10 but half scaling past ATK 5]
+Shoot a flamethrower 3 squares ahead dealing damage and causing flashing.
+Using Strike Burner consumes all 'BurnCharges', creating an equal number of HeatChasers on adjacent rows.
+Heat Chasers pierce Invisible, dealing half damage. This does not remove Invisible. After set BurnCharges to 0.
+
+Special: Burning Jet (90+ATKx10) [Scales to ATK 10]
+Consume 2 BurnCharges to charge up a risky burning guard piercing fire dash forward.
+This summons 2 HeatChasers during start up. You are counterable while charging the dash.
+
+Chip Charge(Non-TimeFreeze Fire Chips [60f]): Heat Chaser (15+ATKx10) [Scales to ATK 10]
+After charging unleash 1 Heat Chaser alongside your charged chip.
+If the Chip was a Mega/Giga Chip then unleash 2 instead.
+"""
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+overworld_animation_path = "overworld.animation"
+overworld_texture_path = "overworld.png"
+mugshot_texture_path = "mug.png"
+mugshot_animation_path = "mug.animation"
+emotions_texture_path = "emotions.png"
+emotions_animation_path = "emotions.animation"
+emblem_texture_path = "emblem.png"
+
+[dependencies]
+augments = []
+libraries = ["BattleNetwork.Assets", "BattleNetwork.Emotions"]
+statuses = ["LDR100.Statuses.Burn"]

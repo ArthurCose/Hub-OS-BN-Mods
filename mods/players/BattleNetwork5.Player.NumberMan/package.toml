@@ -1,0 +1,24 @@
+[package]
+category = "player"
+id = "BattleNetwork5.Player.NumberMan"
+name = "NumberMan"
+description = "Time to crunch some numbers!"
+long_description = "Charged Attack =\nDieBomb\n\nAll Null Chips+10\n\nNumberOpen"
+health = 1000
+element = "null"
+preview_texture_path = "preview.png"
+overworld_animation_path = "overworld.animation"
+overworld_texture_path = "overworld.png"
+mugshot_texture_path = "mug.png"
+mugshot_animation_path = "mug.animation"
+emotions_texture_path = "emotions.png"
+emotions_animation_path = "emotions.animation"
+emblem_texture_path = "emblem.png"
+
+[dependencies]
+augments = ["BattleNetwork6.Program15.NumberOpen"]
+libraries = [
+  "BattleNetwork.Assets",
+  "BattleNetwork.Emotions",
+  "dev.konstinople.library.bomb"
+]

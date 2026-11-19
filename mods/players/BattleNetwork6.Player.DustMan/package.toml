@@ -3,7 +3,19 @@ category = "player"
 id = "BattleNetwork6.Player.DustMan"
 name = "DustMan"
 description = "Let's clean up some cybertrash!"
-long_description = "Charged Attack =\nScrapReborn\n\nSpecial =\nDust Suck\n\nBreak Chips+10\n\nSuperArmor\nDustChute: Shuffle up to 3 chips from your hand to the bottom of your folder each turn."
+long_description = """Charged Attack = ScrapReborn (20+ATKx20)
+
+Special = Dust Suck
+Suck in objects and shoot them out for 200 damage.
+
+Abilities:
+
+Non-Timefreeze Break Chips+10
+
+SuperArmor
+
+DustChute: Shuffle up to 3 chips from your hand to the bottom of your folder each turn.
+"""
 health = 1000
 element = "break"
 preview_texture_path = "preview.png"

@@ -5,7 +5,7 @@ name = "Burn Status"
 icon_texture_path = "icon.png"
 flag_name = "BurnLDR"
 description = """
-Take 1 damage every 6 frames for 300 frames. Fire damage refreshes the duration and also places flames on hit.
+Take 1 damage every 10 frames for 300 frames. Fire damage refreshes the duration and also places flames on hit.
 
 Reapplying Burn 5 times causes overheat which deals 5% Max HP and spreads fire in a plus shape.
 

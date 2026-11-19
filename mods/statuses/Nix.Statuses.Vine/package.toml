@@ -1,0 +1,11 @@
+[package]
+category = "status"
+id = "Nix.Statuses.Vine"
+name = "Vine Statuses"
+description = "Applies a Vine and dot dmg."
+icon_texture_path = "icon.png"
+flag_name = "Vine"
+durations = [120]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]

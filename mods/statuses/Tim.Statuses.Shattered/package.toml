@@ -1,0 +1,22 @@
+[package]
+category = "status"
+id = "Tim.Statuses.Shattered"
+name = "Shattered Status"
+icon_texture_path = "icon.png"
+flag_name = "Shattered"
+description = """
+Shattered gives the target 4 stacks and applies vulnerability to break and pierceguard.
+Break-element hits and any hit flagged PierceGuard dealing at least 60 damage
+interact with the status.
+- Such hits remove 1 stack (4 stacks while the target is also Frozen).
+- The damage bonus scales as the target shatters: +13% at 4 stacks up to +40% at
+  1 stack. While Frozen, the bonus increased to +40%.
+- Re-applying Shattered adds 2 stacks (capped at 4) and refreshes the duration.
+The status ends when all stacks are gone, and lasts 11 seconds by default.
+"""
+blocks_flags = []
+blocked_by = []
+blocks_actions = false
+blocks_mobility = false
+durations = [660]
+ailment = true

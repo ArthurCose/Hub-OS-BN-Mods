@@ -1,0 +1,119 @@
+animation state="IDLE_U"
+frame x="0" y="8" w="31" h="40" originx="15" originy="40" flipx="0" duration="0.05"
+frame x="32" y="3" w="31" h="45" originx="15" originy="45" flipx="0" duration="0.05"
+frame x="64" y="1" w="31" h="47" originx="15" originy="47" flipx="0" duration="0.05"
+
+animation state="IDLE_UR"
+frame x="0" y="8" w="31" h="40" originx="15" originy="40" flipx="0" duration="0.05"
+frame x="32" y="3" w="31" h="45" originx="15" originy="45" flipx="0" duration="0.05"
+frame x="64" y="1" w="31" h="47" originx="15" originy="47" flipx="0" duration="0.05"
+
+animation state="IDLE_R"
+frame x="0" y="8" w="31" h="40" originx="15" originy="40" flipx="0" duration="0.05"
+frame x="32" y="3" w="31" h="45" originx="15" originy="45" flipx="0" duration="0.05"
+frame x="64" y="1" w="31" h="47" originx="15" originy="47" flipx="0" duration="0.05"
+
+animation state="IDLE_DR"
+frame x="0" y="8" w="31" h="40" originx="15" originy="40" flipx="0" duration="0.05"
+frame x="32" y="3" w="31" h="45" originx="15" originy="45" flipx="0" duration="0.05"
+frame x="64" y="1" w="31" h="47" originx="15" originy="47" flipx="0" duration="0.05"
+
+animation state="IDLE_D"
+frame x="0" y="8" w="31" h="40" originx="15" originy="40" flipx="1" duration="0.05"
+frame x="32" y="3" w="31" h="45" originx="15" originy="45" flipx="1" duration="0.05"
+frame x="64" y="1" w="31" h="47" originx="15" originy="47" flipx="1" duration="0.05"
+
+animation state="IDLE_DL"
+frame x="0" y="8" w="31" h="40" originx="15" originy="40" flipx="1" duration="0.05"
+frame x="32" y="3" w="31" h="45" originx="15" originy="45" flipx="1" duration="0.05"
+frame x="64" y="1" w="31" h="47" originx="15" originy="47" flipx="1" duration="0.05"
+
+animation state="IDLE_L"
+frame x="0" y="8" w="31" h="40" originx="15" originy="40" flipx="1" duration="0.05"
+frame x="32" y="3" w="31" h="45" originx="15" originy="45" flipx="1" duration="0.05"
+frame x="64" y="1" w="31" h="47" originx="15" originy="47" flipx="1" duration="0.05"
+
+animation state="IDLE_UL"
+frame x="0" y="8" w="31" h="40" originx="15" originy="40" flipx="1" duration="0.05"
+frame x="32" y="3" w="31" h="45" originx="15" originy="45" flipx="1" duration="0.05"
+frame x="64" y="1" w="31" h="47" originx="15" originy="47" flipx="1" duration="0.05"
+
+animation state="WALK_U"
+frame x="0" y="8" w="31" h="40" originx="15" originy="40" flipx="0" duration="0.1"
+frame x="32" y="3" w="31" h="45" originx="15" originy="45" flipx="0" duration="0.1"
+frame x="64" y="1" w="31" h="47" originx="15" originy="47" flipx="0" duration="0.1"
+
+animation state="WALK_UR"
+frame x="0" y="8" w="31" h="40" originx="15" originy="40" flipx="0" duration="0.1"
+frame x="32" y="3" w="31" h="45" originx="15" originy="45" flipx="0" duration="0.1"
+frame x="64" y="1" w="31" h="47" originx="15" originy="47" flipx="0" duration="0.1"
+
+animation state="WALK_R"
+frame x="0" y="8" w="31" h="40" originx="15" originy="40" flipx="0" duration="0.1"
+frame x="32" y="3" w="31" h="45" originx="15" originy="45" flipx="0" duration="0.1"
+frame x="64" y="1" w="31" h="47" originx="15" originy="47" flipx="0" duration="0.1"
+
+animation state="WALK_DR"
+frame x="0" y="8" w="31" h="40" originx="15" originy="40" flipx="0" duration="0.1"
+frame x="32" y="3" w="31" h="45" originx="15" originy="45" flipx="0" duration="0.1"
+frame x="64" y="1" w="31" h="47" originx="15" originy="47" flipx="0" duration="0.1"
+
+animation state="WALK_D"
+frame x="0" y="8" w="31" h="40" originx="15" originy="40" flipx="1" duration="0.1"
+frame x="32" y="3" w="31" h="45" originx="15" originy="45" flipx="1" duration="0.1"
+frame x="64" y="1" w="31" h="47" originx="15" originy="47" flipx="1" duration="0.1"
+
+animation state="WALK_UL"
+frame x="0" y="8" w="31" h="40" originx="15" originy="40" flipx="1" duration="0.1"
+frame x="32" y="3" w="31" h="45" originx="15" originy="45" flipx="1" duration="0.1"
+frame x="64" y="1" w="31" h="47" originx="15" originy="47" flipx="1" duration="0.1"
+
+animation state="WALK_L"
+frame x="0" y="8" w="31" h="40" originx="15" originy="40" flipx="1" duration="0.1"
+frame x="32" y="3" w="31" h="45" originx="15" originy="45" flipx="1" duration="0.1"
+frame x="64" y="1" w="31" h="47" originx="15" originy="47" flipx="1" duration="0.1"
+
+animation state="WALK_DL"
+frame x="0" y="8" w="31" h="40" originx="15" originy="40" flipx="1" duration="0.1"
+frame x="32" y="3" w="31" h="45" originx="15" originy="45" flipx="1" duration="0.1"
+frame x="64" y="1" w="31" h="47" originx="15" originy="47" flipx="1" duration="0.1"
+
+animation state="RUN_U"
+frame x="0" y="55" w="68" h="41" originx="15" originy="41" flipx="0" duration="0.0667"
+frame x="0" y="102" w="71" h="42" originx="17" originy="42" flipx="0" duration="0.0667"
+
+animation state="RUN_UR"
+frame x="0" y="55" w="68" h="41" originx="15" originy="41" flipx="0" duration="0.0667"
+frame x="0" y="102" w="71" h="42" originx="17" originy="42" flipx="0" duration="0.0667"
+
+animation state="RUN_R"
+frame x="0" y="55" w="68" h="41" originx="15" originy="41" flipx="0" duration="0.0667"
+frame x="0" y="102" w="71" h="42" originx="17" originy="42" flipx="0" duration="0.0667"
+
+animation state="RUN_DR"
+frame x="0" y="55" w="68" h="41" originx="15" originy="41" flipx="0" duration="0.0667"
+frame x="0" y="102" w="71" h="42" originx="17" originy="42" flipx="0" duration="0.0667"
+
+animation state="RUN_D"
+frame x="0" y="55" w="68" h="41" originx="15" originy="41" flipx="1" duration="0.0667"
+frame x="0" y="102" w="71" h="42" originx="17" originy="42" flipx="1" duration="0.0667"
+
+animation state="RUN_UL"
+frame x="0" y="55" w="68" h="41" originx="15" originy="41" flipx="1" duration="0.0667"
+frame x="0" y="102" w="71" h="42" originx="17" originy="42" flipx="1" duration="0.0667"
+
+animation state="RUN_L"
+frame x="0" y="55" w="68" h="41" originx="15" originy="41" flipx="1" duration="0.0667"
+frame x="0" y="102" w="71" h="42" originx="17" originy="42" flipx="1" duration="0.0667"
+
+animation state="RUN_DL"
+frame x="0" y="55" w="68" h="41" originx="15" originy="41" flipx="1" duration="0.0667"
+frame x="0" y="102" w="71" h="42" originx="17" originy="42" flipx="1" duration="0.0667"
+
+animation state="DASH_R_LOOP"
+frame x="0" y="55" w="68" h="41" originx="15" originy="41" flipx="0" duration="4f"
+frame x="0" y="102" w="71" h="42" originx="17" originy="42" flipx="0" duration="4f"
+
+animation state="DASH_L_LOOP"
+frame x="0" y="55" w="68" h="41" originx="15" originy="41" flipx="1" duration="4f"
+frame x="0" y="102" w="71" h="42" originx="17" originy="42" flipx="1" duration="4f"

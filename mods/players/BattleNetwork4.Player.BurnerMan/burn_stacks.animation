@@ -1,0 +1,12 @@
+animation state="0"
+frame x="0" y="0" w="18" h="20" originx="0" originy="0" duration="5f"
+
+animation state="1"
+frame x="0" y="0" w="18" h="20" originx="0" originy="0" duration="4f"
+frame x="18" y="0" w="18" h="20" originx="0" originy="0" duration="4f"
+frame x="36" y="0" w="18" h="20" originx="0" originy="0" duration="4f"
+
+animation state="2"
+frame x="18" y="0" w="18" h="20" originx="0" originy="0" duration="4f"
+frame x="36" y="0" w="18" h="20" originx="0" originy="0" duration="4f"
+frame x="54" y="0" w="18" h="20" originx="0" originy="0" duration="4f"

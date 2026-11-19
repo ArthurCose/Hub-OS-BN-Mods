@@ -1,0 +1,37 @@
+[package]
+category = "player"
+id = "BattleNetwork4.player.FireMan"
+name = "FireMan"
+description = """
+"I'm gonna burn you up!"
+
+Passive:
++50 Non-dimming fire element chips.
+Can heal overtime when standing on lava panel.
+
+Charged Attack = Fire Arm
+Shoots flamethrower that covers the entire line. Deal 40-140 ATK5. Can scale up to ATK10.
+
+Chip Charge = Magma Tower
+Consume non-dimming fire chip to summons fire tower that lingers and track nearby enemy and leaves lava when traveling. 
+Inherit consumed chip hitflag.
+Deal 70-150 ATK5. Can scale up to ATK10.
+
+Special = Fire Bomb
+Shoots 3 grenades on random enemy tiles that leaves lingering fire for 3s that deals 10-50 DMG on ATK5.
+Can scale up to ATK10. CD: 8s
+"""
+health = 1000
+element = "fire"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+overworld_animation_path = "overworld.animation"
+overworld_texture_path = "overworld.png"
+mugshot_texture_path = "mug.png"
+mugshot_animation_path = "mug.animation"
+emblem_texture_path = "emblem.png"
+
+[dependencies]
+libraries = ["BattleNetwork.Assets", "Battle.Helpers", "BattleNetwork.PlayerSkins", "BattleNetwork.Emotions"]
+tile_states = ["BattleNetwork5.TileStates.Lava"]
+

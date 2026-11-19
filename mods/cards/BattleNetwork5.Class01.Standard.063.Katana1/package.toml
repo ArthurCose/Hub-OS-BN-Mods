@@ -4,12 +4,12 @@ id = "BattleNetwork5.Class01.Standard.063.Katana1"
 name = "Katana1"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
-codes = ["D", "H", "S"]
-damage = 60
+codes = ["D", "H", "*"]
+damage = 50
 hit_flags = ["Flinch"]
 element = "sword"
 description = "Cut twice once wide once long"
-limit = 4
+limit = 3
 
 tags = ["BN5"]
 

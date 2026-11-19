@@ -1,0 +1,13 @@
+animation state="TALK"
+frame duration="4f" x="4" y="4" w="40" h="48" originx="0" originy="0" flipx="0" flipy="0"
+frame duration="4f" x="48" y="4" w="40" h="48" originx="0" originy="0" flipx="0" flipy="0"
+frame duration="4f" x="92" y="4" w="40" h="48" originx="0" originy="0" flipx="0" flipy="0"
+frame duration="4f" x="136" y="4" w="40" h="48" originx="0" originy="0" flipx="0" flipy="0"
+frame duration="2f" x="180" y="4" w="40" h="48" originx="0" originy="0" flipx="0" flipy="0"
+
+animation state="IDLE"
+frame duration="4f" x="4" y="4" w="40" h="48" originx="0" originy="0" flipx="0" flipy="0"
+frame duration="4f" x="48" y="4" w="40" h="48" originx="0" originy="0" flipx="0" flipy="0"
+frame duration="4f" x="92" y="4" w="40" h="48" originx="0" originy="0" flipx="0" flipy="0"
+frame duration="4f" x="136" y="4" w="40" h="48" originx="0" originy="0" flipx="0" flipy="0"
+frame duration="2f" x="180" y="4" w="40" h="48" originx="0" originy="0" flipx="0" flipy="0"

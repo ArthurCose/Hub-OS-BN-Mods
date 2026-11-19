@@ -4,6 +4,11 @@ local bn_assets = require("BattleNetwork.Assets")
 local SwordLib = require("dev.konstinople.library.sword")
 
 local sword = SwordLib.new_sword()
+sword:set_frame_data(
+	{
+		{ 1, 8 }, { 2, 2 }, { 3, 2 }, { 4, 7 }
+	}
+)
 sword:set_default_blade_texture(bn_assets.load_texture("sword_blades.png"))
 sword:set_default_blade_animation_path(bn_assets.fetch_animation_path("sword_blades.animation"))
 

@@ -8,9 +8,12 @@ preview_texture_path = "preview.png"
 card_class = "mega"
 codes = ["B", "*"]
 element = "aqua"
-damage = 130
+damage = 120
 hit_flags = ["Flinch", "Flash"]
 description = "Snowball expands when hit"
+long_description = """Throw a growing snowball in a line absorbing any objects in its wake.
+
+This lays down ice panels as it travels."""
 time_freeze = true
 regular_allowed = true
 can_boost = true
@@ -19,3 +22,4 @@ tags = ["NAVI"]
 
 [dependencies]
 libraries = ["BattleNetwork6.Libraries.ChipNavi", "BattleNetwork.Assets"]
+tile_states = ["BattleNetwork6.TileStates.Ice"]

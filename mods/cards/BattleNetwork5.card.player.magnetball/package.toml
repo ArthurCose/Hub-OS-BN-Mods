@@ -1,0 +1,25 @@
+[package]
+category = "card"
+id = "BattleNetwork5.card.player.magnetball"
+name = "Magball"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["*"]
+damage = 50
+time_freeze = false
+element = "elec"
+description = " elec magnetball seeks opp"
+can_boost = true
+limit = 0
+hit_flags = ["Flinch"]
+hidden = true
+
+
+
+# this section is optional
+[defines]
+characters = []
+
+# this section is optional
+[dependencies]
+libraries = ["BattleNetwork.Assets", "Battle.Helpers"]

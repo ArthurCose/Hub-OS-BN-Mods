@@ -1,0 +1,52 @@
+animation state="AQUA_PLANET_START"
+frame duration="0.1" x="0" y="0" w="29" h="30" originx="14" originy="29"
+frame duration="0.1" x="29" y="0" w="29" h="30" originx="14" originy="29"
+
+animation state="AQUA_PLANET"
+frame duration="0.1" x="58" y="0" w="30" h="30" originx="14" originy="29"
+frame duration="0.1" x="88" y="0" w="30" h="30" originx="14" originy="29"
+frame duration="0.1" x="0" y="30" w="30" h="30" originx="14" originy="29"
+
+animation state="AQUA_PLANET_END"
+frame duration="0.1" x="29" y="0" w="29" h="30" originx="14" originy="29"
+frame duration="0.1" x="0" y="0" w="29" h="30" originx="14" originy="29"
+
+animation state="FIRE_PLANET_START"
+frame duration="0.1" x="30" y="30" w="29" h="30" originx="14" originy="29"
+frame duration="0.1" x="59" y="30" w="29" h="30" originx="14" originy="29"
+
+animation state="FIRE_PLANET"
+frame duration="0.1" x="88" y="30" w="30" h="30" originx="14" originy="29"
+frame duration="0.1" x="0" y="60" w="30" h="30" originx="14" originy="29"
+frame duration="0.1" x="30" y="60" w="30" h="30" originx="14" originy="29"
+
+animation state="FIRE_PLANET_END"
+frame duration="0.1" x="59" y="30" w="29" h="30" originx="14" originy="29"
+frame duration="0.1" x="30" y="30" w="29" h="30" originx="14" originy="29"
+
+animation state="WOOD_PLANET_START"
+frame duration="0.1" x="60" y="60" w="29" h="30" originx="14" originy="29"
+frame duration="0.1" x="89" y="60" w="29" h="30" originx="14" originy="29"
+
+animation state="WOOD_PLANET"
+frame duration="0.1" x="0" y="90" w="30" h="30" originx="14" originy="29"
+frame duration="0.1" x="30" y="90" w="30" h="30" originx="14" originy="29"
+frame duration="0.1" x="60" y="90" w="30" h="30" originx="14" originy="29"
+
+animation state="WOOD_PLANET_END"
+frame duration="0.1" x="89" y="60" w="29" h="30" originx="14" originy="29"
+frame duration="0.1" x="60" y="60" w="29" h="30" originx="14" originy="29"
+
+animation state="ELEC_PLANET_START"
+frame duration="0.1" x="90" y="90" w="29" h="30" originx="14" originy="29"
+frame duration="0.1" x="0" y="120" w="29" h="30" originx="14" originy="29"
+
+animation state="ELEC_PLANET"
+frame duration="0.1" x="29" y="120" w="30" h="30" originx="14" originy="29"
+frame duration="0.1" x="59" y="120" w="30" h="30" originx="14" originy="29"
+frame duration="0.1" x="89" y="120" w="30" h="30" originx="14" originy="29"
+
+animation state="ELEC_PLANET_END"
+frame duration="0.1" x="0" y="120" w="29" h="30" originx="14" originy="29"
+frame duration="0.1" x="90" y="90" w="29" h="30" originx="14" originy="29"
+

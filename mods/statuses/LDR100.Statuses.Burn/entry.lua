@@ -152,7 +152,7 @@ function status_init(status)
   local activ_comp = entity:create_component(Lifetime.ActiveBattle)
   local timer = 0
   activ_comp.on_update_func = function()
-    if timer % 6 == 0 then
+    if timer % 10 == 0 then
       entity:hit(HIT_PROPS)
     end
     timer = timer + 1

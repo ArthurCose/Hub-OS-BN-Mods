@@ -84,13 +84,7 @@ function make_web(user, props, tiles)
 	local elapsed = 0
 	local total_duration = 360
 
-	web:set_hit_props(
-		HitProps.from_card(
-			props,
-			user:context(),
-			Drag.None
-		)
-	)
+	web:set_hit_props(HitProps.from_card(props, user:context()))
 
 	web.on_update_func = function(self)
 		elapsed = elapsed + 1
@@ -109,7 +103,6 @@ function make_web(user, props, tiles)
 	end
 
 	web.on_attack_func = function(self, entity)
-		entity:apply_status(Hit.Root, 60)
 		self:erase()
 	end
 

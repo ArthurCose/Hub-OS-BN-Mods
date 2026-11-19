@@ -1,0 +1,6 @@
+animation state="STATUS"
+frame duration="0.25" x="0" y="0" w="46" h="48" originx="23" originy="36"
+frame duration="0.25" x="52" y="0" w="46" h="48" originx="23" originy="36"
+
+animation state="STATUS_OUT"
+frame duration="22.1" x="159" y="21" w="25" h="27" originx="12" originy="21"

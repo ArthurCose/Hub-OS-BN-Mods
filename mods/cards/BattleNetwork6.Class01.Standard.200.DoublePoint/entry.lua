@@ -2,8 +2,9 @@ local bn_assets = require("BattleNetwork.Assets")
 local TEXTURE = bn_assets.load_texture("panelgrab.png")
 local ANIMATION_PATH = bn_assets.fetch_animation_path("panelgrab.animation")
 
-local START_SFX = bn_assets.load_audio("colorpoint_steal.ogg")
-local END_SFX = bn_assets.load_audio("colorpoint_buzz.ogg")
+local SUMMON_SFX = Resources.load_audio("orb_summon.ogg")
+local BUZZ_SFX = Resources.load_audio("orb_buzz.ogg")
+local TRAVEL_SFX = Resources.load_audio("orb_travel.ogg")
 
 ---@param user Entity
 function card_init(user, props)
@@ -42,6 +43,7 @@ function card_init(user, props)
 		orb_anim:load(ANIMATION_PATH)
 		orb_anim:set_state("GRAB")
 		orb_anim:on_complete(function()
+			Resources.play_audio(BUZZ_SFX)
 			tile:set_team(team_to_set, Direction.reverse(tile:facing()))
 			orb_anim:set_state(anim_state)
 			orb_anim:set_playback(Playback.Loop)
@@ -85,7 +87,7 @@ function card_init(user, props)
 
 		orb.on_delete_func = function(self)
 			orb_count = orb_count + 1
-			Resources.play_audio(END_SFX)
+			Resources.play_audio(TRAVEL_SFX)
 			self:erase()
 		end
 
@@ -129,7 +131,7 @@ function card_init(user, props)
 			return true
 		end)
 
-		Resources.play_audio(START_SFX)
+		Resources.play_audio(SUMMON_SFX)
 
 		for index = 1, #tile_list, 1 do
 			create_and_spawn_orb(tile_list[index])

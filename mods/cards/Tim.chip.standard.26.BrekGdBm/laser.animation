@@ -1,0 +1,16 @@
+animation state="LASER_START"
+frame duration="0.03" x="0" y="78" w="64" h="2" originx="63" originy="0" flipx="1"
+frame duration="0.03" x="0" y="80" w="228" h="2" originx="227" originy="0" flipx="1"
+frame duration="0.03" x="0" y="56" w="228" h="11" originx="227" originy="5" flipx="1"
+frame duration="0.03" x="0" y="67" w="228" h="11" originx="227" originy="5" flipx="1"
+frame duration="0.03" x="0" y="0" w="228" h="28" originx="227" originy="14" flipx="1"
+
+animation state="LASER_LOOP"
+frame duration="0.07" x="0" y="28" w="228" h="28" originx="227" originy="14" flipx="1"
+
+animation state="LASER_END"
+frame duration="0.04" x="0" y="0" w="228" h="28" originx="227" originy="14" flipx="1"
+frame duration="0.04" x="0" y="67" w="228" h="11" originx="227" originy="5" flipx="1"
+frame duration="0.04" x="0" y="56" w="228" h="11" originx="227" originy="5" flipx="1"
+frame duration="0.04" x="0" y="80" w="228" h="2" originx="227" originy="0" flipx="1"
+frame duration="0.04" x="0" y="78" w="64" h="2" originx="63" originy="0" flipx="1"

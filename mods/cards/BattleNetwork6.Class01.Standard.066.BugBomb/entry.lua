@@ -7,6 +7,8 @@ local BombLib = require("dev.konstinople.library.bomb")
 local bomb_texture = bn_assets.load_texture("bomb.png")
 local bomb_anim_path = bn_assets.fetch_animation_path("bomb.animation")
 
+local land_audio = bn_assets.load_audio("dice_land.ogg")
+
 local bomb = BombLib.new_bomb()
 bomb:set_bomb_texture(bomb_texture)
 bomb:set_bomb_animation_path(bomb_anim_path)
@@ -21,7 +23,8 @@ bomb.swap_bomb_func = function(action)
 	local user = action:owner()
 	local props = action:copy_card_properties()
 	local hit_props = HitProps.from_card(props, user:context())
-
+    local audio_played = false
+	
 	local function decide_bug(attacker, other)
 		if Player.from(other) == nil then return end
 
@@ -53,7 +56,7 @@ bomb.swap_bomb_func = function(action)
 		return spell
 	end
 
-	local field_bomb = Spell.new(Team.Other)
+	local field_bomb = Obstacle.new(Team.Other)
 
 	field_bomb:set_texture(bomb_texture)
 
@@ -63,6 +66,7 @@ bomb.swap_bomb_func = function(action)
 
 	field_bomb:set_facing(user:facing())
 	field_bomb:set_shadow(Shadow.Small)
+	field_bomb:enable_hitbox(false)
 
 	local timer = 60
 
@@ -71,6 +75,7 @@ bomb.swap_bomb_func = function(action)
 
 		if elevation < 16 and elevation > 0 then
 			field_bomb:attack_tile()
+			field_bomb:enable_hitbox()
 		end
 
 		if elevation > 0 then return end
@@ -79,6 +84,11 @@ bomb.swap_bomb_func = function(action)
 			self:delete()
 			return
 		end
+
+        if audio_played == false then
+            audio_played = true
+            Resources.play_audio(land_audio)
+        end
 
 		-- Don't count down if already set to erase
 		if self:will_erase_eof() then return end
@@ -123,5 +133,7 @@ end
 function card_init(user, props)
 	return bomb:create_action(user, function(main_tile, field_bomb)
 		if not main_tile or not main_tile:is_walkable() then return end
+
+		field_bomb:enable_hitbox(true)
 	end)
 end

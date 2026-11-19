@@ -1,0 +1,26 @@
+[package]
+category = "player"
+id = "BattleNetwork5.player.MagnetMan"
+past_ids = ["BattleNetwork5.player.MagnetMan"]
+name = "MagnetMan"
+element = "Elec"
+health = 1100
+description = "charge magnetball/special NS shot,elec elementchip+30atk,innative floatshoes,fixed card MagnetStage"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+overworld_animation_path = "overworld.animation"
+overworld_texture_path = "overworld.png"
+mugshot_texture_path = "mug.png"
+mugshot_animation_path = "mug.animation"
+emotions_texture_path = "emotions.png"
+emotions_animation_path = "emotions.animation"
+emblem_texture_path = "emblem.png"
+
+[dependencies]
+libraries = ["BattleNetwork.Emotions", "BattleNetwork.PlayerSkins"]
+cards = [
+  "BattleNetwork5.card.player.magnetball",
+  "iSsjGohan.Card.stnd.18.MagnetStage"
+]
+
+augments=["BattleNetwork6.Program11.FloatShoes", "BattleNetwork6.Program01.SuperArmor"]

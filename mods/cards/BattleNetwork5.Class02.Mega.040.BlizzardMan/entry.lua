@@ -94,10 +94,11 @@ function card_init(user, props)
 				end
 			end
 
-			tile:attack_entities(self)
+			self:attack_tile()
 
 			if not self:is_sliding() then
 				local dest = self:get_tile(self:facing(), 1)
+				self:current_tile():set_state(TileState.Ice)
 
 				if not dest then
 					delete_counter = true
@@ -175,8 +176,8 @@ function card_init(user, props)
 					end_timer_started = true
 
 					Resources.play_audio(LAUNCH_AUDIO)
-
-					attempt_blizzard_ball(user:current_tile())
+					local sn_tile = user:get_tile(user:facing(), 1)
+					attempt_blizzard_ball(sn_tile)
 				end, true)
 			end)
 		end)

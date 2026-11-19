@@ -8,9 +8,12 @@ preview_texture_path = "preview.png"
 card_class = "mega"
 codes = ["B"]
 element = "aqua"
-damage = 190
+damage = 170
 hit_flags = ["Flinch", "Flash"]
 description = "Snowball expands when hit"
+long_description = """Throw a growing snowball in a line absorbing any objects in its wake.
+
+This lays down ice panels as it travels."""
 time_freeze = true
 regular_allowed = false
 can_boost = true

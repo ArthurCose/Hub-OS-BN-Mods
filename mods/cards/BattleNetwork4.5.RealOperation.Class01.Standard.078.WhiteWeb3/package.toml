@@ -11,20 +11,18 @@ secondary_element = "Summon"
 limit = 3
 damage = 100
 card_class = "standard"
+hit_flags = ["Flinch", "Root"]
+status_durations = [{ flag_name = "Root", duration = 60 }]
 can_boost = true
 description = "Rooting webs spawn on enemy tiles"
 long_description = """Spawn up to 4 webs on enemy tiles! Max of 4 webs possible to be spawned.
 Using the chip again when webs are already on your opponents field will cause the chip
 to spawn less webs making the total webs on the enemy field up to 4. Will not spawn on holes.
 
-Webs last 360f and root enemies that step on them.
+Webs last 360f and root(60f) enemies that step on them.
 
 Webs on grass are harder to see..."""
 regular_allowed = true
-
-hit_flags = ["Flinch"]
-
-
 
 [dependencies]
 libraries = ["BattleNetwork.Assets"]

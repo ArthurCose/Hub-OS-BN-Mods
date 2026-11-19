@@ -1,0 +1,26 @@
+[package]
+category = "card"
+id = "Tim.chip.standard.26.BrekGdBm"
+name = "BrekGdBm"
+long_name = "BreakGodBeam"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["B", "S" ,"M"]
+damage = 160
+element = "break"
+secondary_element = "summon"
+description = "Stn fire brk beam"
+long_description = """
+Summon a stone turret (150HP) that fires a break beam down the row
+after a brief delay.
+Laser pierces invis but retain retain intangible.
+Stone turret can only be damaged by break and guard pierce. Applies Shattered.
+"""
+can_boost = true
+card_class = "standard"
+limit = 2
+hit_flags = ["Flash", "PierceInvis", "RetainIntangible", "Shattered", "PierceGuard"]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]
+statuses = ["Tim.Statuses.Shattered"]

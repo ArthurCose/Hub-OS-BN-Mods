@@ -34,7 +34,7 @@ function player_init(player)
     end
   end)
 
-  player:add_aux_prop(AuxProp.new():declare_immunity(Hit.ailments() | Hit.Flinch))
+  player:add_aux_prop(AuxProp.new():declare_immunity(Hit.Flinch))
 
   player:set_charge_position(2, -34)
 
@@ -164,7 +164,7 @@ function player_init(player)
       local spell = Spell.new(player:team())
 
       spell:set_hit_props(HitProps.new(
-        20 * math.min(5, player:attack_level()) + 60,
+        20 * math.min(5, player:attack_level()) + 20,
         Hit.Flinch | Hit.Flash | Hit.PierceGuard,
         Element.Break,
         player:context()
