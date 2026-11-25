@@ -19,22 +19,25 @@ function card_init(user)
 
 	action.on_execute_func = function()
 		local team = user:team()
-		local tile = nil
-		tile = user:current_tile()
+		---@type PanelGrabOptions
+		local options = {}
+		---@type Tile?
+		local tile = user:current_tile()
 		local direction = user:facing()
 
-		if team ~= Team.Other then
-			while tile and tile:team() == team do
-				local next_tile = tile:get_tile(direction, 1)
-				tile = next_tile
-			end
-		else
-			tile = user:get_tile(user:facing(), 1)
+		while tile and tile:team() == team do
+			local next_tile = tile:get_tile(direction, 1)
+			tile = next_tile
 		end
 
+		if not tile or tile:is_edge() then
+			-- fallback, nonclaiming attack directly ahead
+			tile = user:get_tile(user:facing(), 1)
+			options.claim = false
+		end
 
 		if tile then
-			local spell = PanelGrabLib.create_spell(team, direction)
+			local spell = PanelGrabLib.create_spell(team, direction, options)
 			Field.spawn(spell, tile)
 		end
 	end
