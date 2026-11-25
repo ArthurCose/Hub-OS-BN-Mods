@@ -3,3 +3,6 @@ category = "library"
 id = "dev.konstinople.library.bomb"
 name = "Bomb Library"
 description = "Simplifies bomb animations.\n\nRequires a CHARACTER_THROW state on players."
+
+[dependencies]
+libraries = ["dev.konstinople.library.field_math"]

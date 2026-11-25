@@ -1,9 +1,13 @@
+---@type dev.konstinople.library.field_math
+local FieldMath = require("dev.konstinople.library.field_math")
+
 local DEFAULT_FRAME_DATA = { { 1, 5 }, { 2, 4 }, { 3, 3 }, { 4, 5 }, { 5, 4 } }
 local DEFAULT_AIR_DURATION = 40
 local DEFAULT_PEAK = 60
 
 ---@class dev.konstinople.library.bomb.Bomb
 ---@field target_tile_func fun(user: Entity): Tile?
+---@field relative_target_func fun(user: Entity): number, number
 ---@field swap_bomb_func fun(action: Action): Entity Called when the bomb is released from the owner's hand, this entity will be passed to the callback in bomb:create_action()
 local Bomb = {}
 Bomb.__index = Bomb
@@ -139,67 +143,62 @@ local function play_standard_animation(self, user, bomb, bomb_swapped, release_x
   local air_duration = self._bomb_air_duration or DEFAULT_AIR_DURATION
   local peak = -(self._bomb_peak or DEFAULT_PEAK)
 
-  local TILE_WIDTH = Tile:width()
-  local HALF_TILE_WIDTH = TILE_WIDTH / 2
-
-  local i = 0
-  local x = 0
-  local y = release_y - math.abs(release_x) * 0.5
-  local vel_x = (TILE_WIDTH * 3) / air_duration
-
   local rise_duration = 12 / 40 * air_duration
   local fall_duration = 28 / 40 * air_duration
 
-  -- resolve target tile
+  local TILE_WIDTH = Tile:width()
+
+  local time = 0
+  local start_x, start_y = FieldMath.local_to_global(user:current_tile(), 0, 0)
+  local rel_dest_x, rel_dest_y = TILE_WIDTH * 3, 0
+  local elevation = release_y - math.abs(release_x) * 0.5
   local facing_direction = user:facing()
-  local target_tile = user:get_tile(user:facing(), 3)
 
   if facing_direction == Direction.Left then
     -- flip animation direction based on the user's facing direction
-    vel_x = -vel_x
+    rel_dest_x = -rel_dest_x
+  end
+
+  if self.relative_target_func then
+    rel_dest_x, rel_dest_y = self.relative_target_func(user)
   end
 
   local component
 
-  local update_tile = function()
-    -- necessary for proper sprite layering
+  ---@param progress number
+  local resolve_global_offset = function(progress)
+    return
+        start_x + rel_dest_x * progress,
+        start_y + rel_dest_y * progress
+  end
 
-    if x > HALF_TILE_WIDTH then
-      local next_tile = bomb:get_tile(Direction.Right, 1)
+  ---@param progress number
+  local update_tile = function(progress)
+    local x, y = resolve_global_offset(progress)
+    local tile = FieldMath.global_to_tile_clamped(x, y)
+    local offset_x, offset_y = FieldMath.global_to_relative(tile, x, y)
 
-      if next_tile then
-        x = x - TILE_WIDTH
-
-        next_tile:add_entity(bomb)
-        next_tile:remove_reservation_for(bomb)
-      end
-    elseif x < -HALF_TILE_WIDTH then
-      local next_tile = bomb:get_tile(Direction.Left, 1)
-
-      if next_tile then
-        x = x + TILE_WIDTH
-        next_tile:add_entity(bomb)
-        next_tile:remove_reservation_for(bomb)
-      end
-    end
+    tile:add_entity(bomb)
+    bomb:set_offset(offset_x, offset_y)
   end
 
   local fall_func = function()
-    i = i + 1
+    time = time + 1
 
-    local progress = i / fall_duration
+    local fall_progress = (time - rise_duration) / fall_duration
+    elevation = peak - peak * ease_in(fall_progress)
 
-    x = x + vel_x
-    y = peak - peak * ease_in(progress)
+    local progress = time / air_duration
+    update_tile(progress)
 
-    update_tile()
-
-    bomb:set_offset(math.floor(x), 0)
-    bomb:set_elevation(-y)
+    bomb:set_elevation(-elevation)
 
     if progress < 1 then
       return
     end
+
+    local global_x, global_y = resolve_global_offset(progress)
+    local target_tile = FieldMath.global_to_tile(global_x, global_y)
 
     if bomb_swapped then
       component:eject()
@@ -221,23 +220,19 @@ local function play_standard_animation(self, user, bomb, bomb_swapped, release_x
   end
 
   local rise_func = function()
-    i = i + 1
+    time = time + 1
 
-    local progress = i / rise_duration
+    local rise_progress = time / rise_duration
+    elevation = ease_out(rise_progress) * (peak - release_y) + release_y
 
-    x = x + vel_x
-    y = ease_out(progress) * (peak - release_y) + release_y
+    local progress = time / air_duration
+    update_tile(progress)
 
-    update_tile()
+    bomb:set_elevation(-elevation)
 
-    bomb:set_offset(math.floor(x), 0)
-    bomb:set_elevation(-y)
-
-    if progress >= 1 then
+    if rise_progress >= 1 then
       -- swap update func
       component.on_update_func = fall_func
-      -- reset i
-      i = 0
     end
   end
 
