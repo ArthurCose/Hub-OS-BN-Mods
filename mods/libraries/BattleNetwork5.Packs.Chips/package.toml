@@ -63,6 +63,9 @@ cards = [
   "BattleNetwork5.Class02.Mega.040.BlizzardMan",
   "BattleNetwork5.Class02.Mega.041.BlizzardManEX",
   "BattleNetwork5.Class02.Mega.042.BlizzardManSP",
+  "BattleNetwork5.Class02.Mega.043.ShadeMan",
+  "BattleNetwork5.Class02.Mega.044.ShadeManEX",
+  "BattleNetwork5.Class02.Mega.045.ShadeManSP",
   "BattleNetwork5.Class02.Mega.052.LarkMan",
   "BattleNetwork5.Class02.Mega.053.LarkManEX",
   "BattleNetwork5.Class02.Mega.054.LarkManSP",
@@ -85,4 +88,5 @@ cards = [
   "BattleNetwork5.Class06.Fixed.002.Colonel",
   "BattleNetwork5.Class06.Fixed.005.Colonel",
   "BattleNetwork5.Class06.Fixed.006.Colonel",
+  "BattleNetwork5.ProgramAdvance.027.BigNoise",
 ]

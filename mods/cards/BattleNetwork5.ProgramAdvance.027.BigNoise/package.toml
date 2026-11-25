@@ -1,0 +1,20 @@
+[package]
+category = "card"
+id = "BattleNetwork5.ProgramAdvance.027.BigNoise"
+name = "BigNoise"
+description = "Generates ultrasonc waves!"
+icon_texture_path = "icon.png"
+codes = ["*"]
+damage = 400
+element = "null"
+card_class = "recipe"
+time_freeze = true
+can_boost = false
+hit_flags = ["PierceInvis", "Flinch", "Paralyze"]
+status_durations = [{ flag_name = "Paralyze", duration = 180 }]
+tags = ["PROGRAM_ADVANCE", "BN5", "EXE5"]
+recipes = [ { mix = [{ name = "Pulsar3" }, { name = "Pulsar3" }, { name = "ShadeMn\ue001" }] } ]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets", "BattleNetwork6.Libraries.ChipNavi"]
+cards = ["BattleNetwork5.Class01.Standard.014.Pulsar3", "BattleNetwork5.Class02.Mega.045.ShadeManSP"]

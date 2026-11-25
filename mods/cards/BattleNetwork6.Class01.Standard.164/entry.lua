@@ -23,10 +23,15 @@ function card_init(user)
 		tile = user:current_tile()
 		local direction = user:facing()
 
-		while tile and tile:team() == team do
-			local next_tile = tile:get_tile(direction, 1)
-			tile = next_tile
+		if team ~= Team.Other then
+			while tile and tile:team() == team do
+				local next_tile = tile:get_tile(direction, 1)
+				tile = next_tile
+			end
+		else
+			tile = user:get_tile(user:facing(), 1)
 		end
+
 
 		if tile then
 			local spell = PanelGrabLib.create_spell(team, direction)

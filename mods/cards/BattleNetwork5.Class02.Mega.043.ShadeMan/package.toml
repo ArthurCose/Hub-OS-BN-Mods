@@ -1,0 +1,25 @@
+[package]
+category = "card"
+id = "BattleNetwork5.Class02.Mega.043.ShadeMan"
+name = "ShadeMan"
+description = "CrshNoise attck all direction"
+long_description = """ShadeMan attacks with an ElecPulse-shaped attack, piercing invisible.
+Before ShadeMan attacks, you can input a Command Code to add an effect. You do not hold A for these commands.
+Paralyze: Down, Down-Right, Right, A. Paralysis lasts for 2 seconds (120f)
+Confuse: Down, Down-Left, Left, A. Confusion lasts for 4 seconds (240f)"""
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["S", "*"]
+damage = 120
+element = "null"
+card_class = "Mega"
+limit = 2
+time_freeze = true
+can_boost = true
+regular_allowed = true
+hit_flags = ["PierceInvis", "Flinch", "Flash"]
+status_durations = [{ flag_name = "Flash", level = 1 }]
+tags = ["NAVI"]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets", "BattleNetwork6.Libraries.ChipNavi", "dev.konstinople.library.vari"]

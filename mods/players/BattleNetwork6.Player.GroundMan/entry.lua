@@ -113,7 +113,7 @@ function player_init(player)
     end
   end)
 
-  player:add_aux_prop(AuxProp.new():declare_immunity(Hit.ailments() | Hit.Flinch))
+  player:add_aux_prop(AuxProp.new():declare_immunity(Hit.Flinch))
 
   player:set_charge_position(2, -34)
 

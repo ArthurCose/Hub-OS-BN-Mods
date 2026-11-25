@@ -30,53 +30,57 @@ function card_init(user)
 			test_offset = -1
 		end
 
-		-- find opponent panels ahead of us
-		while not found_opponent_panels do
+		if team ~= Team.Other then
+			-- find opponent panels ahead of us
+			while not found_opponent_panels do
+				x = x + test_offset
+
+				for y = 0, Field.height() - 1 do
+					local tile = Field.tile_at(x, y)
+
+					if not tile then
+						-- reached out of bounds, give up
+						return
+					end
+
+					if tile:team() ~= team and not tile:is_edge() then
+						found_opponent_panels = true
+						break
+					end
+				end
+			end
+
+			-- rewind to find area we've fully claimed, in case we're surrounded by opponent tiles
+			while true do
+				x = x - test_offset
+
+				local has_opponent_panels = false
+
+				for y = 0, Field.height() - 1 do
+					local tile = Field.tile_at(x, y)
+
+					if not tile then
+						-- reached out of bounds, give up
+						return
+					end
+
+					if tile:team() ~= team and not tile:is_edge() then
+						has_opponent_panels = true
+						break
+					end
+				end
+
+				if not has_opponent_panels then
+					-- no opponent panels in the column!
+					break
+				end
+			end
+
+			-- step forward once to get out of the area fully claimed by us
 			x = x + test_offset
-
-			for y = 0, Field.height() - 1 do
-				local tile = Field.tile_at(x, y)
-
-				if not tile then
-					-- reached out of bounds, give up
-					return
-				end
-
-				if tile:team() ~= team and not tile:is_edge() then
-					found_opponent_panels = true
-					break
-				end
-			end
+		else
+			x = user:get_tile(user:facing(), 1):x()
 		end
-
-		-- rewind to find area we've fully claimed, in case we're surrounded by opponent tiles
-		while true do
-			x = x - test_offset
-
-			local has_opponent_panels = false
-
-			for y = 0, Field.height() - 1 do
-				local tile = Field.tile_at(x, y)
-
-				if not tile then
-					-- reached out of bounds, give up
-					return
-				end
-
-				if tile:team() ~= team and not tile:is_edge() then
-					has_opponent_panels = true
-					break
-				end
-			end
-
-			if not has_opponent_panels then
-				-- no opponent panels in the column!
-				break
-			end
-		end
-
-		-- step forward once to get out of the area fully claimed by us
-		x = x + test_offset
 
 		-- spawn panel grab at every tile in the column
 		for y = 0, Field.height() - 1 do
