@@ -79,7 +79,7 @@ local defeated_mob = bn_assets.load_audio("explosion_defeatedmob.ogg")
 local wind_puff_texture = bn_assets.load_texture("wind_puff.png")
 local wind_puff_animation_path = bn_assets.fetch_animation_path("wind_puff.animation")
 
-
+---@param player Entity
 function player_init(player)
     local junked_chip_list = {}
     local junk_manager_list = {}
@@ -174,22 +174,19 @@ function player_init(player)
     end
 
     local function create_wind_gust(tile)
-        local gust = Spell.new(player:team())
-
         local facing = tile:facing()
-        local hit_props = HitProps.new(
+
+        local gust = Spell.new(player:team())
+        gust:set_texture(wind_puff_texture)
+        gust:set_facing(facing)
+
+        gust:set_hit_props(HitProps.new(
             0,
             Hit.Drain,
             Element.None,
             player:context(),
             Drag.new(facing, 1)
-        )
-
-        gust:set_hit_props(hit_props)
-
-        gust:set_facing(facing)
-
-        gust:set_texture(wind_puff_texture)
+        ))
 
         local gust_anim = gust:animation()
         gust_anim:load(wind_puff_animation_path)
@@ -218,7 +215,7 @@ function player_init(player)
         gust.on_attack_func = function(self, other)
             local slide_tile = other:get_tile(other:facing(), 1)
 
-            if not other:can_move_to(slide_tile) then return end
+            if not slide_tile or not other:can_move_to(slide_tile) then return end
             if other:is_moving() then return end
 
             other:queue_movement(Movement.new_slide(slide_tile, 6))
@@ -1114,7 +1111,11 @@ function player_init(player)
         card_properties.prevent_time_freeze_counter = true
         card_properties.skip_time_freeze_intro = true
 
-        player:queue_action(Action.from_card(player, card_properties))
+        local action = Action.from_card(player, card_properties)
+
+        if action then
+            player:queue_action(action)
+        end
 
         if player:ignoring_negative_tile_effects() == false then
             player:ignore_negative_tile_effects(true)
@@ -1173,8 +1174,10 @@ function player_init(player)
         end)
 
         for _, entity in ipairs(player_list) do
-            entity:eject(junk_manager_list[entity:id()][1])
-            entity:eject(junk_manager_list[entity:id()][2])
+            for _, component in ipairs(junk_manager_list[entity:id()]) do
+                component:eject()
+            end
+
             junk_manager_list[entity:id()] = nil
         end
     end
@@ -1446,9 +1449,15 @@ function player_init(player)
         local action = Action.new(player, "CHARACTER_SPECIAL")
 
         action.on_execute_func = function()
+            local facing = player:facing()
+            local tile = player:get_tile(facing, 1)
+
+            if not tile then
+                return
+            end
+
             local spell = Spell.new(player:team())
             spell:set_tile_highlight(Highlight.Flash)
-            local facing = player:facing()
             spell:set_hit_props(
                 HitProps.new(
                     150,
@@ -1476,7 +1485,6 @@ function player_init(player)
                 spell:erase()
             end
 
-            local tile = player:current_tile():get_tile(facing, 1)
             Field.spawn(spell, tile)
         end
 
@@ -1512,6 +1520,13 @@ function player_init(player)
         local action = Action.new(player, "CHARACTER_SPECIAL")
 
         action.on_execute_func = function()
+            local facing = player:facing()
+            local tile = player:get_tile(facing, 1)
+
+            if not tile then
+                return
+            end
+
             local spell = Spell.new(player:team())
             spell:set_tile_highlight(Highlight.Flash)
 
@@ -1519,15 +1534,13 @@ function player_init(player)
             overlay_animation:set_playback(Playback.Once)
             overlay_animation:apply(overlay)
 
-            local facing = player:facing()
             spell:set_hit_props(
                 HitProps.new(
                     60,
                     Hit.NoCounter,
                     Element.None,
                     Element.None,
-                    player:context(),
-                    Drag.None
+                    player:context()
                 )
             )
             local can_spell_attack = false
@@ -1560,7 +1573,6 @@ function player_init(player)
                 )
             end
 
-            local tile = player:current_tile():get_tile(facing, 1)
             Field.spawn(spell, tile)
         end
 
@@ -1842,17 +1854,9 @@ function player_init(player)
         end
     end
 
-    soul_metal.on_update_func = function(self)
-
-    end
-
-    soul_wood.on_update_func = function(self)
-
-    end
-
-    soul_junk.on_update_func = function(self)
-
-    end
+    soul_metal.on_update_func = function(self) end
+    soul_wood.on_update_func = function(self) end
+    soul_junk.on_update_func = function(self) end
 
     soul_blues.on_update_func = function(self)
         if shield_cooldown > 0 then
@@ -1943,9 +1947,7 @@ function player_init(player)
         end
     end
 
-    soul_roll.on_update_func = function(self)
-
-    end
+    soul_roll.on_update_func = function(self) end
 
     soul_wind.on_update_func = function(self)
         if player:ignoring_hole_tiles() == false then
@@ -1957,13 +1959,8 @@ function player_init(player)
         end
     end
 
-    soul_thunder.on_update_func = function(self)
-
-    end
-
-    soul_search.on_update_func = function(self)
-
-    end
+    soul_thunder.on_update_func = function(self) end
+    soul_search.on_update_func = function(self) end
 
     -- Soul Unison Button Functions
     local function obey_rules(count, item)
