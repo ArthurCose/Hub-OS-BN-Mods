@@ -11,12 +11,17 @@ overworld_animation_path = "overworld.animation"
 overworld_texture_path = "overworld.png"
 mugshot_texture_path = "mug.png"
 mugshot_animation_path = "mug.animation"
+emotions_texture_path = "emotions.png"
+emotions_animation_path = "emotions.animation"
 
 [dependencies]
 augments = [
     "BattleNetwork4.DarkChipSlots",
     "dev.GladeWoodsgrove.Augments.ModularShuffle",
-    "BattleNetwork5.NaviCustomizer.Program35.SoulTime1"
+    "BattleNetwork5.NaviCustomizer.Program35.SoulTime1",
+    "BattleNetwork6.Program15.NumberOpen",
+    "HubOS.Augments.IgnoreNegativeTileEffects",
+    "HubOS.Augments.IgnoreHoles",
 ]
 cards = [
     "BattleNetwork6.Class01.Standard.004",
@@ -27,16 +32,19 @@ cards = [
     "BattleNetwork4.HiddenAbility.FireArm",
     "BattleNetwork4.HiddenAbility.ZapRing",
     "BattleNetwork5.Class02.Mega.007.Poltergeist",
-    "BattleNetwork3.Class01.Standard.015.Bubbler"
+    "BattleNetwork3.Class01.Standard.015.Bubbler",
 ]
 libraries = [
     "BattleNetwork.Assets",
+    "BattleNetwork.FormIntro",
+    "BattleNetwork.SoulUnisons",
+    "BattleNetwork.WindGust",
     "dev.konstinople.library.bomb",
     "dev.konstinople.library.shield",
     "BattleNetwork4.Action.GutsMachGun",
-    "dev.konstinople.library.panel_step"
+    "dev.konstinople.library.panel_step",
 ]
 tile_states = [
     "BattleNetwork5.TileStates.Lava",
-    "BattleNetwork6.TileStates.Grass"
+    "BattleNetwork6.TileStates.Grass",
 ]

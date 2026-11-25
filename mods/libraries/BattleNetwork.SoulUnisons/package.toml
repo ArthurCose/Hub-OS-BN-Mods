@@ -1,0 +1,8 @@
+[package]
+category = "library"
+id = "BattleNetwork.SoulUnisons"
+name = "Soul Unison Lib"
+description = ""
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]

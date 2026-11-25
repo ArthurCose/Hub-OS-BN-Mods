@@ -1,6 +1,4 @@
-imagePath="C:/Users/seven/OneDrive/Desktop/Games, Engines, and Assets/0 Games/HubOS Release/client/mods/players/BN4_Megaman/forms/RS_02_GUTS/guts_punch.png"
-
-animation state="DEFAULT"
+animation state="CHARACTER_SPECIAL"
 frame duration="0.033" x="36" y="121" w="20" h="22" originx="30" originy="41" flipx="0" flipy="0"
 frame duration="0.05" x="2" y="121" w="30" h="25" originx="28" originy="44" flipx="0" flipy="0"
 frame duration="0.05" x="2" y="49" w="44" h="32" originx="-21" originy="39" flipx="0" flipy="0"
