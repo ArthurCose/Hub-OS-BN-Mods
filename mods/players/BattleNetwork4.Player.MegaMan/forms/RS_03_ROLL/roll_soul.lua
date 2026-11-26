@@ -49,13 +49,11 @@ return function(soul_manager)
 
         local facing = user:facing()
 
-        local do_attack = function()
+        self:on_anim_frame(2, function()
           local spawn_tile = user:get_tile(facing, 1)
           if not spawn_tile then return end
 
           local spell = Spell.new(user:team())
-          local direction = facing
-
           spell:set_facing(facing)
           spell:set_texture(ROLL_ARROW_TEXTURE)
 
@@ -77,24 +75,22 @@ return function(soul_manager)
           spell:set_hit_props(hit_props)
 
           spell.on_update_func = function(self)
-            local tile = self:current_tile()
-
-            tile:attack_entities(self)
+            self:attack_tile()
 
             if self:is_sliding() then return end
 
-            if tile:is_edge() then
+            local dest = self:get_tile(facing, 1)
+
+            if not dest then
               self:erase()
               return
             end
-
-            local dest = self:get_tile(direction, 1)
 
             self:slide(dest, 5)
           end
 
           spell.on_attack_func = function(self, other)
-            if Character.from(other) == nil and Player.from(other) == nil then return end
+            if Character.from(other) == nil then return end
 
             for i = 1, #other:field_cards(), 1 do
               other:remove_field_card(i)
@@ -122,9 +118,7 @@ return function(soul_manager)
           spell:set_tile_highlight(Highlight.Solid)
 
           Field.spawn(spell, spawn_tile)
-        end
-
-        self:on_anim_frame(2, do_attack)
+        end)
       end
 
       return action

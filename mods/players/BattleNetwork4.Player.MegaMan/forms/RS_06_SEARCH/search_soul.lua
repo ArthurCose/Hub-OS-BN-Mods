@@ -118,16 +118,12 @@ return function(soul_manager)
 
   local function create_cursor()
     cursor = Spell.new(player:team())
-
     cursor:set_texture(cursor_texture)
+    cursor:set_layer(-5)
+    cursor:set_offset(0, -10)
 
     local anim = cursor:animation()
     anim:load(cursor_animation_path)
-
-    cursor:sprite():set_layer(-5)
-
-    cursor:set_offset(0, -10)
-
     anim:set_state("SPAWN")
     anim:set_playback(Playback.Loop)
 
@@ -166,15 +162,16 @@ return function(soul_manager)
     end,
 
     special_attack_func = function()
-      if cursor ~= nil then return end
-      if search_cursor_timer < 300 then return end
-
-      cursor = create_cursor()
+      if cursor ~= nil or search_cursor_timer < 300 then
+        local action = Action.new(player)
+        action:set_lockout(ActionLockout.new_sequence())
+        return action
+      end
 
       local action = Action.new(player, "SEARCH_RIFLE")
-
       action:override_animation_frames({ { 1, 30 } })
 
+      cursor = create_cursor()
       cursor:set_hit_props(
         HitProps.new(
           0,
@@ -229,8 +226,6 @@ return function(soul_manager)
 
         player:queue_action(rifle_action)
       end
-
-      cursor.can_move_to_func = function() return true end
 
       action.on_execute_func = function(self, user)
         Field.spawn(cursor, user:current_tile())

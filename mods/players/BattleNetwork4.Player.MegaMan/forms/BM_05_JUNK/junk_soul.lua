@@ -126,7 +126,11 @@ return function(soul_manager)
     end,
 
     special_attack_func = function()
-      if remaining_geists == 0 then return end
+      if remaining_geists == 0 then
+        local action = Action.new(player)
+        action:set_lockout(ActionLockout.new_sequence())
+        return action
+      end
 
       remaining_geists = remaining_geists - 1
 
