@@ -1,0 +1,21 @@
+[package]
+category = "card"
+id = "BattleNetwork5.Class02.Mega.039.Colonel.ToadManSP"
+name = "ToadMan\ue001"
+description = "Sing and paralyze the enemy"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["T"]
+damage = 220
+element = "elec"
+card_class = "Mega"
+limit = 1
+time_freeze = true
+can_boost = true
+regular_allowed = false
+hit_flags = ["Flinch", "Paralyze"]
+status_durations = [{ flag_name = "Paralyze", duration = 90 }]
+tags = ["NAVI"]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets", "BattleNetwork6.Libraries.ChipNavi"]

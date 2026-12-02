@@ -1,0 +1,24 @@
+[package]
+category = "card"
+id = "BattleNetwork6.Class01.Standard.047.IronShell3"
+name = "IronShl3"
+long_name = "IronShell3"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["L", "M", "N"]
+time_freeze = false
+element = "break"
+limit = 3
+damage = 130
+card_class = "standard"
+can_boost = true
+description = "Fire off piercing shell"
+hit_flags = ["Flinch"]
+
+[defines]
+characters = []
+
+[dependencies]
+characters = []
+libraries = ["BattleNetwork.Assets"]
+cards = []

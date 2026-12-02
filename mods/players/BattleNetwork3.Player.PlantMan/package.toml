@@ -3,7 +3,7 @@ category = "player"
 id = "BattleNetwork3.Player.PlantMan"
 name = "PlantMan"
 health = 1000
-description = "Charged Attack = Bamboo Sword\n\nSpecial = Plant Weed\n\nNon-Dimming Wood Chips +10\nNon-Dimming Wood Chip Recovery (Heals 40HP)"
+description = "Charged Attack = RoseNeedle\n\nSpecial = Plant Weed\n\nNon-Dimming Wood Chips +10\nNon-Dimming Wood Chip Recovery (Heals up to 40HP)"
 element = "wood"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
@@ -17,5 +17,4 @@ emblem_texture_path = "emblem.png"
 
 [dependencies]
 libraries = ["BattleNetwork.Assets", "BattleNetwork.Emotions", "BattleNetwork.PlayerSkins"]
-cards = ["BattleNetwork6.Class01.Standard.078"]
 statuses = ["Nix.Statuses.Vine"]

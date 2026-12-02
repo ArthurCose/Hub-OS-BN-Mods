@@ -7,14 +7,14 @@ local AUDIO = bn_assets.load_audio("shrimpy.ogg")
 
 local S_AUDIO = bn_assets.load_audio("dust_launch.ogg")
 
-function card_init(actor, props)
-	local action = Action.new(actor, "CHARACTER_SHOOT")
+function card_init(user, props)
+	local action = Action.new(user, "CHARACTER_SHOOT")
 
 	local frame_sht = { { 1, 2 }, { 2, 2 }, { 3, 4 }, { 2, 14 } }
-	
+
 	local frame_times = { { 1, 2 }, { 1, 2 }, { 2, 4 }, { 2, 14 } }
 	local meddy = false
-	
+
 	if props.hit_flags & Hit.NoCounter ~= 0 then
 		meddy = true
 		props.hit_flags = props.hit_flags & ~Hit.NoCounter
@@ -51,18 +51,17 @@ end
 function create_wideshot(user, props, meddy, tile)
 	local rng = math.random(1, 100)
 	local hit_props = HitProps.from_card(
-			props,
-			context,
-			Drag.None
-		)
-    
-	if not meddy then 
+		props,
+		user:context()
+	)
+
+	if not meddy then
 		if rng >= 25 then
 			hit_props.flags = hit_props.flags & ~Hit.Flash
 		end
 
 		rng = math.random(1, 100)
-		
+
 		if rng >= 50 then
 			hit_props.flags = hit_props.flags & Hit.GuardPierce
 		end
@@ -94,7 +93,7 @@ function create_wideshot(user, props, meddy, tile)
 			rng = math.random(1, 100)
 		end
 	end
-	
+
 	local spell = Spell.new(user:team())
 	spell:set_facing(user:facing())
 	spell:set_hit_props(hit_props)
@@ -145,7 +144,7 @@ function create_wideshot(user, props, meddy, tile)
 
 		rng = math.random(1, 100)
 
-		if not meddy then	
+		if not meddy then
 			if rng >= 80 then
 				tile:set_state(TileState.Poison)
 			elseif rng < 80 and rng >= 70 then
@@ -177,11 +176,11 @@ function create_wideshot(user, props, meddy, tile)
 	end
 
 	spell.on_attack_func = function(self, other)
-		local recov = bn_assets.Recovery.new(user, props.damage//2)
-        Field.spawn(recov, user:current_tile())
+		local recov = bn_assets.Recovery.new(user, props.damage // 2)
+		Field.spawn(recov, user:current_tile())
 
 		rng = math.random(1, 100)
-		if not meddy then 
+		if not meddy then
 			if rng >= 70 then
 				other:current_tile():set_state(TileState.Poison)
 				other:get_tile(Direction.Up, 1):set_state(TileState.Poison)

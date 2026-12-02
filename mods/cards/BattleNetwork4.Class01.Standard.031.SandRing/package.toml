@@ -1,0 +1,17 @@
+[package]
+category = "card"
+id = "BattleNetwork4.Class01.Standard.031.SandRing"
+name = "SandRing"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["*"]
+damage = 0
+can_boost = false
+hit_flags = ["Flinch"]
+element = "None"
+description = "Opens a pitfall trap"
+limit = 5
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]
+tile_states = ["BattleNetwork3.TileStates.Sand"]

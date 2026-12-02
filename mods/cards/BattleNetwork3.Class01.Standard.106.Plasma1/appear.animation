@@ -1,0 +1,9 @@
+animation state="APPEAR"
+frame x="0" y="0" w="24" h="52" originx="12" originy="49" duration="1f"
+frame x="24" y="0" w="24" h="52" originx="12" originy="49" duration="1f"
+frame x="48" y="0" w="24" h="52" originx="12" originy="49" duration="1f"
+
+animation state="DISAPPEAR"
+frame x="72" y="0" w="24" h="52" originx="12" originy="49" duration="1f"
+frame x="48" y="0" w="24" h="52" originx="12" originy="49" duration="1f"
+frame x="24" y="0" w="24" h="52" originx="12" originy="49" duration="1f"

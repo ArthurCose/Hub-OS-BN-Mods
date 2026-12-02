@@ -17,7 +17,7 @@ description = "Places a healing candle"
 long_description = """
 Places down a 50HP candle which heals the user and their team by 400HP at a rate of 1HP/3frames.
 
-While active your teams chips deal an addition 10 damage.
+While active your team's chips deal an additional 10 damage.
 
 Expires after 1200f.
 """

@@ -1,0 +1,18 @@
+[package]
+category = "card"
+id = "BattleNetwork1.Class01.Standard.038.TriLance"
+name = "TriLance"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["K", "L", "M"]  
+damage = 70
+hit_flags = ["Flinch"]
+time_freeze = false
+element = "None"
+description = "Fires a 3-lance burst"
+limit = 2
+tags = []
+
+[dependencies]
+libraries = ["BattleNetwork.Assets", "Battle.Helpers"]
+cards = []

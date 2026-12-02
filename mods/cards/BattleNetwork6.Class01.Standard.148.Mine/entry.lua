@@ -64,7 +64,7 @@ function card_init(user, props)
     mine_anim:set_playback(Playback.Loop)
 
     local tile_list = Field.find_tiles(function(tile)
-      if not tile:is_walkable() then return false end
+      if not tile or tile:is_edge() or not tile:is_walkable() then return false end
 
       if user:is_team(tile:team()) then
         return false
@@ -86,35 +86,41 @@ function card_init(user, props)
     end)
 
     step.on_update_func = function()
-      time = time + 1
+      if #tile_list > 0 then
+        time = time + 1
 
-      if time == COUNTER then return step:complete_step() end
+        if time == COUNTER then return step:complete_step() end
 
-      local index = math.random(1, #tile_list)
-      local destination_tile = tile_list[index]
+        local index = math.random(1, #tile_list)
+        local destination_tile = tile_list[index]
 
-      tile_checks = tile_checks + 1
+        tile_checks = tile_checks + 1
 
-      if tile_checks == 119 then
-        mine:hide()
-        step:complete_step()
-        return
-      end
+        if destination_tile == nil then return end
 
-      if time % 2 == 0 then return end
-
-      if mine:spawned() then
-        if destination_tile == mine:current_tile() then
-          if index >= math.floor(#tile_list / 2) then index = index - 1 else index = index + 1 end
-          destination_tile = tile_list[index]
+        if tile_checks == 119 then
+          mine:hide()
+          step:complete_step()
+          return
         end
 
-        destination_tile:add_entity(mine)
-      else
-        Field.spawn(mine, destination_tile)
-      end
+        if time % 2 == 0 then return end
 
-      Resources.play_audio(APPEAR_SFX)
+        if mine:spawned() then
+          if destination_tile == mine:current_tile() then
+            if index >= math.floor(#tile_list / 2) then index = index - 1 else index = index + 1 end
+            destination_tile = tile_list[index]
+          end
+
+          destination_tile:add_entity(mine)
+        else
+          Field.spawn(mine, destination_tile)
+        end
+
+        Resources.play_audio(APPEAR_SFX)
+      else
+        step:complete_step()
+      end
     end
   end
 

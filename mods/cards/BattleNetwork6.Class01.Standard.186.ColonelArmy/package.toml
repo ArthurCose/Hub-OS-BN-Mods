@@ -1,0 +1,19 @@
+[package]
+category = "card"
+id = "BattleNetwork6.Class01.Standard.186.ColonelArmy"
+name = "ColArmy"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["*"]
+damage = 50
+time_freeze = false
+element = "none"
+secondary_element = "cursor"
+description = "Launch an attk with Col. army"
+card_class = "standard"
+limit = 3
+hit_flags = ["Flinch", "Paralyze"]
+status_durations = [{ flag_name = "Paralyze", duration = 120 }]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]

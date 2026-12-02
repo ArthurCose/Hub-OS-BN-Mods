@@ -1,0 +1,15 @@
+[package]
+category = "card"
+id = "BattleNetwork3.Class01.Standard.106.Plasma1"
+name = "Plasma1"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["B", "D", "J"]
+damage = 30
+hit_flags = []
+element = "Elec"
+description = "Launches electric attack"
+limit = 2
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]

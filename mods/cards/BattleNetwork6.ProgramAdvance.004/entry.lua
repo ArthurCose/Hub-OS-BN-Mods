@@ -9,184 +9,112 @@ local flame_animation_path = bn_assets.fetch_animation_path("bn6_flame_thrower.a
 local hit_texture = bn_assets.load_texture("bn6_hit_effects.png")
 local hit_anim_path = bn_assets.fetch_animation_path("bn6_hit_effects.animation")
 
-local AUDIO = bn_assets.load_audio("fireburn.ogg")
-
-local function create_and_spawn_flame_spell(user, props, tile)
-	local buster_point = user:animation():get_point("BUSTER")
-	local origin = user:sprite():origin()
-	local fire_x = buster_point.x - origin.x + 21 - Tile:width()
-	local fire_y = buster_point.y - origin.y
-
-	local spell = Spell.new(user:team())
-
-	local animation = spell:animation()
-
-	props.package_id = "BattleNetwork6.Class01.Standard.019"
-
-	spell:set_hit_props(
-		HitProps.from_card(
-			props,
-			user:context(),
-			Drag.None
-		)
-	)
-
-	spell:set_texture(flame_texture)
-
-	spell:set_offset(fire_x, fire_y)
-
-	animation:load(flame_animation_path)
-	animation:set_state("0")
-	animation:set_playback(Playback.Loop)
-
-	spell:set_tile_highlight(Highlight.Solid)
-
-	local sprite = spell:sprite()
-	sprite:set_layer(-2)
-
-	animation:apply(sprite)
-
-	spell:set_facing(user:facing())
-
-	spell.on_collision_func = function(self, other)
-		local fx = Spell.new(self:team())
-
-		fx:set_texture(hit_texture)
-
-		local anim = fx:animation()
-
-		anim:load(hit_anim_path)
-		anim:set_state("FIRE")
-
-		sprite:set_layer(-3)
-
-		anim:on_complete(function()
-			fx:erase()
-		end)
-
-		Field.spawn(fx, other:current_tile())
-	end
-
-	spell.on_update_func = function(self)
-		self:current_tile():attack_entities(self)
-	end
-
-	spell.on_delete_func = function(self)
-		if tile:state() == TileState.Cracked then
-			tile:set_state(TileState.Broken)
-		else
-			tile:set_state(TileState.Cracked)
-		end
-		self:erase()
-	end
-
-	Field.spawn(spell, tile)
-
-	return spell
-end
-
-local function despawn_flame(flame)
-	-- Do nothing if it's a nil value
-	if not flame then return end
-
-	-- Do nothing if it never appeared
-	if not flame:spawned() then return end
-
-	-- Change the animation and erase on completion.
-	local anim = flame:animation()
-	anim:set_playback(Playback.Once)
-	anim:set_state("1")
-	anim:apply(flame:sprite())
-	anim:on_complete(function()
-		flame:delete()
-	end)
-end
-
-local function start_despawn(user, flame_list)
-	local despawn_component = user:create_component(Lifetime.ActiveBattle)
-	local index = 1
-	despawn_component.on_update_func = function(self)
-		if index > #flame_list then
-			self:eject()
-			return
-		end
-
-		local fires = flame_list[index]
-		for _, fire in ipairs(fires) do
-			despawn_flame(fire)
-		end
-
-		index = index + 1
-	end
-end
+local AUDIO = bn_assets.load_audio("flamethrower.ogg")
 
 function card_init(user, props)
-	local action = Action.new(user, "CHARACTER_SHOOT")
-	action:override_animation_frames({ { 1, 35 } })
+    local action = Action.new(user, "CHARACTER_SHOOT")
+    local tile_array = {}
+    local frames = { { 1, 35 } }
+    action:override_animation_frames(frames)
+    action:set_lockout(ActionLockout.new_animation())
+    action.on_execute_func = function(self, user)
+        local buster = self:create_attachment("BUSTER")
+        local buster_sprite = buster:sprite()
+        buster_sprite:set_texture(user:texture())
+        buster_sprite:set_layer(-2)
+        buster_sprite:use_root_shader()
 
-	local facing
-	local self_tile
+        buster_sprite:set_texture(buster_texture)
+        buster_sprite:set_layer(-2)
 
-	local flames = {}
-	action.on_execute_func = function()
-		self_tile = user:current_tile()
-		facing = user:facing()
+        local buster_anim = buster:animation()
+        buster_anim:load(buster_anim_path)
+        buster_anim:set_state("0")
+        buster_anim:apply(buster_sprite)
 
-		local buster = action:create_attachment("BUSTER")
-		local buster_sprite = buster:sprite()
-		buster_sprite:set_texture(user:texture())
-		buster_sprite:set_layer(-2)
+        -- spawn first flame
+        Resources.play_audio(AUDIO)
 
-		buster_sprite:set_texture(buster_texture)
-		buster_sprite:set_layer(-2)
+        create_flame_spell(user, props, user:get_tile(user:facing(), 1))
 
-		local buster_anim = buster:animation()
-		buster_anim:load(buster_anim_path)
-		buster_anim:set_state("0")
-		buster_anim:apply(buster_sprite)
+        local time = 0
+        action.on_update_func = function()
+            time = time + 1
 
-		-- spawn first flame
-		Resources.play_audio(AUDIO)
+			if time % 16 == 0 then
+              Resources.play_audio(AUDIO)
+            end
 
-		local fire = create_and_spawn_flame_spell(user, props, self_tile:get_tile(facing, 1))
+            if time == 7 then
+                local tile = user:get_tile(user:facing(), 2)
+                local up_tile = user:get_tile(user:facing(), 2):get_tile(Direction.Up, 1)
+                local down_tile = user:get_tile(user:facing(), 2):get_tile(Direction.Down, 1)
+                if tile then create_flame_spell(user, props, tile) end
+                if up_tile then create_flame_spell(user, props, up_tile) end
+                if down_tile then create_flame_spell(user, props, down_tile) end
+            elseif time == 14 then
+                local tile = user:get_tile(user:facing(), 3)
+                local up_tile = user:get_tile(user:facing(), 3):get_tile(Direction.Up, 1)
+                local down_tile = user:get_tile(user:facing(), 3):get_tile(Direction.Down, 1)
+                if tile then create_flame_spell(user, props, tile) end
+                if up_tile then create_flame_spell(user, props, up_tile) end
+                if down_tile then create_flame_spell(user, props, down_tile) end
+            end
+        end
+    end
 
-		table.insert(flames, { fire })
-	end
+    return action
+end
 
-	local time = 0
-	action.on_update_func = function()
-		time = time + 1
+function create_flame_spell(user, props, spawn_tile)
+    if not spawn_tile or spawn_tile:is_edge() then return end
+    local spell = Spell.new(user:team())
 
-		if time == 5 then
-			-- queue spawn frame 5, should appear frame 6
-			local tile = self_tile:get_tile(facing, 2)
-			local up_tile = tile:get_tile(Direction.Up, 1)
-			local down_tile = tile:get_tile(Direction.Down, 1)
+    spell:set_facing(user:facing())
+    spell:set_hit_props(HitProps.from_card(props, user:context()))
+    spell:set_texture(flame_texture)
+    spell:set_tile_highlight(Highlight.Solid)
 
-			local fire = create_and_spawn_flame_spell(user, props, tile)
-			local fire_up = create_and_spawn_flame_spell(user, props, up_tile)
-			local fire_down = create_and_spawn_flame_spell(user, props, down_tile)
+    local animation = spell:animation()
 
-			table.insert(flames, { fire, fire_up, fire_down })
-		elseif time == 9 then
-			-- queue spawn frame 9, should appear frame 10
-			local tile = self_tile:get_tile(facing, 3)
-			local up_tile = tile:get_tile(Direction.Up, 1)
-			local down_tile = tile:get_tile(Direction.Down, 1)
+    animation:load(flame_animation_path)
+    animation:set_state("0")
+    animation:set_playback(Playback.Loop)
 
-			local fire = create_and_spawn_flame_spell(user, props, tile)
-			local fire_up = create_and_spawn_flame_spell(user, props, up_tile)
-			local fire_down = create_and_spawn_flame_spell(user, props, down_tile)
+    local sprite = spell:sprite()
+    sprite:set_layer(-2)
 
-			table.insert(flames, { fire, fire_up, fire_down })
-		elseif time == 25 then
-			start_despawn(user, flames)
-		end
-	end
+    local buster_point = user:animation():get_point("BUSTER")
+    local origin = user:sprite():origin()
+    local fire_x = buster_point.x - origin.x + 21 - Tile:width()
+    local fire_y = buster_point.y - origin.y
 
-	action.on_action_end_func = function()
-		start_despawn(user, flames)
-	end
+    spell:set_offset(fire_x, fire_y)
 
-	return action
+    local time = 0
+
+    spell.on_update_func = function(self)
+        if time == 60 then
+            animation:set_state("1")
+            animation:on_complete(function()
+                if self:current_tile():state() == TileState.Cracked then
+                  self:current_tile():set_state(TileState.Broken)
+                else 
+                  self:current_tile():set_state(TileState.Cracked)
+                end
+                spell:erase()
+            end)
+        end
+
+        self:attack_tile()
+
+        time = time + 1
+    end
+
+    spell.on_collision_func = function(self, other)
+        local hit_fx = bn_assets.HitParticle.new("FIRE", math.random(-10, 10), math.random(-10, 10) - other:height() / 2)
+        Field.spawn(hit_fx, other:current_tile())
+    end
+
+    Field.spawn(spell, spawn_tile)
 end

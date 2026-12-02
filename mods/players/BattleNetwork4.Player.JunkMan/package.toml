@@ -4,7 +4,7 @@ id = "BattleNetwork4.Player.JunkMan"
 past_ids = ["BattleNetwork4.player.junkman", "BattleNetwork4.player.JunkMan"]
 name = "JunkMan"
 description = "I-Is it okay if I enter your PET again...?"
-long_description = "JunkMan.EXE, sprites ripped from 4.5 Real Operation. Has SuperArmor and once per turn Poltergeist (100+(Atk*20)), custom charge shot planned for later."
+long_description = "Charged Attack = DoubleShot\n\nSpecial = Poltergeist (100 + ATK * 20; 600f cooldown)\n\nSuperArmor\nJunkRecycle: Every time the CustomScreen is opened after turn 1, two additional Standard chips used by any player during that turn are chosen at random to be selectable.\n\nCustom charge shot planned for later.\n\nJunkMan Emotion Window Base by MidniteW, and edited by MysticalSobble for non-Default Emotion Windows."
 health = 1000
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
@@ -17,7 +17,7 @@ emotions_animation_path = "emotions.animation"
 emblem_texture_path = "emblem.png"
 
 [dependencies]
-augments = ["BattleNetwork6.Program01.SuperArmor", "dev.delta.augment.lanprogram"]
+augments = ["BattleNetwork6.Program01.SuperArmor", "BattleNetwork4.DarkChipSlots"]
 libraries = ["BattleNetwork.Emotions", "BattleNetwork.PlayerSkins"]
 cards = [
   "BattleNetwork5.Class02.Mega.007.Poltergeist",

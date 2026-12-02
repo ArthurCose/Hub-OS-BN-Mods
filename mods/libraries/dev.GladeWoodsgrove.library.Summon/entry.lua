@@ -164,17 +164,21 @@ function SummonLib:obtain_user_summon_rank()
   end
 
   local user = Field.get_entity(self._user)
-  local user_rank = user:recall("SUMMON_LEVEL")
+  local user_rank = 1
+  if Player.from(user) then
+    user_rank = user:recall("SUMMON_LEVEL")
 
-  if type(user_rank) ~= "number" then
-    user_rank = 1
-    user:remember("SUMMON_LEVEL", 1)
+    if type(user_rank) ~= "number" then
+      user:remember("SUMMON_LEVEL", 1)
+    end
   end
 
-  local drive_set = user:get_augment("dev.GladeWoodsgrove.SwitchDrives.SummonerSet")
   local bonus_rank = 0
-  if drive_set ~= nil then
-    bonus_rank = drive_set:level()
+  if Player.from(user) then
+    local drive_set = user:get_augment("dev.GladeWoodsgrove.SwitchDrives.SummonerSet")
+    if drive_set ~= nil then
+      bonus_rank = drive_set:level()
+    end
   end
 
   user_rank = user_rank + bonus_rank
@@ -286,9 +290,10 @@ function SummonLib:create_summon_action()
     local gain = self:get_summon_health_gain()
 
     health_transfer_step.on_update_func = function(self)
+      -- Characters are able to use Summon Chips, but won't be able to input for HP buffs.
       -- Without a price to pay or a gain to the health of the summon,
       -- there is no point to this step, so complete it immediately.
-      if price == 0 or gain == 0 then
+      if Player.from(user) == nil or price == 0 or gain == 0 then
         self:complete_step()
         return
       end
@@ -331,7 +336,7 @@ function SummonLib:create_summon_action()
 
       spawn_tile = user:get_tile(user:facing(), 1)
 
-      if user:input_has(Input.Held.Left) then
+      if Player.from(user) ~= nil and user:input_has(Input.Held.Left) then
         spawn_tile = user:get_tile(user:facing_away(), 1)
       end
 

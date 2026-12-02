@@ -13,13 +13,13 @@ local frame_data = { { 1, 8 }, { 1, 2 }, { 1, 2 }, { 1, 15 } }
 local RECOVER_TEXTURE = bn_assets.load_texture("recover.png")
 local RECOVER_ANIMATION_PATH = bn_assets.fetch_animation_path("recover.animation")
 local RECOVER_SFX = bn_assets.load_audio("recover.ogg")
-local ball_texture = Resources.load_texture("tornado.png")
-local ball_anim_path = "tornado.animation"
+local ball_texture = Resources.load_texture("thorn.png")
+local ball_anim_path = "thorn.animation"
 
 local skins = SkinsLib.new_skins()
 skins:add_skin({ texture = Resources.load_texture("battle2.png") })
 
-local function create_tornado(player, props)
+local function create_thorn(player, props)
     -- Set the spell to use your team
     local spell = Spell.new(player:team())
 
@@ -151,7 +151,7 @@ function player_init(player)
                 local hilt_anim = hilt:animation()
                 hilt_anim:copy_from(user:animation())
                 hilt_anim:set_state("HAND")
-                local spell1 = create_tornado(player, hit_props)
+                local spell1 = create_thorn(player, hit_props)
                 Field.spawn(spell1, player:get_tile(player:facing(), 1))
             end)
         end

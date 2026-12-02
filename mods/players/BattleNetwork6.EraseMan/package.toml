@@ -5,7 +5,34 @@ past_ids = ["BattleNetwork6.EraseMan"]
 name = "EraseMan"
 element = "Cursor"
 description = "Your will to live\nwill make it all\nthe more fun!"
-long_description = "Charged Attack = HexSickle\n\nCursor+30"
+long_description = """Charged Attack = HexSickle (50+ATKx20)
+
+Send a cursor forward marking the panel you will strike wide with your scythe. You can press A or B early to stop the cursor early.
+
+
+Abilities:
+
+Bloodlust: 
+Cursor+30
+
+Death Curse:
+Using Null/Cursor chips and hitting an enemy with a 4 digit in their HP will inflict a HP Bug.
+
+
+Special: Ghost Crawl(0 DMG) Cooldown: 300f
+
+Summon 2 ghosts in columns you are not in which seek forward and inflict root(60f).
+The ghost weakens the opponent increasing the next instance of Cursor damage by ATKx5
+
+The speed of the ghosts are affected by your Rapid stat.
+
+
+ChipCharge(75f): Debilitating Trap (ATKx10)
+
+Chip charge any chip with the paralyze flag to place a line of traps for 300f-1000f(based on card class).
+If this hits an enemy dash up to them and shoot a paralysis beam. The rest of the traps dissapate once 1 is triggered.
+Damage and paralysis duration also varies based on card class used for this.
+"""
 preview_texture_path = "preview.png"
 overworld_animation_path = "overworld.animation"
 overworld_texture_path = "overworld.png"
@@ -18,4 +45,4 @@ emblem_texture_path = "emblem.png"
 
 [dependencies]
 cards = ["BattleNetwork6.Class06.Fixed.004.Gregar"]
-libraries = ["BattleNetwork.Emotions", "BattleNetwork.Assets"]
+libraries = ["BattleNetwork.Assets", "dev.konstinople.library.panel_step", "BattleNetwork.Emotions"]

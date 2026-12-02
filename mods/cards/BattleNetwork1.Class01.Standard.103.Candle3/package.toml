@@ -17,7 +17,7 @@ description = "Places a healing candle"
 long_description = """
 Places down a 200HP candle which heals the user and their team by 200HP at a rate of 1HP/4frames.
 
-Gives Status Guard to your team while active.
+Gives StatusGuard to your team while active.
 
 Expires after 800f.
 """

@@ -1,0 +1,7 @@
+# @frame_rate 60
+
+animation state="DEFAULT"
+frame duration="0.02" x="0" y="8" w="14" h="34" originx="4" originy="16" flipx="0" flipy="0"
+frame duration="0.03" x="23" y="8" w="14" h="34" originx="5" originy="16" flipx="0" flipy="0"
+frame duration="0.02" x="47" y="8" w="14" h="34" originx="5" originy="16" flipx="0" flipy="0"
+frame duration="0.05" x="0" y="8" w="14" h="34" originx="4" originy="16" flipx="0" flipy="0"
