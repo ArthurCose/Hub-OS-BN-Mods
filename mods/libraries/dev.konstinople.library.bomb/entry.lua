@@ -300,8 +300,6 @@ function Bomb:create_action(user, spell_callback)
   action:set_lockout(ActionLockout.new_animation())
   action:override_animation_frames(self._user_frame_data)
 
-  local bomb, component, cancelled
-
   local synced_frames = 0
 
   for i = 1, 2 do
@@ -317,9 +315,45 @@ function Bomb:create_action(user, spell_callback)
     end
 
     user:set_counterable(true)
+  end
+
+  local i = 0
+
+  action.on_update_func = function()
+    i = i + 1
+
+    if i == synced_frames then
+      user:set_counterable(false)
+    end
+  end
+
+  action.on_action_end_func = function()
+    user:set_counterable(false)
+  end
+
+  self:add_to_bomb_action(action, spell_callback)
+
+  return action
+end
+
+---@param action Action
+---@param spell_callback fun(tile?: Tile, bomb_entity: Entity)
+function Bomb:add_to_bomb_action(action, spell_callback)
+  local user = action:owner()
+  local synced_frames = 0
+
+  for i = 1, 2 do
+    local value = self._user_frame_data[i]
+    synced_frames = synced_frames + value[2]
+  end
+
+  synced_frames = synced_frames - 1
+
+  action:on_execute(function()
+    user:set_counterable(true)
 
     -- create and spawn bomb
-    bomb = create_bomb(self)
+    local bomb = create_bomb(self)
     bomb:set_facing(user:facing())
     Field.spawn(bomb, user:current_tile())
 
@@ -335,6 +369,8 @@ function Bomb:create_action(user, spell_callback)
       i = i + 1
     end
 
+    local cancelled, component
+
     local sync_func = function()
       if cancelled then
         bomb:erase()
@@ -342,8 +378,6 @@ function Bomb:create_action(user, spell_callback)
       end
 
       if i == synced_frames then
-        user:set_counterable(false)
-
         -- release the bomb and play the animation
         if self.swap_bomb_func then
           -- swap the bomb
@@ -405,14 +439,11 @@ function Bomb:create_action(user, spell_callback)
 
     component = bomb:create_component(Lifetime.Scene)
     component.on_update_func = sync_func
-  end
 
-  action.on_action_end_func = function()
-    cancelled = true
-    user:set_counterable(false)
-  end
-
-  return action
+    action:on_end(function()
+      cancelled = true
+    end)
+  end)
 end
 
 ---@class BombLib
