@@ -135,5 +135,5 @@ frame x="218" y="294" w="38" h="46" originx="16" originy="23" duration="0.1"
 frame x="103" y="85" w="40" h="47" originx="24" originy="19" duration="0.1"
 frame x="303" y="355" w="36" h="48" originx="21" originy="26" duration="0.1"
 
-animation state="MYSTERY_CAPE"
+animation state="CAPE_LAND"
 frame x="267" y="355" w="34" h="51" originx="18" originy="46" duration="0.033"

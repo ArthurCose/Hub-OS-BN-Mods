@@ -8,10 +8,16 @@ local SwordLib = require("dev.konstinople.library.sword")
 local SkinsLib = require("BattleNetwork.PlayerSkins")
 
 local skins = SkinsLib.new_skins()
-skins:add_skin({ texture = Resources.load_texture("battle2.png") })
+skins:add_skin({ palette = Resources.load_texture("battle_bn6_JT.palette.png") })
+skins:add_skin({
+  texture = Resources.load_texture("battle_bn5.grayscale.png"),
+  palette = Resources.load_texture("battle_bn5.palette.png"),
+  animation_path = _folder_path .. "battle_bn5.animation",
+})
 
-local TEXTURE = Resources.load_texture("battle.png")
-local ANIM_PATH = "battle.animation"
+local TEXTURE = Resources.load_texture("battle_bn6.grayscale.png")
+local PALETTE = Resources.load_texture("battle_bn6.palette.png")
+local ANIM_PATH = "battle_bn6.animation"
 
 local FIXED_CARD_ID = "BattleNetwork5.Class06.Fixed.001.Colonel"
 local CHARGE_TIMING = { 100, 90, 80, 70, 60 }
@@ -96,10 +102,11 @@ local function create_throw_cape_action(player)
 
     local spell = Spell.new(player:team())
     spell:set_facing(player:facing())
-    spell:set_texture(TEXTURE)
+    spell:set_texture(player:texture())
+    spell:set_palette(player:palette())
 
     local spell_anim = spell:animation()
-    spell_anim:load(ANIM_PATH)
+    spell_anim:copy_from(player:animation())
     spell_anim:set_state("THROWN_CAPE")
     spell_anim:on_complete(function()
       spell:delete()
@@ -152,11 +159,15 @@ end
 function player_init(player)
   player:set_height(47.0)
   player:set_texture(TEXTURE)
+  player:set_palette(PALETTE)
   player:load_animation(ANIM_PATH)
 
   skins:apply_on_input(player, function(alternate_index)
     if alternate_index == 1 then
       player:set_name("Colonl\u{e001}")
+    elseif alternate_index == 2 then
+      player:set_height(62)
+      player:set_charge_position(1, -32)
     end
   end)
 

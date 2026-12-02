@@ -55,7 +55,7 @@ function Skins:apply_on_input(player, callback)
     end
 
     if skin.animation_path then
-      player:set_texture(skin.animation_path)
+      player:load_animation(skin.animation_path)
     end
 
     if skin.palette then
