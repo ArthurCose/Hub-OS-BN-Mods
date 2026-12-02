@@ -160,12 +160,11 @@ function Lib.implement(player)
     -- lock input for animating
     player:set_card_selection_blocked(true)
 
-
     -- animate
     local animate_artifact = Artifact.new()
     Field.spawn(animate_artifact, 0, 0)
 
-    local animate_component = player:create_component(Lifetime.Scene)
+    local animate_component = animate_artifact:create_component(Lifetime.Scene)
     local is_local = player:is_local()
     local time = 0
     animate_component.on_update_func = function()
@@ -181,7 +180,9 @@ function Lib.implement(player)
 
       -- apply at the midpoint
       if progress == 0.5 then
-        Resources.play_audio(UNITE_SFX)
+        if is_local then
+          Resources.play_audio(UNITE_SFX)
+        end
 
         unison._used = true
 
