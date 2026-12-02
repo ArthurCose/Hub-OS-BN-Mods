@@ -146,17 +146,18 @@ local function play_standard_animation(self, user, bomb, bomb_swapped, release_x
   local rise_duration = 12 / 40 * air_duration
   local fall_duration = 28 / 40 * air_duration
 
-  local TILE_WIDTH = Tile:width()
-
   local time = 0
   local start_x, start_y = FieldMath.local_to_global(user:current_tile(), 0, 0)
-  local rel_dest_x, rel_dest_y = TILE_WIDTH * 3, 0
+  local rel_dest_x, rel_dest_y = 3, 0
   local elevation = release_y - math.abs(release_x) * 0.5
   local facing_direction = user:facing()
 
   if self.relative_target_func then
     rel_dest_x, rel_dest_y = self.relative_target_func(user)
   end
+
+  rel_dest_x = rel_dest_x * Tile:width()
+  rel_dest_y = rel_dest_y * Tile:height()
 
   if facing_direction == Direction.Left then
     -- flip animation direction based on the user's facing direction
