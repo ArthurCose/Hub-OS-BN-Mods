@@ -7,6 +7,7 @@ local EmotionsLib = require("BattleNetwork.Emotions")
 ---@type PanelStepLib
 local PanelStepLib = require("dev.konstinople.library.panel_step")
 local panel_step = PanelStepLib.new_panel_step()
+panel_step:set_ghost_color(Color.new(150, 56, 250))
 
 local FIXED_CARD_ID = "BattleNetwork6.Class06.Fixed.004.Gregar"
 
@@ -189,7 +190,7 @@ function player_init(player)
         should_jump = tile:x() < player:current_tile():x()
       end
 
-      should_jump = should_jump and not tile:is_reserved({ player:id() })
+      should_jump = should_jump and tile:is_shareable({ player:id() })
 
       if should_jump then
         tile:add_entity(player)
@@ -279,10 +280,12 @@ function player_init(player)
 
     return action
   end
-  local spec_cd = 0
+
   -- Special Cooldown handler
-  player:create_component(Lifetime.ActiveBattle).on_update_func = function()
-    if spec_cd > 0 then spec_cd = spec_cd - 1 end
+  local special_used = false
+
+  player:create_component(Lifetime.CardSelectOpen).on_update_func = function()
+    special_used = false
   end
 
   ---@param entity Entity
@@ -305,26 +308,26 @@ function player_init(player)
   end
 
   ---@param tile Tile
-  ---@param delay boolean
+  ---@param delay number
   local function create_evil(tile, delay)
     local ghoul = Obstacle.new(player:team())
+    ghoul:set_facing(player:facing())
     ghoul:enable_sharing_tile(true)
     ghoul:ignore_hole_tiles(true)
     ghoul:ignore_negative_tile_effects(true)
 
-    ghoul:set_facing(player:facing())
     local hit_props = HitProps.new(0, Hit.Root | Hit.Flinch, Element.None, player:context())
     hit_props.status_durations[Hit.Root] = 60
     ghoul:set_hit_props(hit_props)
     ghoul:set_health(player:attack_level())
+
 
     local anim = ghoul:animation()
     ghoul:set_texture(GHOST_TEXTURE)
     anim:load(GHOST_ANIM_PATH)
 
     local attacking = false
-    local loops = 1
-    if delay then loops = 4 end
+    local loops = 1 + 3 * delay
     anim:set_state("SPAWN_FLICKER")
     anim:on_complete(function()
       anim:set_state("SPAWN_SWIRL")
@@ -346,34 +349,43 @@ function player_init(player)
       Resources.play_audio(GHOST_SFX, AudioBehavior.NoOverlap)
     end
 
-    ghoul.on_update_func = function(self)
+    local slide_duration = 5 + (6 - player:rapid_level()) * 5
+    ghoul.on_update_func = function()
       if not attacking then return end
-      self:attack_tile()
-      if self:is_sliding() == false then
-        if self:current_tile():is_edge() then self:delete() end
-        local dest = self:get_tile(self:facing(), 1)
 
-        self:slide(dest, 5 + (6 - player:rapid_level()) * 5)
+      ghoul:attack_tile()
+
+      if ghoul:is_moving() then
+        return
       end
+
+      local dest = ghoul:get_tile(ghoul:facing(), 1)
+
+      if not dest then
+        ghoul:delete()
+        return
+      end
+
+      ghoul:slide(dest, slide_duration)
     end
 
+    local cursor_boost = player:attack_level() * 5
     ghoul.on_attack_func = function(self, other)
-      local boost = player:attack_level() * 5
       local vuln_prop = AuxProp.new()
           :require_hit_flags_absent(Hit.Drain)
           :require_hit_element(Element.Cursor)
-          :increase_pre_hit_damage(tostring(boost))
+          :increase_pre_hit_damage(tostring(cursor_boost))
           :once()
       other:add_aux_prop(vuln_prop)
     end
 
-    ghoul.on_collision_func = function(self)
-      self:delete()
+    ghoul.on_collision_func = function()
+      ghoul:delete()
     end
 
-    ghoul.on_delete_func = function(self)
-      create_boom(self)
-      self:erase()
+    ghoul.on_delete_func = function()
+      create_boom(ghoul)
+      ghoul:erase()
     end
 
     ghoul.can_move_to_func = function()
@@ -383,59 +395,53 @@ function player_init(player)
     Field.spawn(ghoul, tile)
   end
 
-  local function ghost_action()
+  player.special_attack_func = function()
+    if special_used then
+      return
+    end
+
+    special_used = true
+
     local action = Action.new(player, "CHARACTER_SWING_HAND")
     action:override_animation_frames({
       { 1, 8 }, { 2, 3 }, { 3, 3 }, { 4, 24 },
     })
 
-    action.on_execute_func = function(self)
+    action.on_execute_func = function()
       player:set_counterable(true)
-
-      self:on_anim_frame(2, function()
-        local tiles = Field.find_tiles(function(tile)
-          if not tile or tile:is_edge() or tile:is_reserved() then return false end
-          if tile:team() ~= player:team() then return false end
-          if tile:y() ~= player:current_tile():y() then return true end
-          return false
-        end)
-
-        local first_ghost
-        if #tiles > 0 then first_ghost = tiles[math.random(#tiles)] end
-
-        local tiles2 = Field.find_tiles(function(tile)
-          if not tile or tile:is_edge() or tile:is_reserved() then return false end
-          if tile:team() ~= player:team() then return false end
-          if first_ghost and tile:y() == first_ghost:y() then return false end
-          if tile:y() ~= player:current_tile():y() then return true end
-          return false
-        end)
-
-        if first_ghost then
-          create_evil(first_ghost, false)
-        end
-        if #tiles2 > 0 then
-          create_evil(tiles2[math.random(#tiles2)], true)
-        end
-      end)
-
-      self:on_anim_frame(3, function()
-        player:set_counterable(false)
-      end)
     end
 
-    action.on_action_end_func = function(self)
+    action:on_anim_frame(3, function()
+      player:set_counterable(false)
+
+      local tiles = Field.find_tiles(function(tile)
+        if tile:is_edge() or tile:is_reserved() then return false end
+        if tile:team() ~= player:team() then return false end
+        if tile:y() ~= player:current_tile():y() then return true end
+        return false
+      end)
+
+      local i = 0
+      while #tiles > 0 do
+        local tile = table.remove(tiles, math.random(#tiles))
+        create_evil(tile, i)
+        i = i + 1
+
+        -- remove tiles in the same row from the list for the next run
+        for j = #tiles, 1, -1 do
+          if tiles[j]:y() == tile:y() then
+            tiles[j] = tiles[#tiles]
+            tiles[#tiles] = nil
+          end
+        end
+      end
+    end)
+
+    action.on_action_end_func = function()
       player:set_counterable(false)
     end
 
     return action
-  end
-
-  player.special_attack_func = function(self)
-    if spec_cd <= 0 then
-      spec_cd = 300
-      return player:queue_action(ghost_action())
-    end
   end
 
   ---@param direc string
@@ -591,31 +597,37 @@ function player_init(player)
     return action
   end
 
-  ---@param tile Tile
+  ---@param tile Tile?
   ---@param class CardClass
   local function para_trap(tile, class)
     if not tile or tile:is_edge() then return end
+
     local spell = Spell.new(player:team())
     spell:set_facing(player:facing())
-    local para_props = HitProps.new(0, Hit.Root | Hit.Paralyze | Hit.PierceInvis, Element.None)
 
-    local activate = 45
-    local expire = 300
+    local hit_props = HitProps.new(
+      0,
+      Hit.Root | Hit.Paralyze | Hit.PierceInvis,
+      Element.None
+    )
+
+    local activate, expire
+
     if class == CardClass.Standard then
-      activate = 60
+      activate = 20
       expire = 300
-      para_props.status_durations[Hit.Paralyze] = 90
+      hit_props.status_durations[Hit.Paralyze] = 90
     elseif class == CardClass.Mega or class == CardClass.Dark then
-      activate = 45
+      activate = 15
       expire = 480
-      para_props.status_durations[Hit.Paralyze] = 150
+      hit_props.status_durations[Hit.Paralyze] = 150
     else
-      activate = 30
+      activate = 0
       expire = 1000
-      para_props.status_durations[Hit.Paralyze] = 240
+      hit_props.status_durations[Hit.Paralyze] = 240
     end
 
-    spell:set_hit_props(para_props)
+    spell:set_hit_props(hit_props)
     spell:set_texture(CURSOR_TEXTURE)
     spell:set_tile_highlight(Highlight.Flash)
 
@@ -624,12 +636,16 @@ function player_init(player)
     animation:set_state("LOCKED")
     animation:set_playback(Playback.Loop)
 
-    spell.on_spawn_func = function(self)
-      Resources.play_audio(BEAM_AUDIO, AudioBehavior.NoOverlap)
+    spell.on_spawn_func = function()
+      Resources.play_audio(BEAM_AUDIO)
     end
 
     spell.on_update_func = function(self)
-      if traps_active then self:delete() end
+      if traps_active then
+        self:delete()
+        return
+      end
+
       if expire <= 0 then
         expire = 200
         animation:set_state("LOCKED")
@@ -637,16 +653,17 @@ function player_init(player)
           self:delete()
         end)
       end
-      if TurnGauge.frozen() then return end
+
       if activate == 1 then
         if animation:state() ~= "DEFAULT" then
           animation:set_state("DEFAULT")
           animation:set_playback(Playback.Loop)
           spell:set_tile_highlight(Highlight.None)
         end
-      elseif activate <= 0 and not traps_active then
+      elseif activate <= 0 then
         self:attack_tile()
       end
+
       expire = expire - 1
       activate = activate - 1
     end
@@ -681,58 +698,57 @@ function player_init(player)
       { 1, 6 }, { 2, 6 }, { 3, 6 }, { 4, 30 }
     })
 
-    action.on_execute_func = function(self)
+    action.on_execute_func = function()
       player:set_counterable(true)
-
-      self:on_anim_frame(2, function()
-        local target_tile = player:get_tile(player:facing(), 3)
-        local up_tile, down_tile
-        if target_tile then
-          up_tile = target_tile:get_tile(Direction.Up, 1)
-          down_tile = target_tile:get_tile(Direction.Down, 1)
-        end
-        local player_x = player:current_tile():x()
-        local nearest = Field.find_nearest_characters(player, function(e)
-          if player:team() ~= Team.Other then
-            if e:team() == player:team() then return false end
-            if e:current_tile():y() ~= player:current_tile():y() then return false end
-          else
-            if e:id() == player:id() then return false end
-            if e:current_tile():y() ~= player:current_tile():y() then return false end
-          end
-
-          -- must be ahead of us
-          local enemy_x = e:current_tile():x()
-
-          if player:facing() == Direction.Right then
-            return enemy_x > player_x
-          else
-            return enemy_x < player_x
-          end
-        end)
-
-        if #nearest > 0 then
-          target_tile = nearest[1]:current_tile()
-          up_tile = target_tile:get_tile(Direction.Up, 1)
-          down_tile = target_tile:get_tile(Direction.Down, 1)
-        end
-        if target_tile then
-          para_trap(target_tile, class)
-        end
-        if up_tile then
-          para_trap(up_tile, class)
-        end
-        if down_tile then
-          para_trap(down_tile, class)
-        end
-      end)
-
-      self:on_anim_frame(3, function()
-        player:set_counterable(false)
-      end)
     end
 
-    action.on_action_end_func = function(self)
+    action:on_anim_frame(2, function()
+      local target_tile = player:get_tile(player:facing(), 3)
+      local up_tile, down_tile
+
+      if target_tile then
+        up_tile = target_tile:get_tile(Direction.Up, 1)
+        down_tile = target_tile:get_tile(Direction.Down, 1)
+      end
+
+      local player_x = player:current_tile():x()
+      local nearest = Field.find_nearest_characters(player, function(e)
+        if player:team() ~= Team.Other then
+          if e:team() == player:team() then return false end
+          if e:current_tile():y() ~= player:current_tile():y() then return false end
+        else
+          if e:id() == player:id() then return false end
+          if e:current_tile():y() ~= player:current_tile():y() then return false end
+        end
+
+        -- must be ahead of us
+        local enemy_x = e:current_tile():x()
+
+        if player:facing() == Direction.Right then
+          return enemy_x > player_x
+        else
+          return enemy_x < player_x
+        end
+      end)
+
+      if #nearest == 0 then
+        return
+      end
+
+      target_tile = nearest[1]:current_tile()
+      up_tile = target_tile:get_tile(Direction.Up, 1)
+      down_tile = target_tile:get_tile(Direction.Down, 1)
+
+      para_trap(target_tile, class)
+      para_trap(up_tile, class)
+      para_trap(down_tile, class)
+    end)
+
+    action:on_anim_frame(3, function()
+      player:set_counterable(false)
+    end)
+
+    action.on_action_end_func = function()
       player:set_counterable(false)
     end
 
@@ -741,7 +757,7 @@ function player_init(player)
 
   player.calculate_card_charge_time_func = function(self, card_properties)
     if card_properties.hit_flags & Hit.Paralyze ~= 0 then
-      return 75
+      return 90
     end
   end
 
