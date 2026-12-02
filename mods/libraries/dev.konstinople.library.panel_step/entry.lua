@@ -306,7 +306,7 @@ function PanelStep:wrap_action(wrapped_action)
 end
 
 ---@param user Entity
----@param create_action_steps fun(Action)
+---@param create_action_steps fun(action: Action)
 function PanelStep:create_action(user, create_action_steps)
   local action = Action.new(user)
   action:set_lockout(ActionLockout.new_sequence())

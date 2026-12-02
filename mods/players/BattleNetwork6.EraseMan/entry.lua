@@ -564,22 +564,23 @@ function player_init(player)
 
     return panel_step:create_action(player, function(action)
       local init_step = action:create_step()
-      init_step.on_update_func = function()
-        init_step.on_update_func = nil
 
-        player:set_counterable(true)
-
+      action:on_execute(function()
         local animation = player:animation()
-        animation:set_state("BEAM_START")
+        animation:set_state("BEAM")
         animation:on_complete(function()
           player:set_counterable(false)
 
           init_step:complete_step()
-          animation:set_state("BEAM")
           spawn_beam(class, direc)
 
           Resources.play_audio(BEAM_AUDIO)
         end)
+      end)
+
+      init_step.on_update_func = function()
+        init_step.on_update_func = nil
+        player:set_counterable(true)
       end
 
       local remaining_wait_time = 50
@@ -598,10 +599,33 @@ function player_init(player)
     end)
   end
 
-  ---@param tile Tile?
+  ---@param tile_x number
+  ---@param tile_y number
   ---@param class CardClass
-  local function para_trap(tile, class)
-    if not tile or tile:is_edge() then return end
+  local function para_trap(tile_x, tile_y, class)
+    tile_x = math.max(1, math.min(Field.width() - 2, tile_x))
+
+    local tile = Field.tile_at(tile_x, tile_y)
+
+    if not tile or tile:is_edge() then
+      -- wrap around
+
+      local field_h = Field.height()
+
+      if tile_y <= 0 then
+        -- below top edge, wrap to bottom
+        tile_y = tile_y + field_h - 2
+      elseif tile_y >= field_h - 1 then
+        -- below bottom edge, wrap to top
+        tile_y = field_h - tile_y
+      end
+
+      tile = Field.tile_at(tile_x, tile_y)
+    end
+
+    if not tile or tile:is_edge() then
+      return
+    end
 
     local spell = Spell.new(player:team())
     spell:set_facing(player:facing())
@@ -612,20 +636,17 @@ function player_init(player)
       Element.None
     )
 
-    local activate, expire
+    local activate = 30
+    local expire = 60 * 8
 
     if class == CardClass.Standard then
-      activate = 20
-      expire = 300
       hit_props.status_durations[Hit.Paralyze] = 90
     elseif class == CardClass.Mega or class == CardClass.Dark then
-      activate = 15
-      expire = 480
       hit_props.status_durations[Hit.Paralyze] = 150
+      expire = 60 * 12
     else
-      activate = 0
-      expire = 1000
       hit_props.status_durations[Hit.Paralyze] = 240
+      expire = 60 * 16
     end
 
     spell:set_hit_props(hit_props)
@@ -640,6 +661,8 @@ function player_init(player)
     spell.on_spawn_func = function()
       Resources.play_audio(BEAM_AUDIO)
     end
+
+    local landed = false
 
     spell.on_update_func = function(self)
       if traps_active then
@@ -674,17 +697,36 @@ function player_init(player)
         return
       end
 
-      traps_active = true
+      if traps_active then
+        return
+      end
 
+      traps_active = true
+      landed = true
+
+      -- queue
       if not player:deleted() then
         player:queue_action(beam_action(class, other:current_tile()))
+      end
+
+      -- despawn
+      local remaining_time = 60
+      spell.on_update_func = function()
+        if remaining_time > 0 then
+          remaining_time = remaining_time - 1
+          return
+        end
+
+        self:delete()
       end
     end
 
     spell.on_collision_func = function(self)
       animation:set_state("LOCKED")
       animation:on_complete(function()
-        self:delete()
+        if not landed then
+          self:delete()
+        end
       end)
     end
 
@@ -703,45 +745,28 @@ function player_init(player)
     end
 
     action:on_anim_frame(2, function()
-      local target_tile = player:get_tile(player:facing(), 3)
-      local up_tile, down_tile
+      local current_tile = player:current_tile()
+      local x = current_tile:x()
+      local y = current_tile:y()
 
-      if target_tile then
-        up_tile = target_tile:get_tile(Direction.Up, 1)
-        down_tile = target_tile:get_tile(Direction.Down, 1)
+      local x_multiplier = 1
+
+      if player:facing() == Direction.Left then
+        x_multiplier = -1
       end
 
-      local player_x = player:current_tile():x()
-      local nearest = Field.find_nearest_characters(player, function(e)
-        if player:team() ~= Team.Other then
-          if e:team() == player:team() then return false end
-          if e:current_tile():y() ~= player:current_tile():y() then return false end
-        else
-          if e:id() == player:id() then return false end
-          if e:current_tile():y() ~= player:current_tile():y() then return false end
-        end
+      local target_x = x + x_multiplier * 3
 
-        -- must be ahead of us
-        local enemy_x = e:current_tile():x()
-
-        if player:facing() == Direction.Right then
-          return enemy_x > player_x
-        else
-          return enemy_x < player_x
-        end
-      end)
-
-      if #nearest == 0 then
-        return
+      if class == CardClass.Standard then
+        para_trap(target_x, y, class)
+      elseif class == CardClass.Mega or class == CardClass.Dark then
+        para_trap(target_x, y - 1, class)
+        para_trap(target_x, y + 1, class)
+      else
+        para_trap(target_x - 1, y - 1, class)
+        para_trap(target_x + 1, y, class)
+        para_trap(target_x - 1, y + 1, class)
       end
-
-      target_tile = nearest[1]:current_tile()
-      up_tile = target_tile:get_tile(Direction.Up, 1)
-      down_tile = target_tile:get_tile(Direction.Down, 1)
-
-      para_trap(target_tile, class)
-      para_trap(up_tile, class)
-      para_trap(down_tile, class)
     end)
 
     action:on_anim_frame(3, function()

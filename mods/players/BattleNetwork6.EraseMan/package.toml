@@ -12,26 +12,31 @@ Send a cursor forward marking the panel you will strike wide with your scythe. Y
 
 Abilities:
 
-Bloodlust: 
+Bloodlust:
 Cursor+30
 
 Death Curse:
 Using Null/Cursor chips and hitting an enemy with a 4 digit in their HP will inflict a HP Bug.
 
 
-Special: Ghost Crawl(0 DMG) Cooldown: 300f
+Special: Ghost Crawl(0 DMG) Cooldown: 1 turn
 
-Summon 2 ghosts in columns you are not in which seek forward and inflict root(60f).
+Summons ghosts in all rows you are not currently in, which fly forward to inflict root (60f).
 The ghost weakens the opponent increasing the next instance of Cursor damage by ATKx5
 
 The speed of the ghosts are affected by your Rapid stat.
 
 
-ChipCharge(75f): Debilitating Trap (ATKx10)
+ChipCharge(90f): Debilitating Trap (ATKx10)
 
-Chip charge any chip with the paralyze flag to place a line of traps for 300f-1000f(based on card class).
-If this hits an enemy dash up to them and shoot a paralysis beam. The rest of the traps dissapate once 1 is triggered.
-Damage and paralysis duration also varies based on card class used for this.
+Chip charge any paralyzing chip to place cursor traps.
+When an enemy is caught in this trap, all other traps are cleared and EraseMan will teleport to the enemy to fire an erase beam.
+
+Standard chips place a trap 3 tiles ahead for 8s.
+Mega + Dark chips place two off row traps 3 tiles ahead for 12s.
+Giga + PA chips place three traps in a delta ray formation 3 tiles ahead for 16s.
+
+Damage increases by 100 for each card class and paralysis duration scales from 120f to 180f.
 """
 preview_texture_path = "preview.png"
 overworld_animation_path = "overworld.animation"
@@ -45,4 +50,8 @@ emblem_texture_path = "emblem.png"
 
 [dependencies]
 cards = ["BattleNetwork6.Class06.Fixed.004.Gregar"]
-libraries = ["BattleNetwork.Assets", "dev.konstinople.library.panel_step", "BattleNetwork.Emotions"]
+libraries = [
+  "BattleNetwork.Assets",
+  "dev.konstinople.library.panel_step",
+  "BattleNetwork.Emotions"
+]
