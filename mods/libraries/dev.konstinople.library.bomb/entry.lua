@@ -7,7 +7,7 @@ local DEFAULT_PEAK = 60
 
 ---@class dev.konstinople.library.bomb.Bomb
 ---@field target_tile_func fun(user: Entity): Tile?
----@field relative_target_func fun(user: Entity): number, number
+---@field relative_target_func fun(user: Entity): number, number Automatically flips the returned x value to match facing direction
 ---@field swap_bomb_func fun(action: Action): Entity Called when the bomb is released from the owner's hand, this entity will be passed to the callback in bomb:create_action()
 local Bomb = {}
 Bomb.__index = Bomb
@@ -154,13 +154,13 @@ local function play_standard_animation(self, user, bomb, bomb_swapped, release_x
   local elevation = release_y - math.abs(release_x) * 0.5
   local facing_direction = user:facing()
 
+  if self.relative_target_func then
+    rel_dest_x, rel_dest_y = self.relative_target_func(user)
+  end
+
   if facing_direction == Direction.Left then
     -- flip animation direction based on the user's facing direction
     rel_dest_x = -rel_dest_x
-  end
-
-  if self.relative_target_func then
-    rel_dest_x, rel_dest_y = self.relative_target_func(user)
   end
 
   local component
