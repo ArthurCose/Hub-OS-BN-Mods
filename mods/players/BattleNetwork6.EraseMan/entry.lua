@@ -6,8 +6,6 @@ local EmotionsLib = require("BattleNetwork.Emotions")
 
 ---@type PanelStepLib
 local PanelStepLib = require("dev.konstinople.library.panel_step")
-local panel_step = PanelStepLib.new_panel_step()
-panel_step:set_ghost_color(Color.new(150, 56, 250))
 
 local FIXED_CARD_ID = "BattleNetwork6.Class06.Fixed.004.Gregar"
 
@@ -21,6 +19,8 @@ local CURSOR_ANIM_PATH = bn_assets.fetch_animation_path("erase_cursor.animation"
 local GHOST_TEXTURE = bn_assets.load_texture("eraseman_ghosts.png")
 local GHOST_ANIM_PATH = "eraseman_ghosts.animation"
 local GHOST_SFX = bn_assets.load_audio("bug_power.ogg")
+
+local PANEL_STEP_GHOST_COLOR = Color.new(150, 56, 250)
 
 local BOOM_TEXTURE = bn_assets.load_texture("bn4_spell_explosion.png")
 local BOOM_ANIM_PATH = bn_assets.fetch_animation_path("bn4_spell_explosion.animation")
@@ -538,10 +538,10 @@ function player_init(player)
 
   ---@param class CardClass
   ---@param targ_tile Tile
-  local function beam_action(class, origin_tile, targ_tile)
-    panel_step:set_return_frame(65)
+  local function beam_action(class, targ_tile)
     local direc = "FORWARD"
     local chosen_tile = targ_tile:get_tile(player:facing_away(), 1)
+
     if not chosen_tile or (not chosen_tile:is_walkable() and not player:ignoring_hole_tiles()) or chosen_tile:is_edge() or chosen_tile:is_reserved() then
       if targ_tile and (targ_tile:get_tile(Direction.Up, 1):is_walkable() or player:ignoring_hole_tiles()) and not targ_tile:get_tile(Direction.Up, 1):is_edge() and not targ_tile:get_tile(Direction.Up, 1):is_reserved() then
         chosen_tile = targ_tile:get_tile(player:facing_away(), 1):get_tile(Direction.Up, 1)
@@ -554,47 +554,48 @@ function player_init(player)
       chosen_tile = player:current_tile()
       direc = "FORWARD"
     end
-    panel_step:set_dest_func(function(player)
+
+    local panel_step = PanelStepLib.new_panel_step()
+    panel_step:set_ghost_color(PANEL_STEP_GHOST_COLOR)
+    panel_step:set_return_frame(65)
+    panel_step:set_dest_func(function()
       return chosen_tile
     end)
 
-    local action = Action.new(player, "BEAM_START")
-    action:set_lockout(ActionLockout.new_sequence())
+    return panel_step:create_action(player, function(action)
+      local init_step = action:create_step()
+      init_step.on_update_func = function()
+        init_step.on_update_func = nil
 
-    local startup_step = action:create_step()
+        player:set_counterable(true)
 
-    local remaining_wait_time = 50
-    local wait_step = action:create_step()
-    wait_step.on_update_func = function()
-      remaining_wait_time = remaining_wait_time - 1
+        local animation = player:animation()
+        animation:set_state("BEAM_START")
+        animation:on_complete(function()
+          player:set_counterable(false)
 
-      if remaining_wait_time <= 0 then
-        wait_step:complete_step()
+          init_step:complete_step()
+          animation:set_state("BEAM")
+          spawn_beam(class, direc)
+
+          Resources.play_audio(BEAM_AUDIO)
+        end)
       end
-    end
 
-    action.on_execute_func = function()
-      player:set_counterable(true)
+      local remaining_wait_time = 50
+      local wait_step = action:create_step()
+      wait_step.on_update_func = function()
+        remaining_wait_time = remaining_wait_time - 1
 
-      local animation = player:animation()
-      animation:on_complete(function()
+        if remaining_wait_time <= 0 then
+          wait_step:complete_step()
+        end
+      end
+
+      action:on_end(function()
         player:set_counterable(false)
-
-        startup_step:complete_step()
-        animation:set_state("BEAM")
-        spawn_beam(class, direc)
-
-        Resources.play_audio(BEAM_AUDIO)
       end)
-    end
-
-    action.on_action_end_func = function()
-      player:set_counterable(false)
-      origin_tile:add_entity(player)
-    end
-
-    action = panel_step:wrap_action(action)
-    return action
+    end)
   end
 
   ---@param tile Tile?
@@ -669,11 +670,14 @@ function player_init(player)
     end
 
     spell.on_attack_func = function(self, other)
-      if Character.from(other) then
-        traps_active = true
-        if player and not player:deleted() then
-          player:queue_action(beam_action(class, player:current_tile(), other:current_tile()))
-        end
+      if not Character.from(other) then
+        return
+      end
+
+      traps_active = true
+
+      if not player:deleted() then
+        player:queue_action(beam_action(class, other:current_tile()))
       end
     end
 
@@ -682,10 +686,6 @@ function player_init(player)
       animation:on_complete(function()
         self:delete()
       end)
-    end
-
-    spell.on_delete_func = function(self)
-      self:erase()
     end
 
     Field.spawn(spell, tile)
