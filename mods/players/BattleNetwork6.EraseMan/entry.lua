@@ -319,8 +319,8 @@ function player_init(player)
     local hit_props = HitProps.new(0, Hit.Root | Hit.Flinch, Element.None, player:context())
     hit_props.status_durations[Hit.Root] = 60
     ghoul:set_hit_props(hit_props)
-    ghoul:set_health(player:attack_level())
-
+    ghoul:set_health(player:attack_level() * 2)
+    ghoul:enable_hitbox(false)
 
     local anim = ghoul:animation()
     ghoul:set_texture(GHOST_TEXTURE)
@@ -334,14 +334,19 @@ function player_init(player)
       anim:set_playback(Playback.Loop)
       anim:on_complete(function()
         loops = loops - 1
-        if loops <= 0 then
-          anim:set_state("SPAWN_GHOST")
-          anim:on_complete(function()
-            anim:set_state("LOOP")
-            anim:set_playback(Playback.Loop)
-            attacking = true
-          end)
+
+        if loops > 0 then
+          return
         end
+
+        anim:set_state("SPAWN_GHOST")
+        anim:on_complete(function()
+          anim:set_state("LOOP")
+          anim:set_playback(Playback.Loop)
+
+          ghoul:enable_hitbox(true)
+          attacking = true
+        end)
       end)
     end)
 
@@ -349,7 +354,7 @@ function player_init(player)
       Resources.play_audio(GHOST_SFX, AudioBehavior.NoOverlap)
     end
 
-    local slide_duration = 5 + (6 - player:rapid_level()) * 5
+    local slide_duration = 2 + (6 - math.min(player:rapid_level(), 5)) * 3
     ghoul.on_update_func = function()
       if not attacking then return end
 
