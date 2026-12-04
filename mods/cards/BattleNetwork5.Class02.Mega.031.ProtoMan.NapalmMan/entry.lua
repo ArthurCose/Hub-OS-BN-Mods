@@ -95,11 +95,12 @@ local function launch_napalm(user, hit_props)
       return
     end
 
-    spell:delete()
-
-    if not target_tile then
+    if not target_tile or not target_tile:is_walkable() then
+      spell:delete()
       return
     end
+
+    spell:erase()
 
     spawn_fire(user, target_tile)
     Resources.play_audio(EXPLOSION_SFX)
@@ -150,6 +151,19 @@ local function launch_napalm(user, hit_props)
 
   spell.on_collision_func = function()
     hit_enemy = true
+  end
+
+  spell.on_delete_func = function()
+    local poof = bn_assets.MobMove.new("MEDIUM_END")
+    local offset = spell:offset()
+    poof:set_offset(offset.x, offset.y)
+    poof:set_elevation(spell:elevation())
+
+    poof.on_spawn_func = function()
+      spell:erase()
+    end
+
+    Field.spawn(poof, spell:current_tile())
   end
 
   Field.spawn(spell, user:current_tile())

@@ -1,0 +1,6 @@
+animation state="DEFAULT"
+frame x="105" y="24" w="12" h="19" originx="6" originy="10" duration="0.033"
+frame x="79" y="1" w="65" h="21" originx="14" originy="11" duration="0.033"
+frame x="1" y="32" w="69" h="25" originx="16" originy="13" duration="0.033"
+frame x="1" y="1" w="76" h="29" originx="20" originy="15" duration="0.033"
+frame x="79" y="24" w="24" h="24" originx="-33" originy="12" duration="0.033"

@@ -1,0 +1,18 @@
+[package]
+category = "card"
+id = "BattleNetwork5.Class06.Fixed.004.ProtoMan.NapalmBomb"
+name = "Napalm"
+long_name = "Napalm Bomb"
+description = "9-panel cross explosion"
+icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+codes = ["N"]
+element = "fire"
+hit_flags = ["Flinch", "Flash", "PierceGround"]
+dynamic_damage = true
+can_boost = true
+hidden = true
+can_charge = false
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]

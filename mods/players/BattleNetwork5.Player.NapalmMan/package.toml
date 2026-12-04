@@ -1,0 +1,26 @@
+[package]
+category = "player"
+id = "BattleNetwork5.Player.NapalmMan"
+name = "NapalmMan"
+description = "I'm itchin' to blow up some stuff!!"
+long_description = """
+Base Attack = NapalmVulcan
+5+ATK
+
+Charge No-Dim Fire Chip = x2
+"""
+health = 1000
+element = "Fire"
+# icon_texture_path = "icon.png"
+preview_texture_path = "preview.png"
+overworld_animation_path = "overworld.animation"
+overworld_texture_path = "overworld.png"
+mugshot_texture_path = "mug.png"
+mugshot_animation_path = "mug.animation"
+emotions_texture_path = "emotions.png"
+emotions_animation_path = "emotions.animation"
+emblem_texture_path = "emblem.png"
+
+[dependencies]
+cards = ["BattleNetwork5.Class06.Fixed.004.ProtoMan.NapalmBomb"]
+libraries = ["BattleNetwork.Assets", "BattleNetwork.Emotions"]
