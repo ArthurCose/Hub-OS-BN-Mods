@@ -10,6 +10,7 @@ description = "Attach to NoDim Chp NavCusOff"
 limit = 1
 can_boost = false
 regular_allowed = false
+tags = ["NONRECYCLABLE"]
 
 [dependencies]
 statuses = ["BattleNetwork6.Statuses.Uninstall"]

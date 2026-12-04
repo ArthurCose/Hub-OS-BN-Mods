@@ -10,7 +10,7 @@ codes = ["H", "O", "U"]
 element = "summon"
 regular_allowed = false
 limit = 1
-tags = []
+tags = ["NONRECYCLABLE"]
 
 [dependencies]
 libraries = ["BattleNetwork.Assets"]

@@ -9,7 +9,7 @@ regular_allowed = false
 description = "Stand on empty square"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
-codes = [ "A", "J", "O", "V", "Z" ]
+codes = ["A", "J", "O", "V", "Z"]
 limit = 1
 
 [dependencies]

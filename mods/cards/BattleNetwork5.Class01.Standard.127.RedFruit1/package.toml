@@ -9,7 +9,7 @@ preview_texture_path = "preview.png"
 codes = ["E", "K", "Z"]
 element = "summon"
 limit = 1
-tags = []
+tags = ["NONRECYCLABLE"]
 
 [dependencies]
 libraries = ["BattleNetwork.Assets"]

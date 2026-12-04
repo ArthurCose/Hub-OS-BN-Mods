@@ -4,7 +4,7 @@ id = "BattleNetwork1.Class01.Standard.123.LeafShld"
 name = "LeafShld"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
-codes = ["A", "C", "D", "S", "W" ]
+codes = ["A", "C", "D", "S", "W"]
 damage = 0
 recover = 0
 can_boost = false
@@ -15,6 +15,7 @@ long_description = "Grants a Wood-element barrier which has 1HP. While active, t
 limit = 2
 card_class = "standard"
 regular_allowed = true
+tags = ["NONRECYCLABLE"]
 
 [dependencies]
 cards = ["BattleNetwork6.RecoveryBase"]

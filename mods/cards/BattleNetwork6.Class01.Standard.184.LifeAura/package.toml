@@ -4,7 +4,7 @@ id = "BattleNetwork6.Class01.Standard.184.LifeAura"
 name = "LifeAura"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
-codes = [ "U" ]
+codes = ["U"]
 damage = 0
 can_boost = false
 time_freeze = true
@@ -16,4 +16,7 @@ card_class = "standard"
 regular_allowed = false
 
 [dependencies]
-libraries = ["BattleNetwork.Assets", "dev.GladeWoodsgrove.library.BarriersAndAuras"]
+libraries = [
+  "BattleNetwork.Assets",
+  "dev.GladeWoodsgrove.library.BarriersAndAuras"
+]

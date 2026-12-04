@@ -8,7 +8,7 @@ element = "none"
 description = "Lethal hit reduces to 1HP!"
 icon_texture_path = "icon.png"
 preview_texture_path = "preview.png"
-codes = [ "H", "J", "N", "R", "W" ]
+codes = ["H", "J", "N", "R", "W"]
 limit = 1
 
 [dependencies]
