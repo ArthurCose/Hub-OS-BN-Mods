@@ -26,12 +26,9 @@ local SkinsLib = require("BattleNetwork.PlayerSkins")
 local skins = SkinsLib.new_skins()
 skins:add_skin({ palette = Resources.load_texture("palette2.png") })
 
-
-
-
 ---@param player Entity
 function player_init(player)
-    player:set_height(70.0)
+    player:set_height(47.0)
     player:set_texture("battle.png")
     player:set_palette("palette1.png")
     player:load_animation("battle.animation")
@@ -42,10 +39,7 @@ function player_init(player)
         end
     end)
 
-
     local special = true
-
-
 
     player:set_charge_position(0, -20)
 
@@ -64,21 +58,21 @@ function player_init(player)
         local hit_props = HitProps.new(45 + math.min(5, player:attack_level()) * 15, Hit.Flinch | Hit.Flash, Element
             .None,
             player:context())
-        -- 50% chance of an effect
-        --local rng = math.random(1, 42)
-        if rng >= 37 then
+        -- 66% chance of an effect
+        --local rng = math.random(1, 30)
+        if rng >= 26 then
             hit_props.flags = Hit.Flinch
-        elseif rng >= 33 then
+        elseif rng >= 22 then
             hit_props.flags = Hit.Flash | Hit.Flinch | Hit.Confuse
             hit_props.status_durations[Hit.Confuse] = 180
-        elseif rng >= 29 then
+        elseif rng >= 18 then
             hit_props.flags = Hit.Flash | Hit.Flinch | Hit.Blind
             hit_props.status_durations[Hit.Blind] = 180
-        elseif rng >= 26 then
+        elseif rng >= 15 then
             hit_props.flags = Hit.Flinch | Hit.Root
-        elseif rng >= 23 then
+        elseif rng >= 12 then
             hit_props.flags = Hit.Flinch | Hit.Paralyze
-        elseif rng >= 21 then
+        elseif rng >= 10 then
             hit_props.flags = Hit.Flinch | Hit.BattleHPBug
         end
         boom:set_hit_props(hit_props)
@@ -114,7 +108,7 @@ function player_init(player)
         if not tile or not tile:is_walkable() then return end
 
         -- 50% chance of an effect
-        local rng = math.random(1, 42)
+        local rng = math.random(1, 30)
 
         -- create spell
         local spell = Spell.new(player:team())
@@ -243,7 +237,7 @@ function player_init(player)
             card_props.damage = 50 + player:attack_level() * 10
             -- Needed so it doesnt inherit the usual properties
             card_props.hit_flags = (card_props.hit_flags | Hit.NoCounter | Hit.VirusLDR) & ~Hit.Flash
-            card_props.status_durations[Hit.VirusLDR] = 300
+            card_props.status_durations[Hit.VirusLDR] = 360
             special = false
             return Action.from_card(player, card_props)
         end

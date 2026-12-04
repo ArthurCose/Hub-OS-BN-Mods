@@ -19,3 +19,4 @@ tags = ["NAVI"]
 
 [dependencies]
 libraries = ["BattleNetwork.Assets", "BattleNetwork6.Libraries.ChipNavi"]
+cards = ["BattleNetwork5.Class02.Mega.037.Colonel.ToadMan"]

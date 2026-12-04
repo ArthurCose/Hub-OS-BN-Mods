@@ -6,7 +6,12 @@ state_name = "SpikesLDR"
 texture_path = "texture.png"
 animation_path = "animation.animation"
 cleanser_element = "Cursor"
-description = "Deal 5 damage on moving on this tile. If you are currently being dragged take 3% Max HP damage. Break elem Navis are immune to this effect & Cursor attack destroy the panel. Getting hit by Wind attacks spreads kunais in a plus shape that do 2% MaxHP the centre Kunai deals 4%, removes the tile after this effect. Getting hit by a break chip spread the spikes above and below."
+description = """
+Deal 10 damage on moving on this tile. If you are currently being dragged take 3% Max HP damage and inflicts bleed.
+Break elem Navis are immune to this effect & Cursor attacks destroy the panel.
+Break attacks spread the spikes above and below also creating a kunai which deals 4% Max HP over 4 hits, this pushes the tile forward one square after this effect.
+"""
 
 [dependencies]
 libraries = ["BattleNetwork.Assets"]
+statuses = ["iSsjGohan.Statuses.Bleed"]

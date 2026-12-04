@@ -1,0 +1,25 @@
+[package]
+category = "status"
+id = "iSsjGohan.Statuses.Bleed"
+name = "Bleed Status"
+icon_texture_path = "icon.png"
+flag_name = "BleedGohan"
+description = """
+Take 1 damage every 6f and 10 damage every time you move 3 times! 
+
+Sword damage above 70 damage will extend the duration by 50f and give you an additional stack.
+
+ Reaching 5 stacks of bleed will hit the affected person with 120 damage plus the remaining status time divided by 10 
+ (Having a duration of 200 remaining will cause the final hit to deal 140 damage)
+
+ Thanks also to entropy for some of the main ideas
+"""
+blocks_flags = []
+blocked_by = []
+blocks_actions = false
+blocks_mobility = false
+ailment = true
+durations = [300]
+
+[dependencies]
+libraries = ["BattleNetwork.Assets"]

@@ -3,7 +3,27 @@ category = "player"
 id = "BattleNetwork5.Player.Meddy"
 name = "Meddy"
 description = "Honestly, boys are silly sometimes!"
-long_description = "Charged Attack: Pill Throw \nThrow a pill 3 squares ahead(45+ATKx15). \nOn explosion has a 50% chance to have an additional effect. \nNo-Flash: 6/22, \nConfuse: 4/22, \nBlind: 4/22, \nRoot: 3/22, \nParalyze: 3/22, \nHP Bug: 2/22. \nWhen you throw the pill, you can change the angle of attack with directions held: \nRight:Wide pill. \nLeft:Hero pill.  \nUp:Diag-Up pill. \nDown: Diag-Down. \nSpecial: BadMedcn(50+ATKx10) Inflicts Virus(300f) and heals for 50% damage dealt. Once per turn. \nAbilities: Pill Storage \nEvery turn in cust gain 2 pills from a variety of effects."
+long_description = """Charged Attack: Pill Throw (45+ATKx15)
+Throw a pill 3 squares ahead. On explosion has a 66% chance to have an additional effect.
+No-Flash: 20%,
+Confuse: 20%,
+Blind: 20%,
+Root: 15%,
+Paralyze: 15%,
+HP Bug: 10%.
+
+When you throw the pill, you can change the angle of attack with directions held:
+Right:Wide pill.
+Left:Hero pill.
+Up:Diag-Up pill.
+Down: Diag-Down.
+
+Ability: Pill Storage 
+Every turn in cust gain 2 pills from a variety of effects.
+
+Special: BadMedicine(50+ATKx10) Cooldown: Once per turn
+Inflicts Virus(360f) and heals for 50% damage dealt.
+"""
 health = 1000
 icon_texture_path = ""
 preview_texture_path = "preview.png"

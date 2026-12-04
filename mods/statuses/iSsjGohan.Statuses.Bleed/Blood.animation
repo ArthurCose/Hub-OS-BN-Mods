@@ -1,0 +1,15 @@
+animation state="DEFAULT"
+frame duration="0.1" x="13" y="18" w="5" h="8" originx="2" originy="4"
+
+animation state="2"
+frame duration="0.1" x="18" y="18" w="11" h="8" originx="5" originy="4"
+
+animation state="3"
+frame duration="0.1" x="0" y="18" w="13" h="16" originx="6" originy="9"
+
+animation state="4"
+frame duration="0.1" x="0" y="0" w="12" h="18" originx="6" originy="9"
+
+animation state="5"
+frame duration="0.1" x="12" y="0" w="17" h="18" originx="8" originy="9"
+
